@@ -429,7 +429,7 @@ function activate(){ const k = R.ch.active; R.charge = 0; sfx.pick(); if (L('sob
 // ---------- entrada de texto ----------
 function typeChar(raw){ // raw: tecla tal cual (puede traer tilde)
   if (!R || R.over || R.paused) return;
-  const ch = raw.toUpperCase(), n = norm(raw); if (raw !== ' ') sfx.tick(); // tick suave en cada tecla
+  const ch = raw.toUpperCase(), n = norm(raw); if (raw !== ' ' && !playRec('tecla', .32)) sfx.tick(); // golpe de máquina de escribir en cada tecla (si no carga, el tick de antes)
   if (R.shMode) return typeShield(n); // modo escudo (TAB): las letras van al escudo, la frase no se toca
   if (R.mode !== 'classic') return typeEndless(raw);
   if (R.gate){ const gt = R.gate; if (n === norm(gt.w[gt.i])){ gt.i++; sfx.word(); if (gt.i >= gt.w.length){ R.gate = null; nextWave(); newWord(); } } else { sfx.bad(); gt.i = n === norm(gt.w[0]) ? 1 : 0; } return; } // escribí EMPEZAR para arrancar

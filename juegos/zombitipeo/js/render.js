@@ -553,7 +553,7 @@ function drawScene(dt){ if (R && R.zs){ let n = 0; for (const z of R.zs) if (z.b
   else if (R.placing != null && R.ghost && R.inv[R.placing]){ const id = R.inv[R.placing].id, it = ITEM[id], gh = R.ghost, far = gh.x > PLACE_MAX;
     g.globalAlpha = .5; for (let y = R.lane[0] - 8; y < R.lane[1] + 4; y += 6) rect(PLACE_MAX, y, 1, 3, far ? '#ff4a4a' : '#ffffff'); g.globalAlpha = .07; rect(PLACE_MAX, R.lane[0] - 8, W - PLACE_MAX, R.lane[1] - R.lane[0] + 12, '#ff2a2a'); g.globalAlpha = 1;
     if (far){ g.save(); g.globalAlpha = .4; } /* antes usaba un filtro de color sobre todo el lienzo: congelaba el juego */
-    if (it.turret) drawTurret({id, x:gh.x, y:gh.y, s:it.turret, aim:0}, true); else drawTrap({kind:id, x:gh.x, y:gh.y, st:'armed', h:id === 'sacos' ? sacosH() : it.strip ? it.strip*PX : 0, hp:60}, true);
+    if (it.turret) drawTurret({id, x:gh.x, y:gh.y, s:it.turret, aim:0}, true); else drawTrap({kind:id, x:gh.x, y:gh.y, st:'armed', h:id === 'sacos' || id === 'alambre' ? sacosH() : it.strip ? it.strip*PX : 0, hp:60}, true);
     if (far){ g.restore(); g.globalAlpha = 1; g.strokeStyle = '#ff4a4a'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(gh.x - 5, gh.y - 5); g.lineTo(gh.x + 5, gh.y + 5); g.moveTo(gh.x + 5, gh.y - 5); g.lineTo(gh.x - 5, gh.y + 5); g.stroke();
  } }
   if (R.mode === 'classic') drawBarricade(); else { for (let y=R.lane[0]-10; y<R.lane[1]+4; y+=6) rect(R.wallX + 6, y, 2, 3, R.wire > 30 ? '#8a94a3' : C.red); }
