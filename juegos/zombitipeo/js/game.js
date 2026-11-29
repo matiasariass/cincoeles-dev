@@ -138,7 +138,7 @@ function gibs(x, y, n){ const skin = SAVE.opts.blood ? ['#8fd16a','#6aa84f','#a0
   if (SAVE.opts.blood) for (let i=0;i<8;i++) R.fx.push({x, y:y + 3, vx:rnd(10, 80), vy:rnd(-60, 10), g:240, gy:y + rnd(7, 11), t:.6, l:.6, col:i%2 ? '#7a1010' : '#a01818', s:1}); }
 
 // ---------- entidades ----------
-const LD = () => LVDIFF[(R && R.mode === 'classic' && R.opt && R.opt.level) || 1] || LVDIFF[1]; // dificultad del nivel actual
+const LD = () => LVDIFF[1]; // los 4 niveles tienen la misma dificultad: solo cambia según PRINCIPIANTE / INTERMEDIO / EXPERTO
 function mkZombie(id, x, y, wave){ const d = ZBY[id], dk = DIFF[SAVE.opts.diff], lh = LD().hp; const wv = wave || 1, wf = LD() === LVDIFF[1] ? 1 : 1 + .18*Math.pow(clamp(wv/50, 0, 1), 1.4) + .02*Math.max(0, wv - 50); /* el nivel 1 no escala de más */ const hp = zHp(d, wave) * dk.hp * wf * (1 + lh[0] + (lh[1] - lh[0])*clamp(wv/50, 0, 1)); /* niveles 2 a 4: más vida, que crece con las oleadas */
   return {id, d, x, y, hp, max:hp, spd:d.spd*PX*dk.speed*rnd(.92,1.08), dmg:d.dmg*LD().dmg, sz:d.sz, ph:Math.random()*6, hit:0, stun:0, burn:0, burnT:0, burnDps:1,
     shield: id === 'escudo' ? hp*.8 : 0, shieldMax: id === 'escudo' ? hp*.8 : 0, atk:0, spec:rnd(1,4), stopX: id === 'escupidor' ? rnd(372, 440) : 0, /* el Escupidor se planta en un lugar al azar cerca de donde aparece */ buff:0, herd:false, aura:false}; }

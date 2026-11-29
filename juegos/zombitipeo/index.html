@@ -6,7 +6,30 @@
 <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAABaklEQVR4Xu2bMQ4BQRiFEaUDiIhKoVIpFKJSOIFCHEAcwBEUDiAqlcoZFCJbKEShUouI0g1IJlnJbmbNrpmx+8//vkaBycz733uRzcjlAAAA8CX/5egvx2SRnrXg2CETI1NFTH4+OYjFeoNG4kWzxHZzEduZLtr+tgJnhgMk0xIOOO2e4q1avSRej/u75KN06A9rcICMomqG1Cevgn0HKB3wK6Nx59evSlkvPaPr+bB3AASw4itCWOsA3cya7pAo2DsAAhCKqxWsdUBSwpnX7ZC4sHcABIhrFVdJrQPSynwY9g6AAK5mOy5/64CsZB4dEIJ9BNgLYK0Dspp5RAAdEAQdEPcHgy66z/hsPR9g7wAIoGtt6ljrAFuZNQ17B0AA05aiRmQH+Lermp0KqTO1usH9rmbHr/uHA1TjPXu0bocl3S97B0AAVQRcR9kBt8eVtAbV8ueGqBT2DoAApP1tAPxjxICIAAAAAFHeWnE3J+/s7SYAAAAASUVORK5CYII="><meta property="og:title" content="Zombitipeo"><meta property="og:description" content="Escribí para sobrevivir a la horda. Un juego de tipeo y zombis hecho en Argentina."><meta property="og:image" content="miniatura.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="miniatura.jpg"><title>Zombitipeo</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<style>@font-face{font-family:"PxNum";src:url(https://fonts.gstatic.com/s/silkscreen/v6/m8JXjfVPf62XiF7kO-i9ULQ.ttf) format("truetype");unicode-range:U+0030-0039;font-weight:100 900;font-display:swap}</style>
+<style>@font-face{font-family:"PxNum";src:url(https://fonts.gstatic.com/s/silkscreen/v6/m8JXjfVPf62XiF7kO-i9ULQ.ttf) format("truetype");unicode-range:U+0030-0039;font-weight:100 900;font-display:swap}
+#ovl.rpt .panel{max-width:980px!important;padding:0!important;background:#0f1216;border:2px solid #2c3038;text-align:left}
+.rep .rhd{display:flex;align-items:center;gap:16px;padding:16px 22px;background:linear-gradient(90deg,#3a1414,#1a0e0e 60%,#0f1216);border-bottom:2px solid #6a2a22}
+.rep.win .rhd,.rep.boss .rhd{background:linear-gradient(90deg,#3a3010,#1a160a 60%,#0f1216);border-bottom-color:#8a6a1a}
+.rep .rhd h2{margin:0;font-size:28px;color:#ff6a5a;letter-spacing:2px}.rep.win .rhd h2,.rep.boss .rhd h2{color:#ffd23a}
+.rep .rsub{margin:4px 0 0;color:#a8acb4;font:700 12px var(--disp);letter-spacing:1px}
+.rep .rpv{width:64px;height:64px;background:#0a0c10;border:2px solid #3a3f48;border-radius:6px;image-rendering:pixelated}
+.rep .rkpi{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;padding:14px 22px 4px}
+.rep .rkpi div{background:#151a20;border:1px solid #262c35;border-radius:5px;padding:8px 6px;text-align:center}
+.rep .rkpi small{display:block;font:700 9px var(--disp);color:#7a7f88;letter-spacing:.5px}.rep .rkpi b{display:block;font:700 18px var(--logo);color:#f0ece0;margin-top:3px}
+.rep .rcols{display:grid;grid-template-columns:1.25fr 1fr;gap:12px;padding:8px 22px}
+.rep .rbox{background:#0d1014;border:1px solid #262c35;border-radius:6px;padding:10px 12px;margin:0 22px 8px}.rep .rcols .rbox{margin:0}
+.rep .rbox h5{margin:0 0 8px;font:700 11px var(--disp);color:#e8c547;letter-spacing:1px}
+.rep .rbox .kprob{margin:0;padding:0;border:0;background:none;max-width:none}
+.rep .hchart .avg{stroke:#e8c547;stroke-dasharray:4 3;stroke-width:1;opacity:.7}
+.rep .rgain{text-align:center;color:#5ad0a0;font:700 13px var(--disp);margin:6px 0 2px}
+.rep .rbtns{padding:10px 22px 18px;gap:10px}
+.btn.red{background:#8a2a22;color:#fff;border-color:#c04a3a}.btn.red:hover{background:#a8352b}
+.vcode{display:block;margin:14px auto 4px;padding:12px 26px;min-width:340px;background:linear-gradient(180deg,#2a2208,#1a1406);border:3px dashed #ffd23a;border-radius:8px;color:#ffd23a;cursor:pointer;text-align:center;animation:vglow 1.6s ease-in-out infinite;position:relative}
+.vcode .vl{display:block;font:700 10px var(--disp);letter-spacing:2px;color:#e8c547}.vcode b{display:block;font:700 30px var(--logo);letter-spacing:4px;color:#fff3b0;text-shadow:0 0 12px #ffb000,0 2px 0 #6a4a00;margin:4px 0}
+.vcode small{display:inline-block;background:#ffd23a;color:#1a1408;font:800 10px var(--disp);padding:3px 10px;border-radius:3px;letter-spacing:1px}.vcode .vt{display:block;margin-top:6px;font:600 10px var(--disp);color:#a8a28a}
+.vcode:hover{transform:scale(1.03)}@keyframes vglow{0%,100%{box-shadow:0 0 0 0 rgba(255,210,58,.25),0 0 18px rgba(255,180,0,.25)}50%{box-shadow:0 0 0 6px rgba(255,210,58,.08),0 0 34px rgba(255,180,0,.5)}}
+@media(max-width:900px){.rep .rkpi{grid-template-columns:repeat(4,1fr)}.rep .rcols{grid-template-columns:1fr}}
+</style>
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Pixelify+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: arcade de supervivencia porteño, nocturno y directo
@@ -596,13 +619,13 @@ body.cb .risk{border-style:dashed!important;border-color:#d55e00!important}body.
 <div id="toast"></div>
 <div id="fps"></div>
 <input id="kbd" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="text" aria-hidden="true">
-<script src="js/data.js?v=359"></script><script src="js/cos.js?v=359"></script>
-<script src="js/dicts.js?v=359"></script>
-<script src="js/maps.js?v=359"></script><script src="js/subte.js?v=359"></script>
-<script src="js/art.js?v=359"></script>
-<script src="js/zart.js?v=359"></script><script src="js/bossart.js?v=359"></script>
-<script src="js/sndfx.js?v=359"></script><script src="js/game.js?v=359"></script>
-<script src="js/render.js?v=359"></script>
-<script src="js/icons.js?v=359"></script><script src="js/ui.js?v=359"></script>
+<script src="js/data.js?v=361"></script><script src="js/cos.js?v=361"></script>
+<script src="js/dicts.js?v=361"></script>
+<script src="js/maps.js?v=361"></script><script src="js/subte.js?v=361"></script>
+<script src="js/art.js?v=361"></script>
+<script src="js/zart.js?v=361"></script><script src="js/bossart.js?v=361"></script>
+<script src="js/sndfx.js?v=361"></script><script src="js/game.js?v=361"></script>
+<script src="js/render.js?v=361"></script>
+<script src="js/icons.js?v=361"></script><script src="js/ui.js?v=361"></script>
 </body>
 </html>

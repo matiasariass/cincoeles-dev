@@ -8,7 +8,7 @@ const DIFF = {
   // base = vida de la barricada (solo / coop) · speed = velocidad de los zombis · spawn = amenaza (cantidad) · spec = peso de los especiales · reload = tiempo de recarga
   'PRINCIPIANTE': {base:100, baseCoop:125, speed:.9,  spawn:.89,  spec:.7,  reload:1,   jam:.6, hp:1, jamWin:.62}, // menos de 45 PPM: atascos fáciles (ventana más ancha)
   'INTERMEDIO':   {base:75,  baseCoop:100, speed:1.05, spawn:1.15, spec:1.15, reload:.75, jam:1,  hp:1, jamWin:.4},
-  'EXPERTO':      {base:50,  baseCoop:75,  speed:1.1,  spawn:1.75, spec:1.3,  reload:.5,  jam:1,  hp:1, jamWin:.34}
+  'EXPERTO':      {base:50,  baseCoop:75,  speed:1.05, spawn:1.35, spec:1.15, reload:.5,  jam:1,  hp:1, jamWin:.34} // más amigable: menos zombis juntos
 };
 
 // ---------- Armas ----------
@@ -245,7 +245,8 @@ const START_WAVES = [1, 11, 21, 31, 41];
 // gap = menos tiempo entre grupos · boss = vida de los jefes · dmg = daño de los zombis a la barricada
 // hp = vida extra de los zombis comunes: [al empezar el nivel, al llegar a la oleada 50] (crece de a poco con las oleadas)
 const LVDIFF = {1:{n:1, ahead:0, spec:1, gap:1, boss:1, dmg:1, hp:[0, 0]}, 2:{n:1.06, ahead:1, spec:1.08, gap:.97, boss:1.1, dmg:1, hp:[.18, .34]}, 3:{n:1.16, ahead:3, spec:1.22, gap:.91, boss:1.25, dmg:1.05, hp:[.4, .66]}, 4:{n:1.28, ahead:5, spec:1.38, gap:.85, boss:1.42, dmg:1.1, hp:[.5, .84]}};
-const LVDIFF_TXT = {1:null, 2:['Un poco más exigente: algunos zombis más por oleada, un poco más de vida y los especiales llegan antes.','A bit tougher: a few more zombies per wave and specials arrive earlier.'], 3:['Más exigente: más zombis y con más vida, más especiales, grupos más seguidos y jefes más duros.','Tougher: more zombies, more specials, tighter groups and bosses with more health.'], 4:['El más exigente: muchos más zombis, más resistentes, más especiales, grupos seguidos, golpes más fuertes y jefes mucho más duros.','The toughest: many more zombies and specials, back-to-back groups, harder hits and much tougher bosses.']};
+const LVDIFF_TXT_OLD = {1:null, 2:['Un poco más exigente: algunos zombis más por oleada, un poco más de vida y los especiales llegan antes.','A bit tougher: a few more zombies per wave and specials arrive earlier.'], 3:['Más exigente: más zombis y con más vida, más especiales, grupos más seguidos y jefes más duros.','Tougher: more zombies, more specials, tighter groups and bosses with more health.'], 4:['El más exigente: muchos más zombis, más resistentes, más especiales, grupos seguidos, golpes más fuertes y jefes mucho más duros.','The toughest: many more zombies and specials, back-to-back groups, harder hits and much tougher bosses.']};
+const LVDIFF_TXT = {1:null, 2:null, 3:null, 4:null};
 const CODES = {ALFAJOR:2, COLECTIVO:3, MILANESA:4}; // código → nivel que abre
 // códigos fijos para guardar el progreso: cada uno abre ese nivel (y los anteriores) desde esa oleada
 const PCODES = {
