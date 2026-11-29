@@ -30,8 +30,8 @@
     ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', 'Intro de cincoELES.dev. Tocá cualquier tecla para seguir.');
     var main = document.createElement('video'), loop = document.createElement('video');
     [main, loop].forEach(function (v) { v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'auto'; v.disablePictureInPicture = true; });
-    main.src = base + 'intro.mp4'; main.volume = 0.8; // volumen de la intro: 20% más bajo
-    loop.src = base + 'loop.mp4'; loop.muted = true; loop.loop = true; loop.style.visibility = 'hidden';
+    main.src = base + 'intro.mp4?v=3'; main.volume = 0.8; // volumen de la intro: 20% más bajo
+    loop.src = base + 'loop.mp4?v=3'; loop.muted = true; loop.loop = true; loop.style.visibility = 'hidden';
     ov.appendChild(loop); ov.appendChild(main);
     (document.body || document.documentElement).appendChild(ov);
 

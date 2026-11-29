@@ -287,16 +287,17 @@ body[data-scene=intro] .mfoot{display:flex}
 .nick-form input:focus{box-shadow:inset 0 0 0 2px #ff5a6a}
 .rank-sub{color:#ff5a6a;letter-spacing:3px;margin:6px 0 8px!important}
 .rank-list{list-style:none;display:grid;gap:4px}
-.rank-list li{display:grid;grid-template-columns:40px 1fr 30px auto;align-items:center;gap:8px;padding:4px 10px;background:#2a0a12;box-shadow:inset 0 0 0 1px #5a1424;font-size:20px;color:#ffd0d5}
+.rank-list li{display:grid;grid-template-columns:40px 1fr auto;align-items:center;gap:8px;padding:4px 10px;background:#2a0a12;box-shadow:inset 0 0 0 1px #5a1424;font-size:20px;color:#ffd0d5}
 .rank-list li:nth-child(-n+3){background:#4a0c18}
 .rank-list li.me{box-shadow:inset 0 0 0 2px #ff5a6a;background:#5a0c1c}
 .rank-list .pos{text-align:center;color:#ff8a96}.rank-list .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#fff}
 .rank-list .sc{color:#ff5a6a}.rank-list .sc small{color:#a85a66;font-size:15px}
+.rank-tabs{margin:4px 0 10px}.rank-tabs button[aria-pressed=true]{color:#fff;background:#ff5a6a;box-shadow:0 0 0 2px #0a0614,0 0 0 4px #ff5a6a}.rank-list .sc{color:#ffd166}
 .rank-list li.empty,.rank-list li.gap{display:block;text-align:center;color:#ff8a96;background:none;box-shadow:none}
 .code-form{display:flex;gap:10px}
 .code-form input{flex:1;min-width:0;font:inherit;font-size:26px;letter-spacing:3px;text-transform:uppercase;color:#ffd166;background:#0c0817e6;border:0;padding:6px 12px;box-shadow:inset 0 0 0 2px #33275a;outline:none}
 .code-msg{margin-top:14px!important;min-height:1em}.code-msg.ok{color:#5fe08a}.code-msg.err{color:#ff6b8b}
-@media(max-width:600px){.win-card{padding:16px 16px 20px}.menu-grid{gap:12px}.menu-grid.three{grid-template-columns:1fr 1fr}.tile{font-size:18px;letter-spacing:1px;padding:14px 6px 12px}.tabs button{font-size:14px;letter-spacing:0}.shop-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.stats{grid-template-columns:repeat(2,1fr)}.rank-list li{grid-template-columns:32px 1fr 26px auto;font-size:18px}}
+@media(max-width:600px){.win-card{padding:16px 16px 20px}.menu-grid{gap:12px}.menu-grid.three{grid-template-columns:1fr 1fr}.tile{font-size:18px;letter-spacing:1px;padding:14px 6px 12px}.tabs button{font-size:14px;letter-spacing:0}.shop-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.stats{grid-template-columns:repeat(2,1fr)}.rank-list li{grid-template-columns:32px 1fr auto;font-size:18px}}
 /* resultado: extras */
 .res-perlas{text-align:center;font-family:"VT323",monospace;font-size:19px;color:#ffd166;margin-top:8px}
 .res-unlock{display:block;width:100%;margin:10px 0 0;padding:8px 10px;font-family:"VT323",monospace;font-size:19px;color:#f3ead7;background:#0c081799;box-shadow:0 0 0 2px #ffd166,0 0 18px #ffd16633}
@@ -336,6 +337,44 @@ body[data-scene=intro] .mfoot{display:flex}
 @keyframes purseShine{0%,60%{left:-30px}85%,100%{left:calc(100% + 30px)}}
 @media (prefers-reduced-motion:reduce){.purse .pearl,#purse::after{animation:none}}
 .btn.btn-new{background:#ffd166;color:#2a1a00;box-shadow:inset 0 0 0 2px #ffe9a8,0 0 0 2px #8a6a10}.btn.btn-new:hover{background:#ffe08a;color:#1a1000}
+
+/* ranking igual a Mochilero */
+#win[data-kind=rank] .back-btn{font-size:20px;color:#ffd166;padding:4px 12px;margin:0 0 12px;box-shadow:0 0 0 2px #0a0614,0 0 0 4px #33275a,0 4px 0 4px #0a0614}
+#win[data-kind=rank] .rk-eyebrow{margin:0 0 8px;color:#9a8fb8;text-transform:uppercase;letter-spacing:1px;font-size:20px}
+#win[data-kind=rank] .rk-title{margin:0 0 14px;font-family:"Press Start 2P",monospace;font-weight:normal;font-size:clamp(28px,7vw,40px);letter-spacing:3px;color:#ff5a6a;text-shadow:4px 4px 0 #5a0c18,0 0 22px #ff5a6a55}
+#win[data-kind=rank] .rank-head{margin:-4px 0 10px;color:#9a8fb8;font-size:19px}
+#win[data-kind=rank] .rank-reset,#win[data-kind=rank] .rank-reset b{color:#5ee6c9}
+#win[data-kind=rank] .rank-me p{margin:0 0 10px;padding:8px 12px;background:#140e26;box-shadow:0 0 0 2px #0a0614,0 0 0 3px #33275a;font-size:21px;color:#f3ead7}
+#win[data-kind=rank] .rank-me b{color:#ffd166}
+#win[data-kind=rank] .rank-me a{color:#5ee6c9}
+#win[data-kind=rank] .nick-form{margin:4px 0 14px}
+#win[data-kind=rank] .nick-form label{color:#9a8fb8;font-size:20px}
+#win[data-kind=rank] .nick-form input{background:#0c0817;color:#ffd166;box-shadow:inset 0 0 0 2px #33275a}
+#win[data-kind=rank] .nick-form input:focus{box-shadow:inset 0 0 0 2px #ffd166}
+#win[data-kind=rank] .nick-form .ibtn{font-size:18px;padding:4px 10px;color:#0c0817;background:#ffb547;box-shadow:0 0 0 2px #0a0614,0 3px 0 2px #a0601a}
+#win[data-kind=rank] .rank-tabs{display:flex;gap:8px;margin:4px 0 10px}
+#win[data-kind=rank] .rank-tabs button{flex:1;font:inherit;font-size:20px;color:#9a8fb8;background:#140e26;border:0;padding:6px;box-shadow:0 0 0 2px #0a0614,0 0 0 4px #33275a;text-transform:uppercase;letter-spacing:1px}
+#win[data-kind=rank] .rank-tabs button[aria-pressed=true]{color:#0c0817;background:#ff5a6a;box-shadow:0 0 0 2px #0a0614,0 0 0 4px #ff5a6a}
+#win[data-kind=rank] .rank-sub{margin:4px 0 8px!important;color:#ff8a96;text-transform:uppercase;letter-spacing:1px;font-size:20px}
+#win[data-kind=rank] .rank-list{gap:4px}
+#win[data-kind=rank] .rank-list li,#win[data-kind=rank] .rank-list li:nth-child(-n+3){grid-template-columns:40px 1fr auto;padding:4px 10px;background:#140e26;box-shadow:none;font-size:20px;color:#f3ead7}
+#win[data-kind=rank] .rank-list li.me{box-shadow:inset 0 0 0 2px #ff5a6a;background:#3a0c1466}
+#win[data-kind=rank] .rank-list .pos{color:#9a8fb8}
+#win[data-kind=rank] .rank-list .nm{color:#f3ead7}
+#win[data-kind=rank] .rank-list .sc{color:#ffd166}
+#win[data-kind=rank] .rank-list li.gap{background:none;color:#9a8fb8}
+@media(max-width:600px){#win[data-kind=rank] .rank-tabs button{font-size:15px;letter-spacing:0;padding:5px 2px}#win[data-kind=rank] .rank-list li{grid-template-columns:32px 1fr auto;font-size:18px}}
+
+/* barra de volumen */
+#volPop{position:absolute;top:calc(100% + 8px);right:0;z-index:60;display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--scan),var(--panel);border:2px solid var(--line);clip-path:var(--cut);opacity:0;transform:translateY(-4px);pointer-events:none;transition:opacity .15s,transform .15s;white-space:nowrap}
+#volPop.on{opacity:1;transform:none;pointer-events:auto}
+#volPop::before{content:"";position:absolute;left:0;right:0;top:-14px;height:14px}
+#volPop .vp-ic{font-size:14px}
+#volPop b{font-family:"Silkscreen",monospace;font-size:11px;color:var(--cyan);min-width:34px;text-align:right;font-weight:normal}
+#volRange{-webkit-appearance:none;appearance:none;width:130px;height:8px;background:linear-gradient(90deg,var(--cyan) var(--p,80%),rgba(255,255,255,.15) var(--p,80%));border:0;outline:none;cursor:pointer}
+#volRange::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:16px;background:#ffd166;border:2px solid #0a0614;cursor:pointer}
+#volRange::-moz-range-thumb{width:10px;height:14px;background:#ffd166;border:2px solid #0a0614;border-radius:0;cursor:pointer}
+#volRange::-moz-range-track{height:8px;background:transparent}
 </style>
 </head>
 <body data-scene="intro">
@@ -3227,13 +3266,18 @@ function save(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(DB)); }catc
 
 // ---------- Audio ----------
 let AC=null;
-function audio(){ if(!DB.settings.sound) return null; try{ AC = AC || new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==='suspended') AC.resume(); }catch(e){ AC=null; } return AC; }
+let MASTER=null;
+const volLevel = () => { const v=DB.settings.vol; return typeof v==='number' ? Math.max(0,Math.min(1,v)) : 1; };
+const VOL_MAX = .2; // el 100% de la barra equivale al 20% del volumen real
+const volGain = () => volLevel()*VOL_MAX;
+function audio(){ if(!DB.settings.sound) return null; try{ AC = AC || new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==='suspended') AC.resume();
+  if(!MASTER){ MASTER=AC.createGain(); MASTER.gain.value=volGain(); MASTER.connect(AC.destination); } }catch(e){ AC=null; } return AC; }
 function tone(freq, dur=.15, type='sine', vol=.08, when=0, slide=0){
   const ac=audio(); if(!ac) return;
   const t=ac.currentTime+when, o=ac.createOscillator(), g=ac.createGain();
   o.type=type; o.frequency.setValueAtTime(freq,t); if(slide) o.frequency.exponentialRampToValueAtTime(Math.max(30,freq+slide), t+dur);
   g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+.012); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
-  o.connect(g).connect(ac.destination); o.start(t); o.stop(t+dur+.02);
+  o.connect(g).connect(MASTER||ac.destination); o.start(t); o.stop(t+dur+.02);
 }
 const SFX = {
   yawn(){ tone(360,.8,'sine',.05,0,-170); tone(240,.7,'triangle',.03,.55,-70); },
@@ -5180,7 +5224,45 @@ el.input.addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(
 el.input.addEventListener('input', ()=>{ if(el.dockMsg.classList.contains('bad') || pending){ el.dockMsg.textContent=''; el.dockMsg.className='dock-msg'; } if(pending && el.input.value.trim()!==pending.raw){ pending=null; el.dive.textContent='BUCEAR'; el.dive.classList.remove('confirm'); } });
 
 function soundIcon(){ const on=DB.settings.sound; $('#bSound').textContent = on?'🔊':'🔇'; $('#bSound').setAttribute('aria-label', on?'Silenciar':'Activar sonido'); }
-$('#bSound').onclick = ()=>{ DB.settings.sound=!DB.settings.sound; save(); soundIcon(); if(DB.settings.sound) SFX.click(); };
+$('#bSound').onclick = ()=>{ DB.settings.sound=!DB.settings.sound; save(); soundIcon(); if(DB.settings.sound) SFX.click(); musicSync(); };
+// ---------- Música de fondo: "A toda vela" (versión chill), en loop en todo el juego ----------
+const MUSIC = new Audio('audio/a-toda-vela.mp3'); MUSIC.loop = true; MUSIC.preload = 'auto';
+let musicUnlocked = false;
+const MUSIC_MIX = .55; // la música queda un poco por debajo de los efectos
+function applyVolume(){ const v=volGain(); MUSIC.volume = Math.min(1, v*MUSIC_MIX); if(MASTER && AC) MASTER.gain.setTargetAtTime(v, AC.currentTime, .03); }
+function musicSync(){
+  applyVolume();
+  const introOn = !!document.getElementById('cinco-intro');
+  const want = DB.settings.sound && musicUnlocked && !document.hidden && !introOn && volLevel()>0;
+  if(want && MUSIC.paused){ const p=MUSIC.play(); if(p && p.catch) p.catch(()=>{}); }
+  else if(!want && !MUSIC.paused) MUSIC.pause();
+}
+['pointerdown','keydown','touchstart'].forEach(ev=>addEventListener(ev,()=>{ if(!musicUnlocked){ musicUnlocked=true; musicSync(); } },{capture:true,passive:true}));
+document.addEventListener('visibilitychange', musicSync);
+setInterval(musicSync, 600); // pausa mientras corre la intro de cincoELES.dev
+// barra de volumen: aparece tras medio segundo con el mouse sobre el parlante (o manteniéndolo apretado en el celu)
+(function(){
+  const btn=$('#bSound'), box=document.createElement('div');
+  box.id='volPop'; box.innerHTML='<span class="vp-ic">🔈</span><input type="range" id="volRange" min="0" max="100" step="1" aria-label="Volumen"><b id="volPct"></b>';
+  btn.parentNode.style.position='relative'; btn.parentNode.appendChild(box);
+  const rg=box.querySelector('#volRange'), pct=box.querySelector('#volPct');
+  const paint=()=>{ const v=Math.round(volLevel()*100); rg.value=v; pct.textContent=v+'%'; rg.style.setProperty('--p', v+'%'); };
+  let tOpen=null, tClose=null, longPress=false;
+  const open=()=>{ paint(); box.classList.add('on'); };
+  const close=()=>box.classList.remove('on');
+  const armClose=()=>{ clearTimeout(tClose); tClose=setTimeout(close, 450); };
+  btn.addEventListener('mouseenter',()=>{ clearTimeout(tClose); clearTimeout(tOpen); tOpen=setTimeout(open,500); });
+  btn.addEventListener('mouseleave',()=>{ clearTimeout(tOpen); armClose(); });
+  box.addEventListener('mouseenter',()=>clearTimeout(tClose));
+  box.addEventListener('mouseleave',armClose);
+  btn.addEventListener('touchstart',()=>{ longPress=false; clearTimeout(tOpen); tOpen=setTimeout(()=>{ longPress=true; open(); },500); },{passive:true});
+  btn.addEventListener('touchend',e=>{ clearTimeout(tOpen); if(longPress){ e.preventDefault(); } },{passive:false});
+  btn.addEventListener('click',e=>{ if(longPress){ e.stopImmediatePropagation(); e.preventDefault(); longPress=false; } },true);
+  document.addEventListener('pointerdown',e=>{ if(box.classList.contains('on') && !box.contains(e.target) && e.target!==btn) close(); });
+  rg.addEventListener('input',()=>{ DB.settings.vol = rg.value/100; if(!DB.settings.sound && rg.value>0){ DB.settings.sound=true; soundIcon(); } audio(); musicUnlocked=true; musicSync(); paint(); });
+  rg.addEventListener('change',()=>{ save(); SFX.click(); });
+  rg.addEventListener('keydown',e=>e.stopPropagation());
+})();
 
 // ============================================================
 //                VENTANA (menú y páginas)
@@ -5443,33 +5525,65 @@ let RDB=null, UID=null, rankUnsub=null, rankRows=[], rankState='cargando';
 })();
 setTimeout(()=>{ if(rankState==='cargando'){ rankState='off'; if(winKind==='rank') renderRankList(); } }, 10000);
 const todayScore = () => { const r=DB.days[TODAY_N]; return r && r.done ? r.score : null; };
+let rankTab='hoy';
+// puntaje de cada uno de los últimos 7 días (solo inmersiones diarias jugadas en su día)
+const weekDays = () => { const w=[]; for(let n=Math.max(1,TODAY_N-6); n<=TODAY_N; n++) w.push(n); return w; };
+const dayScoreOf = n => { const r=DB.days[n]; return r && r.done && r.playedOn===dateForDay(n) ? r.score : 0; };
+const myWeek = () => weekDays().reduce((s,n)=>s+dayScoreOf(n),0);
 async function rankSubmit(){
   if(!RDB || !UID || !DB.nick) return;
-  const sc = todayScore(); if(sc===null) return;
-  try{ await RDB.collection('players').doc(UID).set({nick:DB.nick.slice(0,16), day:TODAY, score:sc, animal:animalFor(sc).id, updated:Date.now()}); }
+  const sc = todayScore(), days={}; weekDays().forEach(n=>{ const v=dayScoreOf(n); if(v>0) days[n]=v; });
+  if(sc===null && !Object.keys(days).length) return;
+  try{ await RDB.collection('players').doc(UID).set({nick:DB.nick.slice(0,16), day:TODAY, dayN:TODAY_N, score:sc===null?0:sc, days, animal:animalFor(sc||0).id, updated:Date.now()}); }
   catch(e){ if(e && e.code==='invalid_argument') RDB=null; }
 }
 async function saveNick(v){
   v=(v||'').trim().replace(/\s+/g,' ').slice(0,16); if(!v) return false;
   DB.nick=v; save(); await rankSubmit(); return true;
 }
+// ── jugadores de relleno: mientras no haya jugadores reales, el top 10 se completa con buzos inventados (cambian cada día) ──
+const FAKE_NAMES = ['Tincho_92','MaruBuzo','ElTano','Pipa','LaNegra','FacuRiver','Juli.bsas','Rulo','Caro_lp','Nacho10','Coti','FerQuilmes','Lucho','Sofi.cba','Gonza','Mati_Lomas','AbuelaTita','Pato','Belu','ElChino','DamiRos','Flor','Turco','Mili','Santi.mdq','Vicky','Colo','Peke','Lauti','Agus_Banfield','Cami','Nico.tuc','Rochi','Bauti','Pochi','Joaco','Meli_sl','Bruno','Lula','ElGringo'];
+const nameHash = s => { let h=7; for(const c of s) h=Math.imul(h^c.charCodeAt(0),16777619); return h; };
+function simScore(r, skill){ const BAND=[100,85,60,30,15,10,0]; let sc=0; for(let q=0;q<ROUNDS;q++){ let k=0; while(k<6 && r()>skill*.62) k++; sc+=BAND[k]; } return Math.min(sc,645); } // nadie inventado saca perfecto
+function fakeRows(n){
+  const r=mulberry(TODAY_N*4241+17), order=shuffled(FAKE_NAMES.length, TODAY_N*613+29), out=[];
+  for(let i=0;i<n;i++) out.push({nick:FAKE_NAMES[order[i]], score:simScore(r,.25+r()*.7), fake:true});
+  return out;
+}
+function fakeWeekRows(n){
+  const order=shuffled(FAKE_NAMES.length,991).slice(0,16), W=weekDays();
+  return order.map((k,i)=>{ const nm=FAKE_NAMES[k], h=nameHash(nm), skill=.3+(Math.abs(h)%60)/100; let sum=0;
+    W.forEach(d=>{ const r=mulberry(h*7+d*131); if(r()<.6 && (d<TODAY_N || i%3!==0)) sum+=simScore(r,skill*.9); });
+    return {nick:nm, score:sum, fake:true}; }).filter(x=>x.score>0).sort((a,b)=>b.score-a.score).slice(0,n);
+}
+// tabla de hoy: reales (los que terminaron hoy) + relleno, top 10; uno mismo siempre aparece aunque no haya conexión
 function boardToday(){
-  const real = rankRows.filter(r=>r.nick && r.day===TODAY && typeof r.score==='number' && r.id!==UID).map(r=>({nick:r.nick, score:r.score, animal:r.animal}));
-  const mine = todayScore(); if(mine!==null && DB.nick) real.push({nick:DB.nick, score:mine, animal:animalFor(mine).id, me:true});
-  return real.sort((a,b)=>b.score-a.score || (a.me?-1:b.me?1:0));
+  const real = rankRows.filter(r=>r.nick && r.id!==UID).map(r=>({nick:r.nick, score: r.days && r.days[TODAY_N]>0 ? r.days[TODAY_N] : (r.day===TODAY && typeof r.score==='number' ? r.score : 0)})).filter(r=>r.score>0);
+  const mine = todayScore(); if(mine!==null && DB.nick) real.push({nick:DB.nick, score:mine, me:true});
+  const cmp=(a,b)=>b.score-a.score || (a.me?-1:b.me?1:0);
+  return real.sort(cmp).concat(fakeRows(Math.max(0,10-real.length)).sort(cmp));
+}
+function boardWeek(){
+  const W=weekDays();
+  const real = rankRows.filter(r=>r.nick && r.days && r.id!==UID).map(r=>({nick:r.nick, score:W.reduce((s,d)=>s+(r.days[d]||0),0)})).filter(r=>r.score>0);
+  const mine=myWeek(); if(mine>0 && DB.nick) real.push({nick:DB.nick, score:mine, me:true});
+  const cmp=(a,b)=>b.score-a.score || (a.me?-1:b.me?1:0);
+  return real.sort(cmp).concat(fakeWeekRows(Math.max(0,10-real.length)).sort(cmp));
 }
 const myPlace = () => { const b=boardToday(), i=b.findIndex(r=>r.me); return i<0?null:i+1; };
 function rankHTML(){
-  return head(GAME_NAME,'RANKING','rank-title') + backBtn() + `
-    <p class="rank-head">Día ${dayLabel(TODAY_N)} · ${fmtDate(TODAY)} · <span class="rank-reset">se reinicia en <b class="cd">${fmtCountdown(nextResetMs())}</b> (14 hs)</span></p>
+  return backBtn() + `<button class="wx" id="wX" aria-label="Cerrar" hidden>X</button>
+    <p class="rk-eyebrow">${GAME_NAME}</p><h2 class="rk-title">RANKING</h2>
+    <p class="rank-head"><span id="rankDay"></span> · <span class="rank-reset" id="rankReset"></span></p>
     <div class="rank-me" id="rankMe"></div>
-    <form class="nick-form" id="nickForm" autocomplete="off"><label for="nickIn">Tu nombre</label><input id="nickIn" maxlength="16" placeholder="ej: ElKrill" value="${escapeHTML(DB.nick||'')}"><button class="ibtn red" type="submit">Guardar</button></form>
-    <p class="eyebrow rank-sub">TOP 15 DE LA INMERSIÓN DE HOY</p>
-    <ol class="rank-list" id="rankList"></ol>
-    <p class="muted small" id="rankNote"></p>`;
+    <form class="nick-form" id="nickForm" autocomplete="off"><label for="nickIn">Tu nombre</label><input id="nickIn" maxlength="16" placeholder="ej: ElKrill" value="${escapeHTML(DB.nick||'')}"><button class="ibtn" type="submit">Guardar</button></form>
+    <div class="tabs rank-tabs" role="group" aria-label="Ranking"><button type="button" data-ranktab="hoy">Hoy</button><button type="button" data-ranktab="semana">Semana</button></div>
+    <p class="eyebrow rank-sub" id="rankSub"></p>
+    <ol class="rank-list" id="rankList"></ol>`;
 }
 function wireRank(){
   $('#nickForm').onsubmit = async e=>{ e.preventDefault(); if(await saveNick($('#nickIn').value)){ toast('Nombre guardado: '+DB.nick); renderRankList(); } };
+  document.querySelectorAll('[data-ranktab]').forEach(b=>b.onclick=()=>{ rankTab=b.dataset.ranktab; renderRankList(); });
   if(RDB && !rankUnsub){
     rankUnsub = RDB.collection('players').limit(500).onSnapshot(snap=>{ rankRows = snap.docs.map(d=>({id:d.id, ...d.data()})); if(winKind==='rank') renderRankList(); }, ()=>{ RDB=null; rankState='off'; if(winKind==='rank') renderRankList(); });
   }
@@ -5477,20 +5591,33 @@ function wireRank(){
 }
 function renderRankList(){
   if(winKind!=='rank') return;
-  const mine = todayScore(), place = myPlace();
-  $('#rankMe').innerHTML = mine===null ? `<p>Todavía no jugaste la inmersión de hoy. <a href="#" id="rankPlay">Jugar ahora ▸</a></p>`
-    : !DB.nick ? `<p>Hoy bajaste <b>${fmtM(mine*M_PER_PT)}</b> (${mine}/700). Poné tu nombre para aparecer en la tabla.</p>`
-    : `<p>Hoy hiciste <b>${mine}/700</b> · vas <b>${place}°</b></p>`;
+  document.querySelectorAll('[data-ranktab]').forEach(b=>b.setAttribute('aria-pressed', b.dataset.ranktab===rankTab));
+  const week = rankTab==='semana', W=weekDays();
+  if(week){
+    $('#rankDay').textContent = 'Semana · días '+dayLabel(W[0])+' al '+dayLabel(W[W.length-1]);
+    $('#rankReset').textContent = 'Suma tus últimas 7 inmersiones diarias';
+    $('#rankSub').textContent = 'Top 10 de la semana';
+  } else {
+    $('#rankDay').textContent = 'Día '+dayLabel(TODAY_N)+' · '+fmtDate(TODAY);
+    $('#rankReset').innerHTML = 'Se reinicia en <b class="cd">'+fmtCountdown(nextResetMs())+'</b>';
+    $('#rankSub').textContent = 'Top 10 de la inmersión de hoy';
+  }
+  const board = week ? boardWeek() : boardToday(), place = board.findIndex(r=>r.me)+1;
+  const mine = week ? myWeek() : todayScore();
+  $('#rankMe').innerHTML = week
+    ? (!mine ? `<p>Todavía no sumaste puntos esta semana. <a href="#" id="rankPlay">Jugar ahora ▸</a></p>`
+      : !DB.nick ? `<p>Esta semana sumaste <b>${mine}</b>. Poné tu nombre para aparecer en la tabla.</p>`
+      : `<p>Esta semana sumaste <b>${mine}</b> · vas <b>${place}°</b></p>`)
+    : (mine===null ? `<p>Todavía no jugaste la inmersión de hoy. <a href="#" id="rankPlay">Jugar ahora ▸</a></p>`
+      : !DB.nick ? `<p>Hoy hiciste <b>${mine}</b>/700. Poné tu nombre para aparecer en la tabla.</p>`
+      : `<p>Hoy hiciste <b>${mine}</b>/700 · vas <b>${place}°</b></p>`);
   const rp=$('#rankPlay'); if(rp) rp.onclick=e=>{ e.preventDefault(); startGame('daily', TODAY_N); };
   const list=$('#rankList'); list.innerHTML='';
-  const board=boardToday(), top=board.slice(0,15);
-  const row=(r,i)=>{ const li=document.createElement('li'); if(r.me) li.className='me'; const A=ANIMALS.find(a=>a.id===r.animal)||animalFor(r.score);
-    li.innerHTML=`<span class="pos">${i<3?['🥇','🥈','🥉'][i]:i+1}</span><span class="nm"></span><span class="an">${A.emoji}</span><span class="sc">${r.score}<small>/700</small></span>`;
-    li.querySelector('.nm').textContent = r.nick + (r.me?' (vos)':''); list.appendChild(li); };
-  if(!top.length) list.innerHTML = `<li class="empty">${rankState==='cargando'?'Cargando la tabla…':'Todavía nadie terminó la inmersión de hoy. ¡Podés ser el primero!'}</li>`;
-  top.forEach(row);
-  if(place && place>15){ list.insertAdjacentHTML('beforeend','<li class="gap">···</li>'); row(board[place-1], place-1); }
-  $('#rankNote').textContent = rankState==='off' ? 'La tabla compartida no está disponible ahora: se muestra solo tu puntaje.' : 'Solo cuenta la inmersión diaria. La tabla se borra todos los días a las 14 hs.';
+  const row=(r,i)=>{ const li=document.createElement('li'); if(r.me) li.className='me';
+    li.innerHTML=`<span class="pos">${i<3?['🥇','🥈','🥉'][i]:i+1}</span><span class="nm"></span><span class="sc"></span>`;
+    li.querySelector('.nm').textContent = r.nick + (r.me?' (vos)':''); li.querySelector('.sc').textContent = week ? r.score+' pts' : r.score+'/700'; list.appendChild(li); };
+  board.slice(0,10).forEach(row);
+  if(place>10){ list.insertAdjacentHTML('beforeend','<li class="gap">···</li>'); row(board[place-1], place-1); }
 }
 
 addEventListener('wheel', e=>{
