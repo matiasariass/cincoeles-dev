@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cincoELES.dev</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&family=Silkscreen&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#120c24;--card:#1c1438;--line:#33275a;--txt:#efeaff;--dim:#9b92c4}
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;min-height:100dvh;background:radial-gradient(1200px 600px at 50% -10%,#2a1d55 0%,var(--bg) 60%);color:var(--txt);font-family:"VT323",monospace;font-size:20px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;padding:clamp(8px,2.4vh,28px) 16px;image-rendering:pixelated}
+.stars{position:fixed;inset:0;pointer-events:none;background-image:radial-gradient(1px 1px at 10% 20%,#fff8 50%,transparent 51%),radial-gradient(1px 1px at 80% 30%,#fff6 50%,transparent 51%),radial-gradient(1px 1px at 30% 70%,#fff5 50%,transparent 51%),radial-gradient(1px 1px at 65% 85%,#fff7 50%,transparent 51%),radial-gradient(1px 1px at 90% 60%,#fff5 50%,transparent 51%),radial-gradient(1px 1px at 45% 15%,#fff6 50%,transparent 51%)}
+header{text-align:center;margin-bottom:clamp(10px,2.6vh,26px);position:relative}
+h1{font-family:"Press Start 2P",monospace;font-size:clamp(16px,min(3.2vw,3.6vh),28px);line-height:1.3;color:#ffd166;text-shadow:3px 3px 0 #8a3a1a,6px 6px 0 #0006;letter-spacing:2px}
+h1 .logo{display:block;margin:0 auto;height:clamp(30px,7.5vh,80px);width:auto;max-width:92vw;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 0 18px #ffd16622)}
+h1 .lg{position:relative;display:inline-block}
+h1 .logo.cur{position:absolute;left:0;top:0;filter:none}
+h1 .logo.cur.off{visibility:hidden}
+.sub{font-family:"Silkscreen",monospace;color:var(--dim);font-size:clamp(10px,1.6vh,13px);letter-spacing:3px;margin-top:clamp(4px,1vh,8px)}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:18px;width:min(1180px,100%,calc((100dvh - 340px) * 2.75));position:relative}
+@media (max-width:900px){.grid{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));width:100%}}
+.game{display:flex;flex-direction:column;background:var(--card);box-shadow:0 0 0 3px #0a0614,0 0 0 6px var(--c),10px 10px 0 6px #0006;text-decoration:none;color:inherit;transition:transform .12s ease,box-shadow .12s ease}
+.game:hover,.game:focus-visible{transform:translate(-3px,-3px);box-shadow:0 0 0 3px #0a0614,0 0 0 6px var(--c),14px 14px 0 6px #0006;outline:none}
+.thumb{aspect-ratio:16/10;background:var(--tb) center/cover no-repeat;border-bottom:3px solid #0a0614;position:relative;overflow:hidden}
+.body{padding:clamp(6px,1.2vh,10px) 10px clamp(8px,1.4vh,12px);display:flex;flex-direction:column;gap:clamp(2px,.6vh,5px);flex:1}
+.name{font-family:"Press Start 2P",monospace;font-size:clamp(9px,1.5vh,12px);color:var(--c);letter-spacing:1px;white-space:nowrap}
+.tag{font-family:"Silkscreen",monospace;font-size:clamp(8px,1.25vh,10px);color:var(--dim);letter-spacing:2px;text-transform:uppercase}
+.desc{color:#d9d3f2;line-height:1.05;flex:1;font-size:clamp(13px,2.15vh,17px)}
+.by{font-family:"Silkscreen",monospace;font-size:clamp(8px,1.2vh,10px);color:#8a82b8;letter-spacing:1px}
+.by b{color:var(--txt);font-weight:normal}
+.studio{font-family:"Silkscreen",monospace;font-size:clamp(10px,1.5vh,12px);color:var(--txt);letter-spacing:2px}
+.play{margin-top:clamp(3px,.8vh,6px);align-self:stretch;text-align:center;font-family:"Silkscreen",monospace;font-size:clamp(10px,1.6vh,13px);letter-spacing:2px;padding:clamp(4px,.9vh,7px);background:var(--c);color:#14092a;box-shadow:inset 0 -4px 0 #0004}
+.game:hover .play{filter:brightness(1.12)}
+.game{position:relative}
+.ver{display:block;padding:clamp(4px,.8vh,7px) 8px;border-top:2px solid #0a0614;background:#140e2c;text-align:center;font-family:"Silkscreen",monospace;font-size:clamp(9px,1.4vh,11px);letter-spacing:1px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ver b{color:var(--c);font-weight:normal}
+/* miniatura de A Ojo: un ojo pixelado sobre fondo de papel cuadriculado */
+.aojo{background:#f4ecd8;background-image:linear-gradient(#d8ccb0 1px,transparent 1px),linear-gradient(90deg,#d8ccb0 1px,transparent 1px);background-size:16px 16px;display:grid;place-items:center}
+.eye{width:52%;aspect-ratio:2/1;background:#fff;border:6px solid #1c1438;border-radius:50%/50%;display:grid;place-items:center;box-shadow:6px 6px 0 #1c143833;animation:look 4s ease-in-out infinite}
+.eye i{width:34%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff 0 12%,#1c1438 13% 45%,#3fbf9a 46%);animation:pupil 4s ease-in-out infinite}
+@keyframes pupil{0%,20%{transform:translateX(0)}35%,50%{transform:translateX(-45%)}65%,80%{transform:translateX(45%)}100%{transform:translateX(0)}}
+@keyframes look{0%,88%,100%{transform:scaleY(1)}92%{transform:scaleY(.08)}}
+.ruler{position:absolute;left:8%;right:8%;bottom:14%;height:10px;border-top:3px solid #c8283a;background:repeating-linear-gradient(90deg,#c8283a 0 2px,transparent 2px 12%)}
+.note{margin-top:26px;color:var(--dim);font-size:17px;text-align:center;position:relative}
+footer{margin-top:clamp(34px,9vh,90px);display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:clamp(14px,2vw,26px);font-family:"Silkscreen",monospace;font-size:12px;color:#6f6798;letter-spacing:2px;position:relative;text-align:center}
+.made{font-size:clamp(10px,1.5vh,12px)}
+.flag{width:clamp(38px,6vh,54px);height:auto;display:block;box-shadow:0 0 0 2px #0a0614,4px 4px 0 2px #0006;animation:flap 3s ease-in-out infinite;transform-origin:left center}
+@keyframes flap{0%,100%{transform:skewY(0)}50%{transform:skewY(-3deg)}}
+.reset{display:flex;flex-direction:column;align-items:center;gap:clamp(3px,.6vh,6px);padding:clamp(6px,1.1vh,10px) 20px;background:#1c1438;box-shadow:0 0 0 3px #0a0614,0 0 0 5px #ffd166,6px 6px 0 5px #0006}
+.reset .lbl{font-size:clamp(9px,1.35vh,11px);color:var(--dim);letter-spacing:2px}
+.clock{font-family:"Press Start 2P",monospace;font-size:clamp(14px,2.5vh,20px);color:#ffd166;letter-spacing:2px;text-shadow:2px 2px 0 #8a3a1a}
+.clock small{font-size:9px;color:var(--dim);margin:0 6px 0 2px;text-shadow:none}
+
+.thumb img,.thumb video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
+.thumb video{opacity:0;transition:opacity .2s}
+.game.playing .thumb video{opacity:1}
+.thumb .live{position:absolute;top:8px;right:8px;width:10px;height:10px;border-radius:50%;background:#ff5a4a;box-shadow:0 0 0 3px #0a0614;opacity:0;transition:opacity .2s}
+.game.playing .thumb .live{opacity:1;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:.25}}
+.zombi{background:linear-gradient(#2c4a2a,#16261a);display:grid;place-items:center;font-size:54px;letter-spacing:6px}
+.tranqui{background:linear-gradient(#74acdf 0 33%,#fff 33% 66%,#74acdf 66%);display:grid;place-items:center;font-size:54px;letter-spacing:6px}
+@media (prefers-reduced-motion:reduce){.eye,.eye i{animation:none}.game{transition:none}}
+</style>
+</head>
+<body>
+<div class="stars"></div>
+<header>
+  <h1><span class="lg"><img class="logo" src="img/logo-sin-cursor.png" alt="cincoELES.dev" width="1158" height="126"><img class="logo cur" src="img/logo-cursor.png" alt="" aria-hidden="true" width="1158" height="126"></span></h1>
+  <p class="sub">JUEGOS DIARIOS · ELEGÍ A QUÉ JUGAR HOY</p>
+</header>
+
+<main class="grid">
+  <a class="game" style="--c:#4fc3f7" href="juegos/bajamar/" >
+    <div class="thumb"><img src="img/bajamar.jpg" alt=""><video src="vid/bajamar.mp4" muted loop playsinline preload="none"></video><span class="live"></span></div>
+    <div class="body">
+      <span class="name">BAJAMAR</span>
+      <span class="tag">diario · ilimitado · multijugador</span>
+      <p class="desc">7 consignas, 25 segundos cada una. Cuanto más rara la respuesta, más hondo te hundís. Y ahora: pasá el pez globo con 2 a 10 amigos.</p>
+      <span class="play">▼ JUGAR</span>
+    </div>
+    <span class="ver">actualizado <b>28/11/26</b></span>
+  </a>
+  <a class="game" style="--c:#ffb84a" href="juegos/mochilero/" >
+    <div class="thumb"><img src="img/mochilero.jpg" alt=""><video src="vid/mochilero.mp4" muted loop playsinline preload="none"></video><span class="live"></span></div>
+    <div class="body">
+      <span class="name">MOCHILERO</span>
+      <span class="tag">viaje diario en el tiempo</span>
+      <p class="desc">Adiviná en qué año pasó cada cosa. Cuanto más cerca le pegás, más lejos viaja tu mochilero.</p>
+      <span class="play">▶ JUGAR</span>
+    </div>
+    <span class="ver"><b>v4.0</b> · 24/11/26</span>
+  </a>
+  <a class="game" style="--c:#3fbf9a" href="juegos/a-ojo/" >
+    <div class="thumb"><img src="img/aojo.jpg" alt=""><video src="vid/aojo.mp4" muted loop playsinline preload="none"></video><span class="live"></span></div>
+    <div class="body">
+      <span class="name">A OJO</span>
+      <span class="tag">el juego diario de calcular a ojo</span>
+      <p class="desc">Contar, trayectoria, ángulo, ritmo y dividir: ¿qué tan buena es tu percepción sin herramientas?</p>
+      <span class="play">◉ JUGAR</span>
+    </div>
+    <span class="ver">actualizado <b>24/11/26</b></span>
+  </a>
+  <a class="game" style="--c:#7ddc5a" href="juegos/zombitipeo/" >
+    <div class="thumb"><img src="img/zombi.jpg" alt=""><video src="vid/zombi.mp4" muted loop playsinline preload="none"></video><span class="live"></span></div>
+    <div class="body">
+      <span class="name">ZOMBITIPEO</span>
+      <span class="tag">diario · clásico · sin fin</span>
+      <p class="desc">Los zombis avanzan y la única defensa es tu teclado: escribí cada palabra en lunfardo antes de que te alcancen.</p>
+      <span class="play">⌨ JUGAR</span>
+    </div>
+    <span class="ver"><b>v3.16.1</b> · 29/11/26</span>
+  </a>
+  <a class="game" style="--c:#74acdf" href="juegos/un-dia-tranqui/" >
+    <div class="thumb"><img src="img/tranqui.jpg" alt=""><video src="vid/tranqui.mp4" muted loop playsinline preload="none"></video><span class="live"></span></div>
+    <div class="body">
+      <span class="name">UN DÍA TRANQUI</span>
+      <span class="tag">survivor argentino</span>
+      <p class="desc">Un día que de tranquilo no tiene nada: aguantá oleadas, juntá mejoras y bancate a los jefes de cada nivel.</p>
+      <span class="play">☀ JUGAR</span>
+    </div>
+    <span class="ver"><b>v2.6.0</b> · 24/11/26</span>
+  </a>
+</main>
+
+<footer>
+  <span class="studio">cincoELES.dev</span>
+  <span class="made" data-cinco-intro tabindex="0" role="button" title="Ver la intro">HECHO EN LLAVALLOL</span>
+  <svg class="flag" viewBox="0 0 54 36" role="img" aria-label="Bandera argentina" shape-rendering="crispEdges"><rect width="54" height="36" fill="#74acdf"/><rect y="12" width="54" height="12" fill="#fff"/><g fill="#f6b40e"><rect x="26" y="13" width="2" height="10"/><rect x="22" y="17" width="10" height="2"/><rect x="23" y="14" width="2" height="2"/><rect x="29" y="14" width="2" height="2"/><rect x="23" y="20" width="2" height="2"/><rect x="29" y="20" width="2" height="2"/></g><rect x="25" y="16" width="4" height="4" fill="#f6b40e" stroke="#85340a" stroke-width=".6"/></svg>
+  <div class="reset" role="timer" aria-live="off">
+    <span class="lbl">RESET DIARIO DE LOS JUEGOS · 14:00 HS</span>
+    <span class="clock" id="clock">--<small>H</small>--<small>M</small>--<small>S</small></span>
+  </div>
+</footer>
+<script>
+// al pasar el mouse: mini vista previa de 7 segundos del juego
+document.querySelectorAll('.game').forEach(card=>{
+  const v=card.querySelector('video'); if(!v) return;
+  const on=()=>{ card.classList.add('playing'); try{ v.currentTime=0; const p=v.play(); if(p) p.catch(()=>{}); }catch(e){} };
+  const off=()=>{ card.classList.remove('playing'); try{ v.pause(); }catch(e){} };
+  card.addEventListener('mouseenter',on); card.addEventListener('mouseleave',off);
+  card.addEventListener('focus',on); card.addEventListener('blur',off);
+});
+// cuenta regresiva al reset diario: 14:00 hora argentina (UTC−3 = 17:00 UTC)
+(function(){
+  const el=document.getElementById('clock'), p=n=>String(n).padStart(2,'0');
+  function tick(){
+    const now=Date.now(), d=new Date(now);
+    let t=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),17,0,0);
+    if(t<=now) t+=864e5;
+    const s=Math.floor((t-now)/1000), h=Math.floor(s/3600), m=Math.floor(s%3600/60), x=s%60;
+    el.innerHTML=p(h)+'<small>H</small>'+p(m)+'<small>M</small>'+p(x)+'<small>S</small>';
+  }
+  tick(); setInterval(tick,1000);
+})();
+</script>
+<script>
+// cursor "_" del logo: titila siempre, como un cursor listo para escribir
+(function(){ const c=document.querySelector('h1 .logo.cur'); if(!c) return; setInterval(()=>c.classList.toggle('off'),530); })();
+</script>
+<script src="intro/intro.js"></script>
+</body>
+</html>
