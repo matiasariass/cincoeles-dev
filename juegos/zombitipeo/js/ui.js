@@ -1,5 +1,6 @@
 // ---------- novedades por versión: bufeos (balance), mejoras (cosas nuevas), ajustes y arreglos, visuales ----------
 const PATCH = [
+  {v:'3.18.3', d:'29/11', vis:['El Barrio: la planta que tapaba la trompa de la cisterna se corrió a la izquierda, en la misma línea; ya no toca el camión ni cuando se mueve con el viento.']},
   {v:'3.18.2', d:'29/11', aju:['Alambre de púas: mismo largo que el muro de sacos y se coloca igual, encastrándose en uno de los tres tercios del camino (con tres cubrís toda la línea).']},
   {v:'3.18.1', d:'29/11', vis:['Nuevo sonido al tipear: un golpe de máquina de escribir en cada letra.','Pausa: barras de VOLUMEN GENERAL, EFECTOS DE SONIDO y MÚSICA (las mismas de AJUSTES › AUDIO).']},
   {v:'3.18.0', d:'29/11', vis:['Nueva ventana de fin de partida en Clásico: derrota, jefe vencido y victoria muestran tus datos (oleada, bajas, puntos, precisión, PPM, combo, palabras y tiempo), el gráfico de PPM por oleada con tu promedio, tus teclas problemáticas, las cartas y los jefes vencidos.','Al vencer a un jefe (oleadas 10, 20, 30, 40 y 50) aparece tu código de progreso o de victoria bien a la vista: un clic lo copia. Botones IR AL MENÚ (rojo) y CONTINUAR con la oleada o el nivel siguiente.']},

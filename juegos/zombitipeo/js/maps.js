@@ -206,7 +206,7 @@ MAPS.barrio = { name:'EL BARRIO', lane:[52, 226], bossY:212, player:{x:30, y:130
     for (let i=0;i<24;i++){ const fx = 70 + r()*400, fy = 110 + r()*118; if (fy > 76 && fy < 108) continue; const c = ['#9a5ae0','#e07a3a','#e04a6a','#f0d050'][i%4]; p.R(fx, fy, 2, 2, c); p.R(fx+3, fy+1, 2, 2, c); p.R(fx+1, fy+3, 1, 2, '#2e5a24'); }
     // plantas que se mueven con el viento: sprites propios, se ordenan en profundidad con los zombis
     const kinds = [bulbBush, flowerPatch, tallGrass, fanFern, roundBush], sprites = kinds.map((k,i) => [0,1,2].map(v => plantSprite(k, 100 + i*10 + v)));
-    const spots = [[96,62,0],[250,64,0],[310,214,0],[460,58,0],[332,114,0],
+    const spots = [[96,62,0],[250,64,0],[310,214,0],[460,58,0],[284,114,0],
       [150,124,1],[372,196,1],[452,128,1],[228,60,1],
       [200,120,2],[380,226,2],[470,190,2],[340,64,2],
       [240,226,3],[420,140,3],[76,170,3],
