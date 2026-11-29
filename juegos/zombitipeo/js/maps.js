@@ -607,6 +607,28 @@ function drawProp(x, pr, t){ if (!pr.sway){ if (pr.w) x.drawImage(pr.img, pr.x, 
   if (!c){ const k = lv*.045, S = 3, hgt = pr.img.height, pad = Math.ceil(Math.abs(k)*32) + 2; c = document.createElement('canvas'); c.width = (pr.img.width + pad*2)*S; c.height = hgt*S; const cx = c.getContext('2d'); cx.imageSmoothingEnabled = false;
     cx.setTransform(S, 0, k*S, S, (18 + pad)*S, 32*S); cx.drawImage(pr.img, -18, -32); c.pad = pad; pr.sk[lv] = c; }
   x.drawImage(c, pr.x - c.pad, pr.baseY - 32, c.width/3, c.height/3); }
+// ---------- campo igual de alto que en el Barrio (carril 52..226) en todos los niveles ----------
+// No se redibuja nada: lo de arriba del piso (cielo, vidrio, skyline) se corre hacia arriba, lo de abajo (baranda, agua) hacia abajo,
+// y el hueco que queda se completa repitiendo una franja del mismo piso. Es como alejar la cámara sobre el piso sin tocar los detalles.
+function stretchMap(M, cut, dT, cutB, dB, band, keep){ const ob = M.bake, oa = M.anim, of = M.fg, B = 232, SK = 4, WX = M.wallX;
+  const my = y => y < cut ? y - dT : y >= cutB ? y + dB : band === 'stretch' ? cut - dT + (y - cut)*(cutB - cut + dT + dB)/(cutB - cut) : y; // dónde termina cada punto del mapa original
+  M.lane = [M.lane[0] - dT, M.lane[1] + dB]; M.player = {x:M.player.x, y:keep && M.player.x < keep[0] ? M.player.y : my(M.player.y)}; if (M.bossY) M.bossY = my(M.bossY);
+  M.bake = function(x){ const o = document.createElement('canvas'); o.width = W*SK; o.height = H*SK; const ox = o.getContext('2d'); ox.scale(SK, SK); ob.call(M, ox);
+    const cp = (sx, sy, w, h, dx, dy) => { if (w > 0 && h > 0) x.drawImage(o, sx*SK, sy*SK, w*SK, h*SK, dx, dy, w, h); };
+    const seg = (sy, sh, dy) => cp(0, sy, W, sh, 0, dy);
+    // franja de piso repetida: la parte de la izquierda (pared/estructura) igual, y el campo corrido en ronda para que no se note la repetición
+    const fill = (y0, y1, b0, b1) => { let k = 0; for (let y = y0; y < y1; y += b1 - b0, k++){ const h = Math.min(b1 - b0, y1 - y), sh = [0, 157, 83, 229][k % 4], fw = W - WX;
+      cp(0, b0, WX, h, 0, y); cp(WX + sh, b0, fw - sh, h, WX, y); cp(WX, b0, sh, h, WX + fw - sh, y); } };
+    seg(dT, cut - dT, 0);
+    if (band === 'stretch') x.drawImage(o, 0, cut*SK, W*SK, (cutB - cut)*SK, 0, cut - dT, W, cutB - cut + dT + dB); // piso liso (puente): se estira parejo, sin costuras
+    else { fill(cut - dT, cut, band[0], band[1]); seg(cut, cutB - cut, cut); if (dB > 0) fill(cutB, cutB + dB, band[2], band[3]); }
+    if (dB > 0) seg(cutB, B - cutB - dB, cutB + dB);
+    seg(B, H - B, B);
+    if (keep){ const kw = keep[0], ky = keep[1]; cp(0, 0, kw, cut - dT, 0, 0); for (let y = cut - dT; y < ky; y += band[1] - band[0]) cp(kw, band[0], kw, Math.min(band[1] - band[0], ky - y), 0, y); cp(0, ky, kw, B - ky, 0, ky); } // la estructura de la izquierda (torre, estante) queda entera
+    if (M.props && !M.props._st){ for (const pr of M.props){ const d = (pr.baseY || pr.y) < cut ? -dT : pr.y >= cutB ? dB : 0; pr.y += d; if (pr.baseY != null) pr.baseY += d; } M.props._st = 1; } };
+  const st = band === 'stretch', k = (cutB - cut + dT + dB)/(cutB - cut);
+  const three = f => f && function(x, t){ for (const [y0, y1, d] of [[0, cut - dT, -dT], st ? [cut - dT, cutB + dB, 'S'] : [cut, cutB, 0], [cutB + dB, B, dB]]){ if (y1 <= y0) continue; x.save(); x.beginPath(); x.rect(keep && d < 0 ? keep[0] : 0, y0, W, y1 - y0); x.clip(); if (d === 'S'){ x.translate(0, cut - dT); x.scale(1, k); x.translate(0, -cut); } else x.translate(0, d); f.call(M, x, t); x.restore(); } if (B < H){ x.save(); x.beginPath(); x.rect(0, B, W, H - B); x.clip(); f.call(M, x, t); x.restore(); } };
+  if (oa) M.anim = three(oa); if (of) M.fg = three(of); }
 window.DK_DRAWPROP = drawProp;
 window.DK_MAPS = MAPS;
 })();

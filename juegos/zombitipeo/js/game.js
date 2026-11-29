@@ -792,7 +792,7 @@ function update(dt){
   if (R.adren > 0) R.adren -= dt;
   if (R.alambre > 0) R.alambre -= dt; if (R.senuelo){ R.senuelo.t -= dt; if (R.senuelo.t <= 0) R.senuelo = null; }
   // torretas
-  for (const t of R.turrets){ const s = t.s, f = tFoot(t.id, t.x, t.y), M = 12; /* alcance: su cuadrante y un poquito más */
+  for (const t of R.turrets){ const s = t.s, rg = s.range || s.foot || [140, 72], f = {x:t.x - rg[0]/2, y:t.y - 4 - rg[1]/2, w:rg[0], h:rg[1]}, M = 18; /* alcance: el de antes de achicar el cuadrante, y un poquito más */
     const inZone = R.zs.filter(z => z.hp > 0 && z.x >= t.x && z.x <= f.x + f.w + M && z.y >= f.y - M*.6 && z.y <= f.y + f.h + M*.6).sort((a,b) => Math.hypot(a.x-t.x,a.y-t.y) - Math.hypot(b.x-t.x,b.y-t.y));
     const z = inZone[0]; if (z) t.aim = Math.atan2(z.y - 6 - (t.y - 7), z.x - t.x);
     if (t.id === 't_fuego'){ t.flame = false; t.heat = clamp((t.heat || 0) + (z && t.fuel > 0 && Math.hypot(z.x - t.x, z.y - t.y) <= s.reach*PX ? dt*.2 : -dt*.25), 0, 1); /* el caño se calienta mientras escupe fuego */ if (z && t.fuel > 0 && Math.hypot(z.x - t.x, z.y - t.y) <= s.reach*PX){ t.fuel -= dt; t.flame = z; t.tick -= dt;

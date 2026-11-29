@@ -1,5 +1,6 @@
 // ---------- novedades por versión: bufeos (balance), mejoras (cosas nuevas), ajustes y arreglos, visuales ----------
 const PATCH = [
+  {v:'3.17.0', d:'29/11', aju:['Torretas: cuadrantes 40% más chicos (entran más), pero con el mismo alcance que tenían antes y un poquito más.']},
   {v:'3.16.3', d:'29/11', vis:['Pausa: la franja de abajo del campo (justo arriba del HUD) ahora también se oscurece como el resto.']},
   {v:'3.16.2', d:'29/11', aju:['Se arregló que una torreta del inventario se pudiera poner varias veces al empezar la partida (el número bajaba a -1, -2...). Ahora se pone una sola vez y el objeto sale del inventario.','QUÉ: la letra oculta sigue con ? cuando llegás a ella; si le errás 3 veces, se devela.','Se sacó el sonido de explosión de todo el juego.']},
   {v:'3.16.1', d:'29/11', aju:['SUBTE: las columnas con farol ahora son objetos. Tapan a los zombis que pasan por detrás y ninguno las pisa: las rodean.'], vis:['Nuevo ícono de la pestaña: una tecla Z.']},
