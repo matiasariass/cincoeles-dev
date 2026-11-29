@@ -1,12 +1,23 @@
 // cincoELES.dev · base compartida para los juegos fuera de claude.ai (Vercel + Upstash Redis)
-// La usa el ranking de Bajamar (POST /api/cinco-db). Lee la conexión de las variables que crea
+// La usan los rankings de Bajamar, Mochilero y Un Día Tranqui (POST /api/cinco-db). Lee la conexión de las variables que crea
 // la integración de Upstash en Vercel: KV_REST_API_URL / KV_REST_API_TOKEN
 // (o UPSTASH_REDIS_REST_URL / UPSTASH_REDIS_REST_TOKEN).
 
-const URL_ = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
-const TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+// Busca la conexión con cualquier nombre que le haya puesto Vercel (con o sin prefijo, p. ej. STORAGE_KV_REST_API_URL)
+function findConn() {
+  const env = process.env;
+  const pairs = [['KV_REST_API_URL', 'KV_REST_API_TOKEN'], ['UPSTASH_REDIS_REST_URL', 'UPSTASH_REDIS_REST_TOKEN']];
+  for (const [u, t] of pairs) if (env[u] && env[t]) return [env[u], env[t]];
+  for (const k of Object.keys(env)) {
+    for (const [u, t] of pairs) {
+      if (k.endsWith('_' + u)) { const pre = k.slice(0, -u.length); if (env[pre + t]) return [env[k], env[pre + t]]; }
+    }
+  }
+  return [null, null];
+}
+const [URL_, TOKEN] = findConn();
 const GAMES = new Set(['bajamar', 'mochilero', 'a-ojo', 'aojo', 'zombitipeo', 'un-dia-tranqui', 'tranqui']);
-const MAX_DATA = 16 * 1024;      // bytes por documento
+const MAX_DATA = 64 * 1024;      // bytes por documento
 const MAX_LIST = 500;
 const TTL = 60 * 60 * 24 * 120;  // los documentos viven 120 días desde su última escritura
 

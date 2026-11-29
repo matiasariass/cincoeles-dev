@@ -1,6 +1,67 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+<script data-game="mochilero">/* cincoELES.dev · ranking compartido fuera de Claude (Vercel + Upstash Redis).
+   Dentro de claude.ai el juego usa la base del artefacto; afuera, esto imita la misma API
+   (collection/doc/get/set/update/limit/onSnapshot) contra /api/cinco-db. */
+(function(){
+  var GAME = (document.currentScript && document.currentScript.dataset.game) || 'juego';
+  if (/(^|\.)claude\.ai$|claudeusercontent\.com$/.test(location.hostname)) return;
+  if (window.claude && window.claude.use) return;
+  var API = window.CINCO_API || '/api/cinco-db';
+  function uid(){
+    try{ var k='cinco.uid', v=localStorage.getItem(k);
+      if(!v){ v='u'+Date.now().toString(36)+Math.random().toString(36).slice(2,10); localStorage.setItem(k,v); }
+      return v; }catch(e){ return 'anon'+Math.random().toString(36).slice(2,10); }
+  }
+  function call(body){
+    body.game = GAME;
+    return fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)})
+      .then(function(r){ return r.json().then(function(j){ if(!r.ok||j.error){ var e=new Error(j.error||('HTTP '+r.status)); e.code=j.code||'unavailable'; throw e; } return j; }); });
+  }
+  var listeners = [];
+  function snapDoc(id, data){ return {id:id, exists:data!=null, data:function(){ return data==null?undefined:data; }}; }
+  function docRef(path){
+    var id = path.split('/').pop();
+    // guardados personales (data/...): ya quedan en este navegador, no hace falta mandarlos al servidor
+    if(/^data\//.test(path)) return {id:id,path:path,get:function(){ return Promise.resolve(snapDoc(id,null)); },
+      set:function(){ return Promise.resolve(); }, update:function(){ return Promise.resolve(); }, delete:function(){ return Promise.resolve(); }};
+    return {
+      id:id, path:path,
+      get:function(){ return call({op:'get',path:path}).then(function(j){ return snapDoc(id,j.data); }); },
+      set:function(data,opt){ return call({op:(opt&&opt.merge)?'merge':'set',path:path,data:data}).then(function(){ ping(); }); },
+      update:function(data){ return call({op:'merge',path:path,data:data}).then(function(){ ping(); }); },
+      delete:function(){ return call({op:'del',path:path}).then(function(){ ping(); }); }
+    };
+  }
+  function colRef(path, lim){
+    lim = lim || 500;
+    var self = {
+      path:path,
+      doc:function(id){ return docRef(path+'/'+id); },
+      limit:function(n){ return colRef(path, n); },
+      get:function(){ return call({op:'list',path:path,limit:lim}).then(function(j){
+        var docs=(j.docs||[]).map(function(d){ return snapDoc(d.id,d.data); });
+        return {docs:docs, size:docs.length, empty:!docs.length, forEach:function(f){ docs.forEach(f); }}; }); },
+      onSnapshot:function(cb, err){
+        var dead=false, t=null;
+        function tick(){ if(dead) return; self.get().then(function(s){ if(!dead) cb(s); }, function(e){ if(!dead && err) err(e); dead=true; }); }
+        var L={tick:tick}; listeners.push(L); tick(); t=setInterval(tick, 15000);
+        return function(){ dead=true; clearInterval(t); listeners=listeners.filter(function(x){return x!==L;}); };
+      }
+    };
+    return self;
+  }
+  function ping(){ listeners.forEach(function(l){ setTimeout(l.tick, 300); }); }
+  var db = { collection:function(p){ return colRef(p); }, doc:function(p){ return docRef(p); } };
+  var user = { id:function(){ return Promise.resolve(uid()); } };
+  window.claude = { use:function(name){
+    if(name==='db') return call({op:'ping'}).then(function(){ return db; }, function(){ return null; });
+    if(name==='user') return Promise.resolve(user);
+    return Promise.resolve(null);
+  }, _cinco:true };
+})();
+</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>Mochilero · viaje diario en el tiempo</title>
@@ -2713,8 +2774,9 @@ function fakeRows(day, n) {
 function boardToday() {
   const real = DB ? rankRows.filter(r => r.nick && r.days && r.days[DAY] > 0 && r.id !== UID).map(r => ({ id: r.id, nick: r.nick, score: r.days[DAY] })) : [];
   const mine = todayScore(), me = mine !== null && nick() ? [{ id: "me", nick: nick(), score: mine, me: true }] : [];
-  const all = real.concat(me), fill = fakeRows(DAY, Math.max(0, 10 - all.length));
-  return all.concat(fill).sort((a, b) => b.score - a.score || (a.me ? -1 : b.me ? 1 : 0));
+  // los jugadores reales siempre van arriba del relleno: cada real ocupa el lugar de un inventado, tenga el puntaje que tenga
+  const all = real.concat(me).sort((a, b) => b.score - a.score || (a.me ? -1 : b.me ? 1 : 0)), fill = fakeRows(DAY, Math.max(0, 10 - all.length)).sort((a, b) => b.score - a.score);
+  return all.concat(fill);
 }
 const myPlace = () => { const b = boardToday(), i = b.findIndex(r => r.me); return i < 0 ? null : i + 1; };
 function showRank() {
@@ -3091,7 +3153,8 @@ function boardWeek() {
   const real = DB ? rankRows.filter(r => r.nick && r.days && r.id !== UID).map(r => ({ id: r.id, nick: r.nick, score: W.reduce((s, d) => s + (r.days[d] || 0), 0) })).filter(r => r.score > 0) : [];
   const mine = myWeek(), me = mine > 0 && nick() ? [{ id: "me", nick: nick(), score: mine, me: true }] : [];
   const all = real.concat(me);
-  const board = all.concat(fakeWeekRows(Math.max(0, 10 - all.length))).sort((a, b) => b.score - a.score || (a.me ? -1 : b.me ? 1 : 0));
+  // reales primero (ordenados entre ellos) y después el relleno
+  const board = all.sort((a, b) => b.score - a.score || (a.me ? -1 : b.me ? 1 : 0)).concat(fakeWeekRows(Math.max(0, 10 - all.length)).sort((a, b) => b.score - a.score));
   const i = board.findIndex(r => r.me);
   if (i >= 0 && i < 3) { const st = stats(); if (!st.podium) { st.podium = 1; setStats(st); } }
   return board;

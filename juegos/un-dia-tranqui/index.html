@@ -1,4 +1,65 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head>
+<script data-game="un-dia-tranqui">/* cincoELES.dev · ranking compartido fuera de Claude (Vercel + Upstash Redis).
+   Dentro de claude.ai el juego usa la base del artefacto; afuera, esto imita la misma API
+   (collection/doc/get/set/update/limit/onSnapshot) contra /api/cinco-db. */
+(function(){
+  var GAME = (document.currentScript && document.currentScript.dataset.game) || 'juego';
+  if (/(^|\.)claude\.ai$|claudeusercontent\.com$/.test(location.hostname)) return;
+  if (window.claude && window.claude.use) return;
+  var API = window.CINCO_API || '/api/cinco-db';
+  function uid(){
+    try{ var k='cinco.uid', v=localStorage.getItem(k);
+      if(!v){ v='u'+Date.now().toString(36)+Math.random().toString(36).slice(2,10); localStorage.setItem(k,v); }
+      return v; }catch(e){ return 'anon'+Math.random().toString(36).slice(2,10); }
+  }
+  function call(body){
+    body.game = GAME;
+    return fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)})
+      .then(function(r){ return r.json().then(function(j){ if(!r.ok||j.error){ var e=new Error(j.error||('HTTP '+r.status)); e.code=j.code||'unavailable'; throw e; } return j; }); });
+  }
+  var listeners = [];
+  function snapDoc(id, data){ return {id:id, exists:data!=null, data:function(){ return data==null?undefined:data; }}; }
+  function docRef(path){
+    var id = path.split('/').pop();
+    // guardados personales (data/...): ya quedan en este navegador, no hace falta mandarlos al servidor
+    if(/^data\//.test(path)) return {id:id,path:path,get:function(){ return Promise.resolve(snapDoc(id,null)); },
+      set:function(){ return Promise.resolve(); }, update:function(){ return Promise.resolve(); }, delete:function(){ return Promise.resolve(); }};
+    return {
+      id:id, path:path,
+      get:function(){ return call({op:'get',path:path}).then(function(j){ return snapDoc(id,j.data); }); },
+      set:function(data,opt){ return call({op:(opt&&opt.merge)?'merge':'set',path:path,data:data}).then(function(){ ping(); }); },
+      update:function(data){ return call({op:'merge',path:path,data:data}).then(function(){ ping(); }); },
+      delete:function(){ return call({op:'del',path:path}).then(function(){ ping(); }); }
+    };
+  }
+  function colRef(path, lim){
+    lim = lim || 500;
+    var self = {
+      path:path,
+      doc:function(id){ return docRef(path+'/'+id); },
+      limit:function(n){ return colRef(path, n); },
+      get:function(){ return call({op:'list',path:path,limit:lim}).then(function(j){
+        var docs=(j.docs||[]).map(function(d){ return snapDoc(d.id,d.data); });
+        return {docs:docs, size:docs.length, empty:!docs.length, forEach:function(f){ docs.forEach(f); }}; }); },
+      onSnapshot:function(cb, err){
+        var dead=false, t=null;
+        function tick(){ if(dead) return; self.get().then(function(s){ if(!dead) cb(s); }, function(e){ if(!dead && err) err(e); dead=true; }); }
+        var L={tick:tick}; listeners.push(L); tick(); t=setInterval(tick, 15000);
+        return function(){ dead=true; clearInterval(t); listeners=listeners.filter(function(x){return x!==L;}); };
+      }
+    };
+    return self;
+  }
+  function ping(){ listeners.forEach(function(l){ setTimeout(l.tick, 300); }); }
+  var db = { collection:function(p){ return colRef(p); }, doc:function(p){ return docRef(p); } };
+  var user = { id:function(){ return Promise.resolve(uid()); } };
+  window.claude = { use:function(name){
+    if(name==='db') return call({op:'ping'}).then(function(){ return db; }, function(){ return null; });
+    if(name==='user') return Promise.resolve(user);
+    return Promise.resolve(null);
+  }, _cinco:true };
+})();
+</script><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Un Día Tranqui - Survivor</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2016%2016%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20fill%3D%22%231a1210%22%20d%3D%22M3%205h10v1h1v5h-1v2h-1v1h-1v1H5v-1H4v-1H3v-2H2V6h1z%22/%3E%3Cpath%20fill%3D%22%238a5a2b%22%20d%3D%22M4%206h8v5h-1v2H5v-2H4z%22/%3E%3Cpath%20fill%3D%22%23a8743c%22%20d%3D%22M5%207h2v4H5z%22/%3E%3Cpath%20fill%3D%22%233fae5a%22%20d%3D%22M4%205h8v1H4z%22/%3E%3Cpath%20fill%3D%22%23d9dde2%22%20d%3D%22M10%201h1v5h-1z%22/%3E%3Cpath%20fill%3D%22%239aa0a6%22%20d%3D%22M11%201h2v1h-2z%22/%3E%3Cpath%20fill%3D%22%23f6b40e%22%20d%3D%22M4%209h8v1H4z%22/%3E%3C/svg%3E">
 <script src="intro/intro.js" data-auto="1"></script>
@@ -6353,9 +6414,7 @@ async function rankLoad(){if(RK.loading)return;const db=window._rkDB,pid=rkPid()
  catch(e){RK.rows=rkBots(pid);RK.err='No se pudo cargar el ranking. Probá de nuevo en un rato.'}RK.loading=false;renderRank()}
 // jugadores reales siempre arriba de los inventados; las partidas sin terminar nunca en el top 5
 function rkOrder(rows){const real=rows.filter(r=>!r.bot).sort(rkCmp),bots=rows.filter(r=>r.bot).sort(rkCmp);
- if(rows.some(r=>r.inf))return real.concat(bots);
- const rw=real.filter(r=>r.win),rl=real.filter(r=>!r.win),bw=bots.filter(r=>r.win),bl=bots.filter(r=>!r.win);
- const out=rw.slice();while(out.length<5&&bw.length)out.push(bw.shift());return out.concat(rl,bw,bl)}
+ return real.concat(bots)}
 function renderRank(){const infMode=RK.tab==='inf',hof=RK.tab==='hof';
  $('#rk-hof').hidden=!hof;$('#rk-pg').hidden=true;document.querySelector('#s-rank .rk-tw').hidden=hof;
  $('#rk-tab').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.rkt===RK.tab));
