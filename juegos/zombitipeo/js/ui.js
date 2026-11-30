@@ -1,5 +1,6 @@
 // ---------- novedades por versión: bufeos (balance), mejoras (cosas nuevas), ajustes y arreglos, visuales ----------
 const PATCH = [
+  {v:'3.19.1', d:'29/11', aju:['Empujones: cada zombi se puede empujar una sola vez cada 5,5 segundos.']},
   {v:'3.19.0', d:'29/11', mej:['Empujones mucho más cortos. Escupidor, Tanque, Plaga, Pesado con escudo (con o sin escudo), Curador y Líder ya no se pueden empujar.','REBOTE: el rebote hace 50% del daño en nivel 1, 75% en nivel 2 y 100% en nivel 3.','EXPERTO: amenaza 155%, especiales 125% y velocidad 115%.','La vida de todos los zombis sube con las oleadas según la dificultad: apenas en Principiante, más en Intermedio y notoria en Experto.','CURADOR: revive el cadáver que pisa, cada 1,5 s en Principiante, 1 s en Intermedio y 0,5 s en Experto.']},
   {v:'3.18.3', d:'29/11', vis:['El Barrio: la planta que tapaba la trompa de la cisterna se corrió a la izquierda, en la misma línea; ya no toca el camión ni cuando se mueve con el viento.']},
   {v:'3.18.2', d:'29/11', aju:['Alambre de púas: mismo largo que el muro de sacos y se coloca igual, encastrándose en uno de los tres tercios del camino (con tres cubrís toda la línea).']},

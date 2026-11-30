@@ -373,7 +373,7 @@ function fireShotgun(){ const wp = R.wp, z = target(); let n = Math.round(rnd(wp
 
 const NOPUSH = ['escupidor','tanque','plaga','escudo','curador','lider']; // estos especiales nunca se empujan
 const canPush = z => z && z.hp > 0 && !isBoss(z) && !NOPUSH.includes(z.id) && !(z.d && z.d.heavy);
-function shove(z, dx){ if (canPush(z)) z.x = Math.min(W - 6, z.x + dx*.35); } // empujones mucho más cortos que antes
+function shove(z, dx){ if (!canPush(z) || now - (z.pushT ?? -99) < 5.5) return; z.pushT = now; z.x = Math.min(W - 6, z.x + dx*.35); } // empujones cortos; cada zombi se puede empujar una vez cada 5,5 s
 function damage(z, d, src, bx){ if (R && R.pk){ if (['volt','fuego','hielo','llamarada','venganza','splash'].includes(src)) d *= R.pk.aug; if (src === 'fuego' || src === 'llamarada' || src === 'burn') d *= R.pk.fire; }
   if (z.hp <= 0) return;
   if (src === 'volt' && L('conducto')) d *= 1.5;
