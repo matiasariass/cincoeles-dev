@@ -671,7 +671,7 @@ function hudBottom(){
   else if (R.nextW && (L('prevision') || (R.notas && R.wave <= 5))){ drawWord(R.word, R.idx, R.power, R.stolen, cx, bw - 12, C.ink, BOT + 10, 11); /* Previsión: la palabra actual más chica arriba y la siguiente abajo, sin pisarse */
     const nw = norm(R.nextW).toLowerCase(), ns = fitSize(nw, bw - 30, 8.5); g.fillStyle = '#e8c547'; g.beginPath(); g.moveTo(cx - tw(nw, ns)/2 - 9, BOT + 21); g.lineTo(cx - tw(nw, ns)/2 - 4, BOT + 23.5); g.lineTo(cx - tw(nw, ns)/2 - 9, BOT + 26); g.fill(); txt(nw, cx, BOT + 23.5, '#a8a294', ns, 'center'); }
   else drawWord(R.word, R.idx, R.power, R.stolen, cx, bw - 12, C.ink);
-  fitTxt(R.wp.name+' · '+(R.reload > 0 ? 0 : R.mag)+tr(' DE ',' OF ')+(R.wp.mag + L('cargador'))+tr(' PALABRAS',' WORDS'), cx, BOT+32, bw, '#8f949b', 8);
+  fitTxt(R.wp.name+' · '+(R.reload > 0 ? 0 : R.mag)+tr(' DE ',' OF ')+Math.max(R.mag, R.magNext || (R.wp.mag + L('tambor')))+tr(' PALABRAS',' WORDS') /* el total real del cargador, con todas las mejoras */, cx, BOT+32, bw, '#8f949b', 8);
   mejorasCached();
 }
 // las cartas de MEJORAS con sus efectos se redibujan 30 veces por segundo en un lienzo aparte y se copian cada cuadro: los efectos píxel a píxel eran lo más caro del HUD

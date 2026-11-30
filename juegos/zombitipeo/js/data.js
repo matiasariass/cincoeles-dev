@@ -8,7 +8,7 @@ const DIFF = {
   // base = vida de la barricada (solo / coop) · speed = velocidad de los zombis · spawn = amenaza (cantidad) · spec = peso de los especiales · reload = tiempo de recarga
   'PRINCIPIANTE': {hpScale:.12, base:100, baseCoop:125, speed:.9,  spawn:.89,  spec:.7,  reload:1,   jam:.6, hp:1, jamWin:.62}, // menos de 45 PPM: atascos fáciles (ventana más ancha)
   'INTERMEDIO':   {hpScale:.45, base:75,  baseCoop:100, speed:1.05, spawn:1.15, spec:1.15, reload:.75, jam:1,  hp:1, jamWin:.4},
-  'EXPERTO':      {hpScale:.9, base:50,  baseCoop:75,  speed:1.15, spawn:1.55, spec:1.25, reload:.5,  jam:1,  hp:1, jamWin:.34} // más amigable: menos zombis juntos
+  'EXPERTO':      {hpScale:.9, base:50,  baseCoop:75,  speed:1.2, spawn:1.65, spec:1.27, reload:.5,  jam:1,  hp:1, jamWin:.34} // más amigable: menos zombis juntos
 };
 
 // ---------- Armas ----------

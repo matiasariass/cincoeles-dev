@@ -180,6 +180,9 @@ if (typeof SAVE !== 'undefined' && !SAVE.cards316){ SAVE.cards316 = 1; const own
 function startCap(){ const e = eqKits(); return START_CAP + (e.includes('estuche') ? 1 : 0) + (e.includes('archivo') ? 2 : 0) + (e.includes('carpeta') ? 3 : 0); }
 function addInv(id, n){ const e = R.inv.find(x => x && x.id === id); if (e){ e.n = Math.min(INV_MAX, e.n + n); return; } let i = R.inv.findIndex(x => !x); if (i < 0 && R.inv.length < INV_SLOTS) i = R.inv.length; if (i >= 0 && i < INV_SLOTS) R.inv[i] = {id, n:Math.min(INV_MAX, n)}; } // cada objeto se queda en su ranura: al gastarse, la ranura queda vacía
 const INV_SLOTS = 5, INV_MAX = 5; // 5 ranuras en el HUD y hasta 5 del mismo objeto
+// objetos que te dan los kits iniciales equipados (para mostrarlos antes de arrancar)
+const KIT_ITEMS = {k_ingeniero:[['alambre',1]], k_medico:[['adrenalina',1]], demolicion:[['mina',2],['barril',4]], artillero:[['granadas',1]], senales:[['senuelo',1]], fortificacion:[['sacos',1],['alambre',1]], asedio:[['t_kit',1]], prototipo:[['granadas',1]]};
+function kitGear(){ const m = {}; for (const k of eqKits()) for (const [id, n] of (KIT_ITEMS[k] || [])) m[id] = Math.min(INV_MAX, (m[id] || 0) + n); return m; }
 function wallUp(n){ R.wall.max += n; R.wall.hp += n; }
 function applyMarket(mode){ const wp = R.wp, ch = R.ch;
   wp.dmg *= 1 + .02*PL('carga'); wp.reload *= 1 - .02*PL('manos'); wp.jam *= 1 - .02*PL('cierre');
@@ -235,6 +238,7 @@ function newRun(mode, opt={}){ SAVE.lastChar = SAVE.char; /* el menú muestra al
   if (opt.aug) R.aug = Object.assign({}, opt.aug); // build armado antes de arrancar en un subnivel
   applyMarket(mode);
   if (mode === 'classic'){ if (R.wave > 0){ if (!opt.aug) for (let i=1;i<=R.wave;i++){ if (i % 5 === 0) continue; if (augCount() >= AUG_MAX) break; const id = rollAug(); if (id) R.aug[id] = (R.aug[id]||0)+1; } R.pesos += 30*R.wave; } setMap(mapForWave(R.wave + 1));
+    if (opt.kitSold){ for (const id in opt.kitSold){ const e = R.inv.find(x => x && x.id === id); if (e){ e.n -= opt.kitSold[id]; if (e.n <= 0) R.inv[R.inv.indexOf(e)] = null; } } } if (opt.bonus) R.pesos += opt.bonus; /* objetos de kit vendidos en el banco del armado */
     if (opt.buys){ for (const id of opt.buys) applyBuy(id, true); R.visitBuys = {}; } /* lo del banco del armado no se descuenta: arrancás con todos tus pesos */
     // subnivel: avance rápido por las oleadas salteadas (5 s como mucho) y recién después EMPEZAR
     if (R.wave > 0 && opt.aug){ const full = R.aug, order = (opt.order || Object.keys(opt.aug)).slice(), n = R.wave; R.aug = {}; for (const id in full) if (!opt.aug[id]) R.aug[id] = full[id]; else if (full[id] > opt.aug[id]) R.aug[id] = full[id] - opt.aug[id];
