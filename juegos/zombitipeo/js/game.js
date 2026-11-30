@@ -168,7 +168,7 @@ function kitSlots(){ return Math.max(...KIT_TIERS.filter(tierOpen).map(t => t.sl
 function eqKits(){ return (SAVE.kitEq || []).filter(id => (SAVE.kits || []).includes(id) && KIT[id]).slice(0, kitSlots()); }
 const cardsOwned = () => Object.keys(SAVE.startCards || {}).filter(id => AUGS[id]).reduce((s, id) => s + Math.max(0, SAVE.startCards[id] || 0), 0); // compras hechas: cada nivel cuenta como una
 // cartas compradas para empezar la partida: todas las que compraste (hasta 3; algunos kits suman lugares)
-const cardCap = () => START_CAP;
+const cardCap = () => startCap(); // 4 compras de cartas, más las que sumen tus kits equipados (Estuche +1, Archivo +2, Carpeta +3)
 function cardEq(){ const own = SAVE.startCards || {}; return AUG_IDS.filter(id => own[id] > 0); }
 const cardBuys = () => { const own = SAVE.startCards || {}, L = SAVE.cardOrder = (SAVE.cardOrder || []).filter(id => AUGS[id]); const cnt = {}; const out = []; for (const id of L){ cnt[id] = (cnt[id] || 0) + 1; if (cnt[id] <= (own[id] || 0)) out.push([id, cnt[id]]); } for (const id of AUG_IDS) for (let n = (cnt[id] || 0) + 1; n <= (own[id] || 0); n++) out.push([id, n]); return out; }; // una entrada por compra, en orden
 if (typeof SAVE !== 'undefined' && !SAVE.cards315){ SAVE.cards315 = 1; const own = SAVE.startCards || {};

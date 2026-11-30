@@ -1,5 +1,6 @@
 // ---------- novedades por versión: bufeos (balance), mejoras (cosas nuevas), ajustes y arreglos, visuales ----------
 const PATCH = [
+  {v:'3.19.4', d:'30/11', mej:['Los kits ESTUCHE DE PLANOS (+1), ARCHIVO PROFUNDO (+2) y CARPETA NEGRA (+3) suman lugares de compra en MERCADO > MEJORAS mientras los tengas equipados.']},
   {v:'3.19.3', d:'30/11', mej:['Banco de trabajo de los subniveles: tocá un objeto de EQUIPO para venderlo (si viene de tu kit, te da la mitad de su precio en pesos al empezar) o reembolsarlo (si lo compraste ahí).'], aju:['Abajo de la palabra, el cargador muestra siempre su total real con tus mejoras (por ejemplo 6 DE 6 en vez de 6 DE 3).']},
   {v:'3.19.2', d:'30/11', mej:['Con la pausa o la elección de cartas abiertas, pasá el mouse por los efectos, las sinergias y las cartas que ya tenés en el HUD para leer qué hace cada una.','Después de cada tienda (oleadas 5, 15, 25, 35 y 45) hay que escribir EMPEZAR para arrancar la oleada siguiente: así tenés tiempo de colocar en el campo lo que compraste.','EXPERTO: amenaza 165%, especiales 127% y velocidad 120%.'], aju:['Banco de trabajo de los subniveles: en EQUIPO ahora aparecen los objetos que te dan tus kits iniciales (antes se veían las ranuras vacías).']},
   {v:'3.19.1', d:'29/11', aju:['Empujones: cada zombi se puede empujar una sola vez cada 5,5 segundos.']},
