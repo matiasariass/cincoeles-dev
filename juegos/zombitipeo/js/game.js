@@ -139,7 +139,7 @@ function gibs(x, y, n){ const skin = SAVE.opts.blood ? ['#8fd16a','#6aa84f','#a0
 
 // ---------- entidades ----------
 const LD = () => LVDIFF[1]; // los 4 niveles tienen la misma dificultad: solo cambia según PRINCIPIANTE / INTERMEDIO / EXPERTO
-function mkZombie(id, x, y, wave){ const d = ZBY[id], dk = DIFF[SAVE.opts.diff], lh = LD().hp; const wv = wave || 1, wf = LD() === LVDIFF[1] ? 1 : 1 + .18*Math.pow(clamp(wv/50, 0, 1), 1.4) + .02*Math.max(0, wv - 50); /* el nivel 1 no escala de más */ const hp = zHp(d, wave) * dk.hp * wf * (1 + lh[0] + (lh[1] - lh[0])*clamp(wv/50, 0, 1)); /* niveles 2 a 4: más vida, que crece con las oleadas */
+function mkZombie(id, x, y, wave){ const d = ZBY[id], dk = DIFF[SAVE.opts.diff], lh = LD().hp; const wv = wave || 1, hs = dk.hpScale || 0, wf = 1 + hs*Math.pow(clamp((wv - 1)/49, 0, 1), 1.2) + hs*.02*Math.max(0, wv - 50); /* vida que crece con las oleadas según la dificultad: leve en Principiante, notoria en Experto */ const hp = zHp(d, wave) * dk.hp * wf * (1 + lh[0] + (lh[1] - lh[0])*clamp(wv/50, 0, 1)); /* niveles 2 a 4: más vida, que crece con las oleadas */
   return {id, d, x, y, hp, max:hp, spd:d.spd*PX*dk.speed*rnd(.92,1.08), dmg:d.dmg*LD().dmg, sz:d.sz, ph:Math.random()*6, hit:0, stun:0, burn:0, burnT:0, burnDps:1,
     shield: id === 'escudo' ? hp*.8 : 0, shieldMax: id === 'escudo' ? hp*.8 : 0, atk:0, spec:rnd(1,4), stopX: id === 'escupidor' ? rnd(372, 440) : 0, /* el Escupidor se planta en un lugar al azar cerca de donde aparece */ buff:0, herd:false, aura:false}; }
 function mkBoss(wave){ const b = BOSSES[wave], dk = DIFF[SAVE.opts.diff]; const z = mkZombie('tanque', W+30, R.map.bossY || (R.lane[0]+R.lane[1])/2, wave);
@@ -213,7 +213,7 @@ function teamFx(id){ const zone = R.wallX + 130, pw = R.pk.pow;
   if (id === 'doctrina'){ R.killbox = 4.5; R.kbT = 0; fxText(R.wallX + 60, R.lane[0] + 6, '¡MATADERO!', C.red); }
   if (id === 'requisicion'){ const y = (R.lane[0] + R.lane[1])/2, s = ITEM.t_kit.turret; R.turrets.push({id:'t_kit', x:R.wallX + 40, y, s, cd:0, ammo:s.ammo, fuel:0, tick:0, aim:0});
     for (const dy of [-14, 14]) R.traps.push({kind:'mina', x:R.wallX + 95, y:y + dy, st:'armed', t:0, h:0, bites:14, hp:60}); R.traps.push({kind:'sacos', x:R.wallX + 120, y, st:'armed', t:0, h:(R.lane[1] - R.lane[0])/3 + 3, bites:14, hp:60*R.pk.block});
-    for (const z of R.zs) if (z.x < zone + 30 && !isBoss(z)) z.x = Math.min(W - 4, z.x + 30); fxText(R.wallX + 60, R.lane[0] + 6, '¡FORTIFICAR!', C.gold); sfx.boom(); }
+    for (const z of R.zs) if (z.x < zone + 30) shove(z, 30); fxText(R.wallX + 60, R.lane[0] + 6, '¡FORTIFICAR!', C.gold); sfx.boom(); }
   if (id === 'llave'){ for (const z of R.zs){ if (isBoss(z)){ z.stun = Math.max(z.stun, 1); if (R.prompt) R.prompt = null; continue; } z.stun = Math.max(z.stun, 1.8); z.slow = Math.max(z.slow || 0, 5.4); z.slowK = .35; }
     R.fx.push({ring:true, x:W/2, y:(R.lane[0]+R.lane[1])/2, r:260, t:.6, l:.6, col:'#7ac8ff'}); fxText(W/2, R.lane[0] + 6, '¡APAGÓN!', '#7ac8ff'); sfx.zap(); }
   if (id === 'radios'){ R.turboT = 8; fxText(R.px + 20, R.py - 24, '¡TURBO!', C.teal); } }
@@ -371,6 +371,9 @@ function fireShotgun(){ const wp = R.wp, z = target(); let n = Math.round(rnd(wp
   if (R.activeKind === 'CAÑONES' && R.activeT > 0) for (const q of R.zs) if (!isBoss(q) && q.x < R.wallX + 120) q.x += 10;
   if (!(R.ch && R.ch.id === 'bombero' && playRec('escopetaTiro', .55))) sfx.shotgun(); }
 
+const NOPUSH = ['escupidor','tanque','plaga','escudo','curador','lider']; // estos especiales nunca se empujan
+const canPush = z => z && z.hp > 0 && !isBoss(z) && !NOPUSH.includes(z.id) && !(z.d && z.d.heavy);
+function shove(z, dx){ if (canPush(z)) z.x = Math.min(W - 6, z.x + dx*.35); } // empujones mucho más cortos que antes
 function damage(z, d, src, bx){ if (R && R.pk){ if (['volt','fuego','hielo','llamarada','venganza','splash'].includes(src)) d *= R.pk.aug; if (src === 'fuego' || src === 'llamarada' || src === 'burn') d *= R.pk.fire; }
   if (z.hp <= 0) return;
   if (src === 'volt' && L('conducto')) d *= 1.5;
@@ -405,10 +408,10 @@ function quarFx(x, y, r){ const P = [], D = []; // nube tóxica: bocanadas irreg
   for (let i = 0; i < 14; i++){ const a = Math.random()*6.28, sp = rnd(30, 75); D.push({vx:Math.cos(a)*sp, vy:Math.sin(a)*sp*.7 - 25, s:Math.random() < .4 ? 2 : 1}); }
   return {quar:true, x, y, r, t:.95, l:.95, P, D}; }
 function explode(x, y, r, dmg, hurtsPlayer){ if (!hurtsPlayer && R.syn){ const e = SL('expl'); if (e) r *= e >= 5 ? 1.4 : 1.2; if (e >= 2) dmg *= e >= 5 ? 1.4 : 1.2; if (R.syn.rober > 1) r *= 1.25;
-    if (e >= 3) for (const q of R.zs) if (q.hp > 0 && !isBoss(q) && Math.hypot(q.x - x, q.y - y) < r) q.x = Math.min(W - 6, q.x + 12*(1 - Math.hypot(q.x - x, q.y - y)/r) + 4); /* ONDA EXPANSIVA */
+    if (e >= 3) for (const q of R.zs) if (q.hp > 0 && Math.hypot(q.x - x, q.y - y) < r) shove(q, 12*(1 - Math.hypot(q.x - x, q.y - y)/r) + 4); /* ONDA EXPANSIVA */
     if (e >= 4 && !R.replicaBoom && Math.random() < .25){ const rr = r*.6, dd = dmg*.5; setTimeout(() => { if (!R || R.over) return; R.replicaBoom = true; explode(x + rnd(-8, 8), y + rnd(-5, 5), rr/(e >= 5 ? 1.4 : 1.2), dd/(e >= 5 ? 1.4 : 1.2), false); R.replicaBoom = false; }, 350); } } if (R.quarBoom){ R.fx.push(quarFx(x, y, Math.max(r, 28))); } else { R.fx.push({boom:true, x, y, r, t:.55, l:.55, seed:Math.random()*99}); for (let i=0;i<16;i++){ const a = Math.random()*6.28, sp = rnd(40, 110); R.fx.push({x, y, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp - 30, t:rnd(.3,.6), l:.6, col:i%3 ? '#ffb547' : i%2 ? '#fff2b0' : '#ff5a2a', s:i%4 ? 1.5 : 2.5, grav:true}); } for (let i=0;i<5;i++) R.fx.push({smoke:true, x:x + rnd(-r*.4, r*.4), y:y + rnd(-4, 2), vx:rnd(-6, 6), vy:-14, r:rnd(3, 6), t:.9, l:.9}); }
   for (const q of R.zs) if (q.hp > 0 && Math.hypot(q.x - x, q.y - y) < r){ damage(q, dmg, R.toxBoom ? 'toxico' : 'boom'); if (L('replica') && !isBoss(q)){ q.slow = Math.max(q.slow||0, 2); q.slowK = .55; }
-    if (!hurtsPlayer && L('onda') && q.hp > 0 && !isBoss(q)){ q.x = Math.min(W - 6, q.x + [0, 10, 18][L('onda')]); if (R.ch.id === 'rober') q.stun = Math.max(q.stun || 0, .5); } }
+    if (!hurtsPlayer && L('onda') && q.hp > 0 && !isBoss(q)){ shove(q, [0, 10, 18][L('onda')]); if (R.ch.id === 'rober') q.stun = Math.max(q.stun || 0, .5); } }
   if (!hurtsPlayer && R.syn && R.syn.rober){ const near = R.zs.filter(q => q.hp > 0 && Math.hypot(q.x - x, q.y - y) < r + 26).sort(() => Math.random() - .5).slice(0, 3); for (const q of near){ damage(q, R.ch.id === 'rober' ? 3 : 2, 'esquirla'); R.fx.push({line:true, x, y, x2:q.x, y2:q.y - 6, t:.12, l:.12, col:'#ffd27a'}); } }
   if (hurtsPlayer){ hitWall(8); R.hurt = .3; } sfx.boom(); }
 function burst(x,y,col,n=6,sp=40,life=.4){ for (let i=0;i<n;i++) R.fx.push({x,y,vx:rnd(-sp,sp),vy:rnd(-sp,sp),t:life,l:life,col,s:1.5}); }
@@ -702,7 +705,7 @@ function update(dt){
   if (R.ff){ ffTick(dt); return; }
   if (R.gate) return; // la partida espera a que escribas EMPEZAR
   if (R.turboT > 0) R.turboT -= dt;
-  if (R.killbox > 0){ R.killbox -= dt; R.kbT -= dt; if (R.kbT <= 0){ R.kbT = .5; let bossHit = false; for (const z of R.zs){ if (z.hp <= 0 || z.x > R.wallX + 130) continue; if (isBoss(z)){ if (!bossHit){ bossHit = true; damage(z, R.wp.dmg*.5, 'trap'); } continue; } damage(z, R.wp.dmg*1.2, 'trap'); if (z.hp > 0){ z.x = Math.min(W - 4, z.x + 5); z.stun = Math.max(z.stun, .25); } }
+  if (R.killbox > 0){ R.killbox -= dt; R.kbT -= dt; if (R.kbT <= 0){ R.kbT = .5; let bossHit = false; for (const z of R.zs){ if (z.hp <= 0 || z.x > R.wallX + 130) continue; if (isBoss(z)){ if (!bossHit){ bossHit = true; damage(z, R.wp.dmg*.5, 'trap'); } continue; } damage(z, R.wp.dmg*1.2, 'trap'); if (z.hp > 0){ shove(z, 5); z.stun = Math.max(z.stun, .25); } }
     R.fx.push({line:true, x:R.px + 6, y:R.py - 8, x2:R.wallX + 130, y2:R.lane[0] + Math.random()*(R.lane[1]-R.lane[0]), t:.12, l:.12, col:'#ffb02a'}); R.fx.push({line:true, x:R.px + 6, y:R.py - 8, x2:R.wallX + 130, y2:R.lane[0] + Math.random()*(R.lane[1]-R.lane[0]), t:.12, l:.12, col:'#ffb02a'}); sfx.shot(); } }
   if (L('aliado')){ if (!R.ally){ const o = CHARS.filter(c => c.id !== R.ch.id); R.ally = {ch:pick(o), t:1}; } R.ally.t -= dt; const tz = target();
     if (R.ally.t <= 0 && tz && R.queue !== undefined){ R.ally.t = 2.2; R.ally.shotT = now; const wp = WEAPONS[R.ally.ch.weapon], [ax, ay] = allyPos(), ang = Math.atan2(tz.y - zBox(tz).h*.45 - ay, tz.x - ax); R.ally.aim = ang;
@@ -725,7 +728,7 @@ function update(dt){
         R.fx.push({yell:true, x:s.x - 2, y:s.y - 10*s.sz, r:YELL_R, t:.75, l:.75});
         for (const z of R.zs) if (z !== s && z.hp > 0 && !isBoss(z) && Math.hypot(z.x - s.x, (z.y - s.y)*1.4) < YELL_R) z.buff = 4.5; } }
       if (s.mouth > 0) s.mouth -= dt; }
-    if (s.id === 'curador'){ s.spec -= dt; if (s.spec <= 0){ s.spec = 5; const c = R.corpses.find(c => c.id !== 'curador' && !BOSSES_ID[c.id] && Math.hypot(c.x - s.x, c.y - s.y) < 70); if (c){ R.corpses.splice(R.corpses.indexOf(c),1); const z = mkZombie(c.id, c.x, c.y, R.wave||1); z.hp *= .5; R.zs.push(z); R.fx.push({ring:true, x:c.x, y:c.y-6, r:12, t:.5, l:.5, col:'#7affa0'}); } } }
+    if (s.id === 'curador'){ s.spec -= dt; if (s.spec <= 0){ const c = R.corpses.find(c => c.id !== 'curador' && !BOSSES_ID[c.id] && Math.abs(c.x - s.x) < 8 && Math.abs(c.y - s.y) < 8); if (c) s.spec = {PRINCIPIANTE:1.5, INTERMEDIO:1, EXPERTO:.5}[SAVE.opts.diff] || 1; /* al pasar por encima de un cadáver lo revive (cada 1,5 / 1 / 0,5 s según la dificultad) */ if (c){ R.corpses.splice(R.corpses.indexOf(c),1); const z = mkZombie(c.id, c.x, c.y, R.wave||1); z.hp *= .5; R.zs.push(z); R.fx.push({ring:true, x:c.x, y:c.y-6, r:12, t:.5, l:.5, col:'#7affa0'}); } } }
     if (s.id === 'entrometido' && R.mode === 'classic' && s.x < W - 10){ s.spec -= dt; if (s.spec <= 0){ s.spec = 6; R.staticT = 1.2; const free = R.word.map((c,i) => i).filter(i => i > R.idx); if (free.length) R.stolen = pick(free); } }
   }
   // movimiento y ataque
@@ -766,11 +769,11 @@ function update(dt){
           let d = b.dmg; if (R.ch.id === 'bombero' && b.kind === 'perdigon'){ const dist = Math.hypot(z.x - b.x0, 0); const bj = L('bocajarro'), near = bj ? (W - b.x0)*[0, .35, .5][bj] : 90; d *= dist < near ? 1.5*[1, 1.25, 1.5][bj] : dist < near + 70 ? 1.2 : 1; }
           const head = Math.random() < headChance(); if (head){ d *= (2 + .2*L('enfocado') + .15*PL('verdugo'))*(SL('prec') > 1 ? 1.25 : 1); if (SL('prec') >= 3) z.markT = now + 3; if (SL('prec') >= 4 && !isBoss(z) && z.hp - d < z.max*.25) d = Math.max(d, z.hp + 1); } d *= targetMul(z, b); z.lastHead = head;
           if (b.fire) ignite(z, 3, 1.5);
-          if (b.player && !b.noTrig && L('rebote') && !b.bounced && Math.random() < .15*L('rebote')){ const nx = R.zs.filter(q => q.hp > 0 && q !== z && !b.hit.has(q)).sort((a,c) => Math.hypot(a.x-z.x,a.y-z.y) - Math.hypot(c.x-z.x,c.y-z.y))[0]; if (nx){ const an = Math.atan2(nx.y - 8 - b.y, nx.x - b.x); R.bullets.push({...b, x:b.x, y:b.y, vx:Math.cos(an)*480, vy:Math.sin(an)*480, hit:new Set([z]), pierce:1, bounced:true, trail:[]}); R.fx.push({spark:true, x:b.x, y:b.y, t:.18, l:.18, col:'#fff2b0'}); R.fx.push({ricochet:true, x:b.x, y:b.y, a1:Math.atan2(b.vy, b.vx), a2:an, t:.3, l:.3}); } }
+          if (b.player && !b.noTrig && L('rebote') && !b.bounced && Math.random() < .15*L('rebote')){ const nx = R.zs.filter(q => q.hp > 0 && q !== z && !b.hit.has(q)).sort((a,c) => Math.hypot(a.x-z.x,a.y-z.y) - Math.hypot(c.x-z.x,c.y-z.y))[0]; if (nx){ const an = Math.atan2(nx.y - 8 - b.y, nx.x - b.x); R.bullets.push({...b, dmg:b.dmg*[0, .5, .75, 1][L('rebote')], x:b.x, y:b.y, vx:Math.cos(an)*480, vy:Math.sin(an)*480, hit:new Set([z]), pierce:1, bounced:true, trail:[]}); /* REBOTE: 50% / 75% / 100% del daño según el nivel */ R.fx.push({spark:true, x:b.x, y:b.y, t:.18, l:.18, col:'#fff2b0'}); R.fx.push({ricochet:true, x:b.x, y:b.y, a1:Math.atan2(b.vy, b.vx), a2:an, t:.3, l:.3}); } }
           const res = damage(z, d, b.kind); if (head && res !== 'blocked') burst(z.x, z.y - bx.h*.85, '#ff6060', 3, 30, .2);
           if (b.splash){ for (const q of R.zs) if (q !== z && Math.hypot(q.x - z.x, q.y - z.y) < b.splash.r + 6) damage(q, b.splash.dmg, 'splash'); R.fx.push({ring:true, x:z.x, y:z.y-6, r:b.splash.r+6, t:.15, l:.15, col:C.amber}); }
           if (b.slow && res !== 'blocked') z.slow = b.slow;
-          if (b.push && res !== 'blocked' && z.hp > 0 && !isBoss(z)){ z.x = Math.min(W - 6, z.x + b.push); burst(z.x - 3, z.y - 8, '#bfe8ff', 2, 20, .2); }
+          if (b.push && res !== 'blocked' && canPush(z)){ shove(z, b.push); burst(z.x - 3, z.y - 8, '#bfe8ff', 2, 20, .2); }
           if (res === 'blocked') b.pierce = 0; else { if (!(R.syn && R.syn.doc > 1 && SPECIALS.includes(z.id))) b.pierce--; if (b.half && !(R.ch.id === 'doc' && L('autopsia'))) b.dmg *= .5; } } } }
     if (b.x > W + 10 || b.x < -10 || b.y < -10 || b.y > H) b.pierce = 0; }
   R.bullets = R.bullets.filter(b => b.pierce > 0);

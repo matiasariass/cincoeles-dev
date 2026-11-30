@@ -6,9 +6,9 @@ const W = 480, H = 270, TOP = 14, BOT = 232;
 
 const DIFF = {
   // base = vida de la barricada (solo / coop) · speed = velocidad de los zombis · spawn = amenaza (cantidad) · spec = peso de los especiales · reload = tiempo de recarga
-  'PRINCIPIANTE': {base:100, baseCoop:125, speed:.9,  spawn:.89,  spec:.7,  reload:1,   jam:.6, hp:1, jamWin:.62}, // menos de 45 PPM: atascos fáciles (ventana más ancha)
-  'INTERMEDIO':   {base:75,  baseCoop:100, speed:1.05, spawn:1.15, spec:1.15, reload:.75, jam:1,  hp:1, jamWin:.4},
-  'EXPERTO':      {base:50,  baseCoop:75,  speed:1.05, spawn:1.35, spec:1.15, reload:.5,  jam:1,  hp:1, jamWin:.34} // más amigable: menos zombis juntos
+  'PRINCIPIANTE': {hpScale:.12, base:100, baseCoop:125, speed:.9,  spawn:.89,  spec:.7,  reload:1,   jam:.6, hp:1, jamWin:.62}, // menos de 45 PPM: atascos fáciles (ventana más ancha)
+  'INTERMEDIO':   {hpScale:.45, base:75,  baseCoop:100, speed:1.05, spawn:1.15, spec:1.15, reload:.75, jam:1,  hp:1, jamWin:.4},
+  'EXPERTO':      {hpScale:.9, base:50,  baseCoop:75,  speed:1.15, spawn:1.55, spec:1.25, reload:.5,  jam:1,  hp:1, jamWin:.34} // más amigable: menos zombis juntos
 };
 
 // ---------- Armas ----------
@@ -50,7 +50,7 @@ const ZOMBIES = [
   {id:'pequeno',     name:'CORREDOR PEQUEÑO', hp:[1,9],    spd:132,  first:7,  dmg:2,  pesos:1,  sz:.65,  w:2, desc:'Diminutos y rápidos.'},
   {id:'escupidor',   name:'ESCUPIDOR',        hp:[9,79],   spd:46,   first:12, dmg:6,  pesos:7,  sz:1.05, w:2, desc:'Se planta cerca de donde aparece y escupe ácido a la barricada. Antes de cada escupida le cae una letra en un cuadro rojizo: TAB o ESPACIO y acertala para matarlo en el acto.'},
   {id:'escudo',      name:'PESADO CON ESCUDO',hp:[14,124], spd:32.3, first:5,  dmg:15, pesos:7,  sz:1.3,  w:1.6, desc:'Ninguna bala pasa hasta que cae el escudo.'},
-  {id:'curador',     name:'CURADOR',          hp:[14,124], spd:38,   first:25, dmg:7,  pesos:9,  sz:1.1,  w:1.2, desc:'Cose un cadáver cercano y lo vuelve a poner de pie.'},
+  {id:'curador',     name:'CURADOR',          hp:[14,124], spd:38,   first:25, dmg:7,  pesos:9,  sz:1.1,  w:1.2, desc:'Al pasar por encima de un cadáver lo vuelve a poner de pie (cada 1,5 s en Principiante, 1 s en Intermedio y 0,5 s en Experto).'},
   {id:'entrometido', name:'ENTROMETIDO',      hp:[8,71],   spd:58,   first:20, dmg:6,  pesos:8,  sz:1,    w:1.3, desc:'Te roba una letra y te llena la pantalla de estática.'},
   {id:'pastor',      name:'PASTOR',           hp:[22,194], spd:30,   first:30, dmg:8,  pesos:10, sz:1.25, w:1, desc:'Agrupa a la horda en un nudo que recibe la mitad del daño.'},
   {id:'plaga',       name:'PLAGA',            hp:[26,239], spd:82,   first:9,  dmg:12, pesos:12, sz:1.45, w:.8, desc:'Rápida y dura; endurece a los de alrededor (el círculo rojo marca su alcance).'}
@@ -119,7 +119,7 @@ const AUGS = {
   prevision:{cat:'MOD', name:'PREVISIÓN', short:'PRV', rar:'comun', max:1, sub:'Muestra la siguiente palabra de arma antes de necesitarla', desc:'Muestra la siguiente palabra de arma mientras la actual sigue cargada. No cambia qué palabras salen.'},
   pulido:{cat:'MOD', name:'PULIDO', short:'PUL', rar:'comun', max:1, sub:'Menos atascos', desc:'La probabilidad de encasquillamiento baja al 70%.'},
   rapido:{cat:'MOD', name:'RÁPIDO', short:'RPD', rar:'raro', max:3, sub:'Probabilidad de un disparo extra por letra', desc:'Cada nivel añade 25% de probabilidad de una bala gratis. Una tirada por letra correcta. 75% con 3 niveles.'},
-  rebote:{cat:'MOD', name:'REBOTE', short:'RBT', rar:'poco', max:3, sub:'Algunos disparos rebotan hacia más enemigos', desc:'Un disparo activador rebota entre objetivos vivos distintos a daño completo.'},
+  rebote:{cat:'MOD', name:'REBOTE', short:'RBT', rar:'poco', max:3, sub:'Algunos disparos rebotan hacia más enemigos', desc:'Un disparo activador rebota hacia otro objetivo vivo. El rebote hace 50% del daño en nivel 1, 75% en nivel 2 y 100% en nivel 3.'},
   recorte:{cat:'MOD', name:'RECORTE', short:'RCT', rar:'poco', risk:true, max:1, sub:'Algunas palabras pierden una letra y se saltan la recarga', desc:'La mitad de las veces una palabra nueva de más de 3 letras pierde una letra interior. Una palabra acortada hace un 15% menos de daño pero carga la siguiente al instante, sin recarga.'},
   recamara:{cat:'MOD', name:'RECÁMARA', short:'RCM', rar:'poco', max:2, sub:'El primer disparo tras recargar golpea fuerte', desc:'El nivel 1 hace que el primer disparo tras una recarga cause 2x de daño. El nivel 2 lo sube a 3x.'},
   rematar:{cat:'MOD', name:'REMATAR', short:'RMT', rar:'comun', max:2, sub:'La última letra golpea como una ejecución', desc:'La última letra de cada palabra golpea mucho más fuerte: un remate sobre lo que alcance. Pila 1: golpe pesado. Pila 2: aún más pesado.'},
