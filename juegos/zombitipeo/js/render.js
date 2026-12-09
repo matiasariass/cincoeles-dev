@@ -623,7 +623,8 @@ function hud(){
   if (R.mode === 'classic'){ const arm = [R.baliza && 'BALIZA', R.adren > 0 && 'ADRENALINA '+Math.ceil(R.adren)+'s', R.generador && 'GENERADOR', R.blindaje && 'BLINDAJE', R.sirena && 'SIRENA', R.engineer && 'ZAPADOR'].filter(Boolean); if (arm.length) txt(arm.join(' · '), 4, TOP+6, C.teal, 8); }
   if (R.boss) bossPanel();
   if (R.ff && !R.loading) ffOverlay();
-  if (R.gate && !R.loading){ const a = .75 + .25*Math.sin(performance.now()/260); g.globalAlpha = .55; rect(0, 70, W, 40, '#000'); g.globalAlpha = a; fitTxt(tr('ESCRIBÍ','TYPE')+' '+R.gate.w.join(''), W/2, 86, 300, C.gold, 18, true); g.globalAlpha = 1; fitTxt(tr('para empezar la partida','to start the run'), W/2, 101, 300, C.ink, 10); }
+  if (R.gate && !R.loading){ const a = .75 + .25*Math.sin(performance.now()/260); g.globalAlpha = .55; rect(0, 70, W, 40, '#000'); g.globalAlpha = a; fitTxt(tr('ESCRIBÍ','TYPE')+' '+R.gate.w.join(''), W/2, 86, 300, C.gold, 18, true); g.globalAlpha = 1; fitTxt(R.gate.after ? tr('para la próxima oleada','for the next wave') : tr('para empezar la partida','to start the run'), W/2, 101, 300, C.ink, 10);
+    if (R.mode === 'classic'){ if (!R.gate.warn) R.gate.warn = gateWarn(); const wn = R.gate.warn; g.globalAlpha = .55; rect(0, 112, W, 16, '#000'); g.globalAlpha = 1; fitTxt(wn.t, W/2, 123, 300, wn.col, 10, true); } }
   if (R.banner){ g.globalAlpha = clamp(R.banner.t, 0, 1); fitTxt(R.banner.text, W/2, 84, 300, R.banner.col, 18, true); if (R.banner.sub) fitTxt(R.banner.sub, W/2, 98, 380, C.ink, 10); g.globalAlpha = 1; }
   drawCoins();
   g.save(); g.translate(W/2, H); g.scale(HK, HK); g.translate(-W/2, -H); hudBottom(); g.restore(); }

@@ -261,8 +261,17 @@ const NIGHT = {subte:true, centro:true};
 const ITEM = Object.fromEntries(BENCH.flatMap(c => c.items).map(i => [i.id, i]));
 // límites de la tienda: SHOP_CAP = cuántas compras por visita a la tienda (y en el banco del armado) · FIELD_CAP = cuántas puestas a la vez en el campo
 const SHOP_CAP = {atomica:1, mina:3, molotov:3, descarga:3, barril:3, alambre:5, sacos:5, granadas:3, molotovs:3, t_kit:2, t_hielo:2, t_fuego:2, t_tormenta:2};
+// desafío semanal: una regla distinta por semana, sobre una partida de Clásico desde la oleada 1
+const WEEKLY = [
+  {id:'escopeta', n:['SOLO ESCOPETA','SHOTGUN ONLY'], d:['Juegues con quien juegues, usás la escopeta.','Whoever you play, you use the shotgun.']},
+  {id:'sinTorretas', n:['SIN TORRETAS','NO TURRETS'], d:['La tienda no vende torretas y los comandos no las traen.','The shop sells no turrets and commands bring none.']},
+  {id:'rapidos', n:['ZOMBIS APURADOS','HASTY ZOMBIES'], d:['Todos los zombis caminan un 20% más rápido.','Every zombie walks 20% faster.']},
+  {id:'carton', n:['MURO DE CARTÓN','CARDBOARD WALL'], d:['La barricada arranca con 60% de vida, pero ganás 50% más pesos.','The barricade starts at 60% health, but you earn 50% more pesos.']}];
+const weekKey = () => { const d = new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate() + 3 - (d.getDay() + 6) % 7); const y = d.getFullYear(), w1 = new Date(y, 0, 4); return y + '-S' + String(1 + Math.round(((d - w1)/864e5 - 3 + (w1.getDay() + 6) % 7)/7)).padStart(2, '0'); }; // semana ISO
+const weekRule = () => { const k = weekKey(); let h = 0; for (const c of k) h = (h*31 + c.charCodeAt(0)) >>> 0; return WEEKLY[h % WEEKLY.length]; };
 const FIELD_CAP = {mina:5, molotov:5, descarga:5, barril:5, alambre:4, sacos:4}, TURRET_FIELD = 4; // torretas: 4 entre todas
 const fieldBlock = id => { if (typeof R === 'undefined' || !R) return ''; const it = ITEM[id];
+  if (it.turret && R.opt && R.opt.weekly === 'sinTorretas') return SAVE.opts.lang === 'en' ? 'Weekly challenge: no turrets.' : 'Desafío semanal: sin torretas.';
   if (it.turret){ const n = (R.turrets || []).length; return n >= TURRET_FIELD ? (SAVE.opts.lang === 'en' ? 'Max '+TURRET_FIELD+' turrets on the field (all types).' : 'Máximo '+TURRET_FIELD+' torretas en el campo, entre todas.') : ''; }
   const c = FIELD_CAP[id]; if (!c) return ''; const n = (R.traps || []).filter(t => t.kind === id).length; return n >= c ? (SAVE.opts.lang === 'en' ? 'Max '+c+' of this on the field.' : 'Máximo '+c+' de estas en el campo a la vez.') : ''; };
 const SLOT_NAMES = {alimentacion:'ALIMENTACIÓN', accion:'ACCIÓN', utilidad:'UTILIDAD', canon:'CAÑÓN', optica:'ÓPTICA'}; // cada mod tiene su propia ranura: se pueden tener los 5 a la vez
@@ -321,7 +330,7 @@ const PERKS = [
   {grp:'HABILIDAD Y MEJORAS', items:[
     {id:'entrenado', name:'BIEN ENTRENADO',   max:6, cost:60,  per:'+6% de carga de habilidad',   desc:'Tu activa carga más rápido y empieza la partida algo cargada.'},
     {id:'mechal',    name:'MECHA LARGA',      max:6, cost:100, per:'+5% de duración de la activa', desc:'Tu activa dura más.'},
-    {id:'pesado',    name:'ARMAMENTO PESADO', max:6, cost:160, per:'+6% de potencia de habilidad', desc:'Tu activa pega más.'},
+    {id:'armamento', name:'ARMAMENTO PESADO', max:6, cost:160, per:'+6% de potencia de habilidad', desc:'Tu activa pega más.'},
     {id:'municion',  name:'MUNICIÓN REAL',    max:6, cost:100, per:'+4% de potencia de mejoras',  desc:'El daño de tus cartas (rayos, fuego, hielo, explosiones de mejoras) pega más fuerte.'},
     {id:'acelerante',name:'ACELERANTE',       max:6, cost:100, per:'+5% de daño de fuego',        desc:'El fuego elemental y las quemaduras pegan más fuerte.'}]},
   {grp:'LA LÍNEA', items:[
@@ -346,12 +355,12 @@ const KIT_TIERS = [
   {id:'leyenda',     name:'LEYENDA DEL ZOMBITIPEO', xp:260, wave:40, slots:5}
 ];
 const KITS = [
-  {id:'engrasado',  tier:'varado', icon:'banco',  name:'BIEN ENGRASADO', cost:120, flav:'El mecanismo va suave desde el primer cargador.', desc:'Tiempo de recarga un 8% menor durante toda la partida.'},
+  {id:'k_engrasado',  tier:'varado', icon:'banco',  name:'BIEN ENGRASADO', cost:120, flav:'El mecanismo va suave desde el primer cargador.', desc:'Tiempo de recarga un 8% menor durante toda la partida.'},
   {id:'alimentacion', tier:'varado', icon:'banco', name:'ALIMENTACIÓN LIMPIA', cost:150, flav:'Balas clasificadas y desbarbadas. Nada se atasca al entrar.', desc:'Probabilidad de atasco un 12% menor durante toda la partida.'},
   {id:'k_ingeniero', tier:'varado', icon:'alambre', name:'KIT DE INGENIERO', cost:180, flav:'Un rollo de alambre y una caja de piezas, cargados antes de salir.', desc:'Una tira de alambre de púas en la mano en la oleada uno, y 20 pesos de ventaja.'},
   {id:'k_medico',   tier:'varado', icon:'medico', name:'KIT DE MÉDICO DE CAMPO', cost:200, flav:'Todo lo que necesitás para mantener en pie el muro y a vos mismo.', desc:'Adrenalina en tu equipo y una reparación de barricada ya aplicada al empezar (+18 de barricada).'},
   {id:'vendaje',    tier:'explorador', icon:'placa', name:'VENDAJE DE CAMPO', cost:300, flav:'Tablas y alambre extra clavados antes de la primera oleada.', desc:'Empezás la partida con 15 de vida de barricada más.'},
-  {id:'reserva',    tier:'explorador', icon:'caja', name:'RESERVA', cost:320, flav:'Una caja de piezas que ya te espera en el banco.', desc:'Empezás la partida con 25 pesos extra.'},
+  {id:'k_reserva',    tier:'explorador', icon:'caja', name:'RESERVA', cost:320, flav:'Una caja de piezas que ya te espera en el banco.', desc:'Empezás la partida con 25 pesos extra.'},
   {id:'demolicion', tier:'explorador', icon:'bomba', name:'KIT DE DEMOLICIÓN', cost:520, flav:'Dos cosas que hacen bang, y ninguna instrucción.', desc:'Dos minas y una tanda de barriles de pólvora, tuyos desde la primera oleada.'},
   {id:'artillero',  tier:'explorador', icon:'granadas', name:'KIT DE ARTILLERO', cost:560, flav:'Llegaste cargado, y llegaste caliente.', desc:'Granadas en tu equipo y un cuarto de tu activa ya cargada (+25%).'},
   {id:'celula',     tier:'mensajero', icon:'radio', name:'CÉLULA CARGADA', cost:220, flav:'No llegaste en frío.', desc:'La habilidad activa empieza cargada al 20%.'},
@@ -362,11 +371,11 @@ const KITS = [
   {id:'contacto',   tier:'defensor', icon:'banco', name:'CONTACTO EN EL BANCO', cost:320, flav:'Alguien en el banco te debe un vistazo a la trastienda.', desc:'La primera visita a la tienda incluye tu primera compra gratis.'},
   {id:'fortificacion', tier:'defensor', icon:'sacos', name:'KIT DE FORTIFICACIÓN', cost:880, flav:'Frente. Que el disparar lo lleve otro.', desc:'Un muro de sacos terreros y una tira de alambre para tender, una barricada que empieza más fuerte (+30) y bloqueos 15% más duraderos.'},
   {id:'estuche',    tier:'defensor', icon:'banco', name:'ESTUCHE DE PLANOS', cost:950, flav:'Un estuche metálico plano con tres planos doblados dentro.', desc:'Suma 1 lugar de compra en MERCADO > MEJORAS: empezás la partida con una carta más.'},
-  {id:'doctrina',   tier:'defensor', icon:'cruz', name:'DOCTRINA DE FUEGO CRUZADO', cost:1200, team:'MATADERO', flav:'Dos cartas de alcance, trazadas para que los carriles se solapen donde la horda debe pasar.', desc:'Comando MATADERO, 2 usos: durante 4.5 s la franja frente a la barricada se vuelve fuego cruzado: daña, hace tambalear y empuja lo que no mata. Limitado contra un jefe.'},
-  {id:'requisicion', tier:'defensor', icon:'deposito', name:'REQUISICIÓN DE DEPÓSITO', cost:1200, team:'FORTIFICAR', flav:'Un vale firmado por una caja de emergencia. El banco no preguntará dos veces.', desc:'Comando FORTIFICAR, 2 usos: suelta una torreta, dos minas y un muro de sacos en el carril, y empuja a la horda fuera de la zona.'},
-  {id:'llave',      tier:'superviviente', icon:'rayo', name:'LLAVE DE LA RED', cost:1350, team:'APAGON', flav:'Alguien todavía tiene las llaves de la subestación. Para una sola vez, al menos.', desc:'Comando APAGON, 2 usos: detiene todo cuerpo que avanza 1.8 s y luego 3.6 s al 35% de velocidad. Interrumpe a un jefe que tenga algo que interrumpir.'},
+  {id:'doctrina',   tier:'defensor', icon:'cruz', name:'DOCTRINA DE FUEGO CRUZADO', cost:1200, team:'MATADERO', flav:'Dos cartas de alcance, trazadas para que los carriles se solapen donde la horda debe pasar.', desc:'Comando MATADERO, 1 uso por subnivel (se recarga en las oleadas 11, 21, 31 y 41): durante 4.5 s la franja frente a la barricada se vuelve fuego cruzado: daña, hace tambalear y empuja lo que no mata. Limitado contra un jefe.'},
+  {id:'requisicion', tier:'defensor', icon:'deposito', name:'REQUISICIÓN DE DEPÓSITO', cost:1200, team:'FORTIFICAR', flav:'Un vale firmado por una caja de emergencia. El banco no preguntará dos veces.', desc:'Comando FORTIFICAR, 1 uso por subnivel (se recarga en las oleadas 11, 21, 31 y 41): suelta una torreta, dos minas y un muro de sacos en el carril, y empuja a la horda fuera de la zona.'},
+  {id:'llave',      tier:'superviviente', icon:'rayo', name:'LLAVE DE LA RED', cost:1350, team:'APAGON', flav:'Alguien todavía tiene las llaves de la subestación. Para una sola vez, al menos.', desc:'Comando APAGON, 1 uso por subnivel (se recarga en las oleadas 11, 21, 31 y 41): detiene todo cuerpo que avanza 1.8 s y luego 3.6 s al 35% de velocidad. Interrumpe a un jefe que tenga algo que interrumpir.'},
   {id:'k_armero',   tier:'superviviente', icon:'banco', name:'KIT DE ARMERO', cost:1450, flav:'Alguien pasó una semana con tu arma y no te lo dijo.', desc:'Un banco de recarga ya instalado (15% más rápido) y un arma que se atasca mucho menos toda la partida (-20%).'},
-  {id:'radios',     tier:'superviviente', icon:'radios', name:'RADIOS EMPAREJADAS', cost:1500, team:'TURBO', flav:'Dos radios conectadas entre sí. Lo que hacés bien, ellos lo oyen.', desc:'Comando TURBO, 2 usos: durante 8 s cada palabra perfecta dispara un tiro extra de un compañero.'},
+  {id:'radios',     tier:'superviviente', icon:'radios', name:'RADIOS EMPAREJADAS', cost:1500, team:'TURBO', flav:'Dos radios conectadas entre sí. Lo que hacés bien, ellos lo oyen.', desc:'Comando TURBO, 1 uso por subnivel (se recarga en las oleadas 11, 21, 31 y 41): durante 8 s cada palabra perfecta dispara un tiro extra de un compañero.'},
   {id:'asedio',     tier:'superviviente', icon:'sacos', name:'KIT DE ASEDIO', cost:1600, flav:'Una torreta, un armazón y placa suficiente para discutir con un jefe.', desc:'Un kit de torreta y un armazón reforzado para colocar, y una barricada inicial mucho más fuerte (+45).'},
   {id:'archivo',    tier:'superviviente', icon:'banco', name:'ARCHIVO PROFUNDO', cost:1700, flav:'Dos cajas del archivo del propio comerciante, entregadas sin comentarios.', desc:'Suma 2 lugares de compra en MERCADO > MEJORAS: empezás la partida con 2 cartas más.'},
   {id:'prototipo',  tier:'leyenda', icon:'proto', name:'KIT PROTOTIPO', cost:2600, flav:'El comerciante prefiere no decir de dónde salió esto.', desc:'Blindaje de emergencia atornillado antes de la oleada uno y una bomba táctica (granada) en tu equipo. Además, una vez por partida, el golpe que tiraría la barricada la deja en 25%.'},
@@ -376,7 +385,7 @@ const KITS = [
 const KIT = Object.fromEntries(KITS.map(k => [k.id, k]));
 const cardPrice = (id, n) => { const b = STARTCARD_COST[AUGS[id].rar]; return n ? Math.round(b*1.75) : b; }; // la carta se compra en nivel 1; cada nivel siguiente vale 75% más
 const START_CAP = 4; // 4 compras de cartas en MERCADO > MEJORAS (comprar la misma carta otra vez sube su nivel y ocupa otro lugar) // cartas que podés llevar equipadas al empezar (MERCADO > MEJORAS); algunos kits suman más
-const STARTCARD_COST = {comun:40, poco:75, raro:130, legendario:220}; // precio por carta (y por cada pila extra), según rareza
+const STARTCARD_COST = {comun:30, poco:55, raro:95, legendario:160}; // más baratas: se gastan al jugar una partida de Clásico // precio por carta (y por cada pila extra), según rareza
 
 // ---------- BILLETES: segunda moneda. 1 billete = $1000 pesos. Compran cosméticos y desbloquean mapas ----------
 const BILLETE = 500;

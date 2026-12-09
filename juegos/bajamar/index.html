@@ -6812,7 +6812,7 @@ const MP = (()=>{
   function ev(t, s, w, r){ HS.e={k:++HS.ek, t, s, w:w?String(w).slice(0,30):'', r:r||''}; dirty=true; try{ react(t, s, w, r); }catch(e){} }
   const TURN_MS = 8000;
   function logWord(si, w, code, pts){ const st=HS.seats[si]; if(!st) return; (HS.hist=HS.hist||[]).push({p:st.p, w:String(w).slice(0,18), c:code, pts, q:HS.q}); }
-  // palabra mala o repetida: el globo NO pasa, el jugador sigue probando hasta acertar, quedarse sin tiempo o que explote
+  // palabra mala o repetida: el globo NO pasa, el jugador sigue probando hasta acertar o hasta que le explote (por la mecha o por su tiempo)
   function missTry(){ HS.fe = Math.max(Date.now()+900, HS.fe-1200); dirty=true; }
   function passOn(si, ok){
     const now=Date.now();
@@ -6834,8 +6834,9 @@ const MP = (()=>{
     ev(extra?'heart':'ok', si, res.display, res.tier); logWord(si, res.display, {plankton:'p',tooclever:'v',schooler:'c',rare:'r',deepcut:'a',krillion:'k'}[res.tier]||'p', (TIERS[res.tier]||{score:0}).score);
     passOn(si, true);
   }
-  function hostTimeout(){ const si=HS.h, st=HS.seats[si]; if(!st) return; if(st.p.startsWith('bot')){ botTy[st.p]=''; st.plan=null; } ev('time', si, ''); logWord(si, '—', 't', 0); passOn(si, false); }
-  function hostPop(){ const s=HS.seats[HS.h]; s.hp=Math.max(0,s.hp-1); if(s.hp===0) s.st=1; ev('pop', HS.h); HS.ph='pop'; HS.popEnd=Date.now()+Math.round((MPA.BOOM.JET+MPA.BOOM.FALL+MPA.BOOM.REST)*1000); dirty=true; }
+  // papa caliente: si al que tiene el globo se le termina su tiempo, el globo le explota encima (no pasa al siguiente)
+  function hostTimeout(){ const si=HS.h, st=HS.seats[si]; if(!st) return; if(st.p.startsWith('bot')){ botTy[st.p]=''; st.plan=null; } try{ react('time', si, '', ''); }catch(e){} logWord(si, '—', 't', 0); hostPop('time'); }
+  function hostPop(why){ const s=HS.seats[HS.h]; s.hp=Math.max(0,s.hp-1); if(s.hp===0) s.st=1; ev('pop', HS.h, '', why||''); HS.ph='pop'; HS.popEnd=Date.now()+Math.round((MPA.BOOM.JET+MPA.BOOM.FALL+MPA.BOOM.REST)*1000); dirty=true; }
   function hostStart(){ if(!HS || HS.seats.length<MINP) return; HS.hist=[]; HS.hp0 = HS.seats.length>=7 ? 2 : HEARTS; HS.seats.forEach(s=>{ s.hp=HS.hp0; s.m=0; s.st=0; s.plan=null; s.turn=null; }); HS.ph='count'; HS.cdEnd=Date.now()+3200; HS.rn=0; HS.win=-1; dirty=true; react('start'); publish(); }
   function hostTick(){
     if(!HS) return; const now=Date.now();
@@ -7213,8 +7214,8 @@ const MP = (()=>{
       if(e.t==='heart'){ v.hpPop=now; log('ev', '❤ '+who(s)+' ganó un corazón'); setTimeout(()=>tone(880,.15,'square',.05),250); } }
     else if(e.t==='bad'){ v.say={cls:'bad', w:e.w, sub:'NO ESTÁ · PROBÁ OTRA'}; v.sayUntil=now+1100; SFX.reject(); }
     else if(e.t==='dup'){ v.say={cls:'bad', w:e.w, sub:'YA LA DIJERON · PROBÁ OTRA'}; v.sayUntil=now+1100; SFX.reject(); }
-    else if(e.t==='time'){ v.say={cls:'bad', w:'⏱ ¡TIEMPO!', sub:'PASA EL GLOBO'}; v.sayUntil=now+1100; SFX.reject(); }
-    else if(e.t==='pop'){ explode(); v.stun=now; v.hpPop=now; log('ev', '💥 a '+who(s)+' le explotó el globo'); }
+    else if(e.t==='time'){ v.say={cls:'bad', w:'⏱ ¡TIEMPO!', sub:'¡EXPLOTÓ!'}; v.sayUntil=now+1100; SFX.reject(); }
+    else if(e.t==='pop'){ explode(); v.stun=now; v.hpPop=now; if(e.r==='time'){ v.say={cls:'bad', w:'⏱ ¡TIEMPO!', sub:'¡EXPLOTÓ!'}; v.sayUntil=now+1400; } log('ev', e.r==='time' ? '💥 a '+who(s)+' se le acabó el tiempo y le explotó el globo' : '💥 a '+who(s)+' le explotó el globo'); }
   }
   function burst(p, col, n){ for(let i=0;i<n;i++){ const a=Math.random()*Math.PI*2, sp=25+Math.random()*45; fx.push({x:p.x,y:p.y-10,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-25,life:.8,age:0,c:col,k:'spark'}); } }
   function explode(){
@@ -7576,7 +7577,7 @@ const MP = (()=>{
   $m('#mpChatBtn').onclick=()=>$m('#mpChat').classList.toggle('open');
   $m('#mpMenuB').onclick=()=>{ const m=$m('#mpMenu'); if(!m.hidden){ m.hidden=true; return; }
     m.innerHTML = `<p class="hd">MENÚ</p>${G?'<button data-a="leave">◀ SALIR DE LA SALA</button>':''}<button data-a="home">⌂ VOLVER A BAJAMAR</button><button data-a="snd">♪ SONIDO: ${(DB.settings&&DB.settings.sound)?'SÍ':'NO'}</button>
-      <p class="rules">Cuando tenés el pez globo, tenés 8 segundos para escribir una respuesta válida: si acertás, el globo pasa al siguiente. Si no está en la lista o ya la dijeron, seguís probando con el globo encima (y se infla un poco más) hasta acertar, quedarte sin tiempo o que te explote. Si te explota encima perdés un ❤. Las respuestas raras llenan tu medidor verde: lleno = ❤ extra. No se repiten respuestas. Gana el último a flote.</p>`;
+      <p class="rules">Cuando tenés el pez globo, tenés 8 segundos para escribir una respuesta válida: si acertás, el globo pasa al siguiente. Si no está en la lista o ya la dijeron, seguís probando con el globo encima (y se infla un poco más). Como en la papa caliente, el globo explota en cualquier momento en manos de quien lo tenga, y si se te terminan tus 8 segundos también te explota encima. Cada explosión te cuesta un ❤ y la ronda sigue con otra consigna. Las respuestas raras llenan tu medidor verde: lleno = ❤ extra. No se repiten respuestas. Gana el último a flote.</p>`;
     m.hidden=false; m.querySelectorAll('button').forEach(b=>b.onclick=()=>{ const a=b.dataset.a; m.hidden=true; if(a==='leave') askLeave(); if(a==='home') close(); if(a==='snd'){ DB.settings.sound=!DB.settings.sound; save(); sndIcon(); } }); };
 
   function vote(v){ if(!G || G.ph!=='over' || seatOf(me)<0) return; myVote=v; myVoteG=G.gid; SFX.click();

@@ -140,10 +140,10 @@ function gibs(x, y, n){ const skin = SAVE.opts.blood ? ['#8fd16a','#6aa84f','#a0
 // ---------- entidades ----------
 const LD = () => LVDIFF[1]; // los 4 niveles tienen la misma dificultad: solo cambia según PRINCIPIANTE / INTERMEDIO / EXPERTO
 function mkZombie(id, x, y, wave){ const d = ZBY[id], dk = DIFF[SAVE.opts.diff], lh = LD().hp; const wv = wave || 1, hs = dk.hpScale || 0, wf = 1 + hs*Math.pow(clamp((wv - 1)/49, 0, 1), 1.2) + hs*.02*Math.max(0, wv - 50); /* vida que crece con las oleadas según la dificultad: leve en Principiante, notoria en Experto */ const hp = zHp(d, wave) * dk.hp * wf * (1 + lh[0] + (lh[1] - lh[0])*clamp(wv/50, 0, 1)); /* niveles 2 a 4: más vida, que crece con las oleadas */
-  return {id, d, x, y, hp, max:hp, spd:d.spd*PX*dk.speed*rnd(.92,1.08), dmg:d.dmg*LD().dmg, sz:d.sz, ph:Math.random()*6, hit:0, stun:0, burn:0, burnT:0, burnDps:1,
+  return {id, d, x, y, hp, max:hp, spd:d.spd*PX*dk.speed*rnd(.92,1.08)*(R && R.opt && R.opt.weekly === 'rapidos' ? 1.2 : 1), dmg:d.dmg*LD().dmg, sz:d.sz, ph:Math.random()*6, hit:0, stun:0, burn:0, burnT:0, burnDps:1,
     shield: id === 'escudo' ? hp*.8 : 0, shieldMax: id === 'escudo' ? hp*.8 : 0, atk:0, spec:rnd(1,4), stopX: id === 'escupidor' ? rnd(372, 440) : 0, /* el Escupidor se planta en un lugar al azar cerca de donde aparece */ buff:0, herd:false, aura:false}; }
 function mkBoss(wave){ const b = BOSSES[wave], dk = DIFF[SAVE.opts.diff]; const z = mkZombie('tanque', W+30, R.map.bossY || (R.lane[0]+R.lane[1])/2, wave);
-  Object.assign(z, {boss:b, id:b.id, hp:b.hp*dk.hp*LD().boss, max:b.hp*dk.hp*LD().boss, spd:b.spd*PX*dk.speed, dmg:b.dmg, sz:1, shield:0, plates: b.id === 'topadora' ? 6 : 0, pl: b.id === 'topadora' ? [1,1,1,1,1,1].map(Boolean) : null, st:'walk', spec:5, stream:0, puddles:[]});
+  Object.assign(z, {boss:b, id:b.id, hp:b.hp*dk.hp*LD().boss, max:b.hp*dk.hp*LD().boss, spd:b.spd*PX*dk.speed*(R && R.opt && R.opt.weekly === 'rapidos' ? 1.2 : 1), dmg:b.dmg, sz:1, shield:0, plates: b.id === 'topadora' ? 6 : 0, pl: b.id === 'topadora' ? [1,1,1,1,1,1].map(Boolean) : null, st:'walk', spec:5, stream:0, puddles:[]});
   return z; }
 const isBoss = z => !!z.boss;
 function zBox(z){ if (isBoss(z)) return {w:30, h:64}; const s = isBoss(z) ? 1 : z.sz, w = (isBoss(z) ? BW : ZW)*s, h = (isBoss(z) ? BH : ZH)*s; return {w, h}; }
@@ -175,6 +175,9 @@ if (typeof SAVE !== 'undefined' && !SAVE.cards315){ SAVE.cards315 = 1; const own
   if (SAVE.diegote) SAVE.startCards = {}; /* DIEGOTE ya no trae todas las cartas compradas */
   else { const keep = (Array.isArray(SAVE.cardEq) ? SAVE.cardEq : []).filter(id => own[id] > 0); for (const id of AUG_IDS) if (own[id] > 0 && !keep.includes(id)) keep.push(id); const k3 = keep.slice(0, START_CAP); for (const id in own) if (!k3.includes(id) && AUGS[id]){ for (let n = own[id]; n > 0; n--) SAVE.wallet = (SAVE.wallet || 0) + cardPrice(id, n - 1); delete own[id]; } } /* lo que pasaba de 3 cartas se devuelve en pesos */
   delete SAVE.cardEq; try { persist(); } catch(e){} }
+if (typeof SAVE !== 'undefined' && !SAVE.ids320){ SAVE.ids320 = 1; const RN = {engrasado:'k_engrasado', reserva:'k_reserva'}; /* nombres internos únicos: kits y ventajas ya no comparten nombre con cartas */
+  for (const k of ['kits', 'kitEq']) if (Array.isArray(SAVE[k])) SAVE[k] = SAVE[k].map(id => RN[id] || id);
+  if (SAVE.perks && SAVE.perks.pesado != null){ SAVE.perks.armamento = SAVE.perks.pesado; delete SAVE.perks.pesado; } try { persist(); } catch(e){} }
 if (typeof SAVE !== 'undefined' && !SAVE.cards317){ SAVE.cards317 = 1; const own = SAVE.startCards || {}; for (const id in own) if (AUGS[id] && AUGS[id].who){ for (let n = own[id]; n > 0; n--) SAVE.wallet = (SAVE.wallet || 0) + cardPrice(id, n - 1); delete own[id]; } SAVE.cardOrder = (SAVE.cardOrder || []).filter(id => own[id] > 0); try { persist(); } catch(e){} } // las exclusivas de personaje no se venden: se devuelve lo pagado
 if (typeof SAVE !== 'undefined' && !SAVE.cards316){ SAVE.cards316 = 1; const own = SAVE.startCards || {}; let tot = 0; for (const id of AUG_IDS){ while ((own[id] || 0) > 0 && tot + own[id] > START_CAP){ SAVE.wallet = (SAVE.wallet || 0) + cardPrice(id, own[id] - 1); own[id]--; } if (!own[id]) delete own[id]; else tot += own[id]; } try { persist(); } catch(e){} } // más de 4 compras: se devuelve lo que sobra
 function startCap(){ const e = eqKits(); return START_CAP + (e.includes('estuche') ? 1 : 0) + (e.includes('archivo') ? 2 : 0) + (e.includes('carpeta') ? 3 : 0); }
@@ -187,14 +190,14 @@ function wallUp(n){ R.wall.max += n; R.wall.hp += n; }
 function applyMarket(mode){ const wp = R.wp, ch = R.ch;
   wp.dmg *= 1 + .02*PL('carga'); wp.reload *= 1 - .02*PL('manos'); wp.jam *= 1 - .02*PL('cierre');
   R.ch = Object.assign({}, ch, {charge: ch.charge*(1 + .06*PL('entrenado'))}); R.charge = Math.min(1, .03*PL('entrenado'));
-  R.pk = {pow:1 + .06*PL('pesado'), dur:1 + .05*PL('mechal'), aug:1 + .04*PL('municion'), fire:1 + .05*PL('acelerante'), trap:1 + .08*PL('ingeniero'), block:1 + .08*PL('ingeniero'), turret:1 + .12*PL('armero'), cons:1 + .06*PL('medico'), loot:1 + .03*PL('carronero')};
+  R.pk = {pow:1 + .06*PL('armamento'), dur:1 + .05*PL('mechal'), aug:1 + .04*PL('municion'), fire:1 + .05*PL('acelerante'), trap:1 + .08*PL('ingeniero'), block:1 + .08*PL('ingeniero'), turret:1 + .12*PL('armero'), cons:1 + .06*PL('medico'), loot:1 + .03*PL('carronero')};
   wallUp(6*PL('muro')); R.teams = [];
   if (mode !== 'classic') return;
   R.pesos += 4*PL('bolsillos');
   for (const id of eqKits()){
-    if (id === 'engrasado') wp.reload *= .92; if (id === 'alimentacion') wp.jam *= .88;
+    if (id === 'k_engrasado') wp.reload *= .92; if (id === 'alimentacion') wp.jam *= .88;
     if (id === 'k_ingeniero'){ addInv('alambre', 1); R.pesos += 20; } if (id === 'k_medico'){ addInv('adrenalina', 1); wallUp(18); }
-    if (id === 'vendaje') wallUp(15); if (id === 'reserva') R.pesos += 25; if (id === 'demolicion'){ addInv('mina', 2); addInv('barril', 4); }
+    if (id === 'vendaje') wallUp(15); if (id === 'k_reserva') R.pesos += 25; if (id === 'demolicion'){ addInv('mina', 2); addInv('barril', 4); }
     if (id === 'artillero'){ addInv('granadas', 1); R.charge += .25; } if (id === 'celula') R.charge += .2; if (id === 'notas') R.notas = true;
     if (id === 'senales'){ addInv('senuelo', 1); R.ch.charge *= 1.12; } if (id === 'k_carronero'){ R.mods.iman = true; R.pesos += 40; R.pk.loot *= 1.1; }
     if (id === 'placa') R.placa = true; if (id === 'contacto') R.contacto = true;
@@ -202,11 +205,12 @@ function applyMarket(mode){ const wp = R.wp, ch = R.ch;
     if (id === 'k_armero'){ R.bought.banco = (R.bought.banco || 0) + 1; wp.jam *= .8; }
     if (id === 'asedio'){ addInv('t_kit', 1); wallUp(75); R.bought.armazon = 1; }
     if (id === 'prototipo'){ R.blindaje = true; addInv('granadas', 1); R.protoSave = true; } if (id === 'ultima'){ R.sirena = true; R.charge = 1; wp.dmg *= 1.08; }
-    if (KIT[id].team) R.teams.push({id, word:KIT[id].team, uses:2}); }
+    if (KIT[id].team) R.teams.push({id, word:KIT[id].team, uses:1}); }
+  if (R.teams.length && !SAVE.cmdTip){ SAVE.cmdTip = 1; R.cmdTipT = 1; } /* primera vez con un comando: se explica al empezar */ /* 1 uso por subnivel: se recarga en las oleadas 11, 21, 31 y 41 */
   R.charge = Math.min(1, R.charge);
   // cartas iniciales compradas, hasta la capacidad
   // mejoras del mercado: pasivas, no son cartas (no se muestran ni ocupan lugar entre las 20)
-  R.pas = {}; for (const id of cardEq()){ const n = (SAVE.startCards || {})[id] || 0, a = AUGS[id]; if (!n || !a || !augOk(id, R.ch.id)) continue; R.pas[id] = Math.min(a.max, n); } } // solo las cartas equipadas, con las pilas que compraste
+  R.pas = {}; const PS = R.opt && R.opt.pas ? R.opt.pas : (SAVE.startCards || {}); for (const id of Object.keys(PS)){ const n = PS[id] || 0, a = AUGS[id]; if (!n || !a || !augOk(id, R.ch.id)) continue; R.pas[id] = Math.min(a.max, n); } } // solo las cartas equipadas, con las pilas que compraste
 // el aliado: en el barrio va en el techo, detrás y en diagonal al jugador; en los demás mapas, debajo
 const allyPos = () => R.map && R.map.name === 'EL BARRIO' ? [R.px - 9, R.py - 7] : R.map && R.map.name === 'DESIERTO' ? [R.px - 34, R.py] /* en la torre: misma línea, más atrás */ : [R.px + 2, R.py + 26];
 // comandos de los kits de equipo: se escriben como la habilidad
@@ -214,9 +218,10 @@ function teamCmd(i){ const t = R.teams && R.teams[i]; if (!t){ sfx.bad(); return
   if (R.cmd && R.cmdTxt === t.word){ R.cmd = false; R.cmdTxt = null; return; } R.cmd = true; R.cmdIdx = 0; R.cmdTxt = t.word; R.cmdFn = () => { t.uses--; teamFx(t.id); }; sfx.pick(); }
 function teamFx(id){ const zone = R.wallX + 130, pw = R.pk.pow;
   if (id === 'doctrina'){ R.killbox = 4.5; R.kbT = 0; fxText(R.wallX + 60, R.lane[0] + 6, '¡MATADERO!', C.red); }
-  if (id === 'requisicion'){ const y = (R.lane[0] + R.lane[1])/2, s = ITEM.t_kit.turret; R.turrets.push({id:'t_kit', x:R.wallX + 40, y, s, cd:0, ammo:s.ammo, fuel:0, tick:0, aim:0});
-    for (const dy of [-14, 14]) R.traps.push({kind:'mina', x:R.wallX + 95, y:y + dy, st:'armed', t:0, h:0, bites:14, hp:60}); R.traps.push({kind:'sacos', x:R.wallX + 120, y, st:'armed', t:0, h:(R.lane[1] - R.lane[0])/3 + 3, bites:14, hp:60*R.pk.block});
-    for (const z of R.zs) if (z.x < zone + 30) shove(z, 30); fxText(R.wallX + 60, R.lane[0] + 6, '¡FORTIFICAR!', C.gold); sfx.boom(); }
+  if (id === 'requisicion'){ const y = sacosY((R.lane[0] + R.lane[1])/2), s = ITEM.t_kit.turret;
+    if (R.turrets.length < TURRET_FIELD && R.opt.weekly !== 'sinTorretas'){ let ty = null; for (const cy of [y, R.lane[0] + 30, R.lane[1] - 30, y - 50, y + 50]) if (cy >= R.lane[0] && cy <= R.lane[1] && !turretClash('t_kit', R.wallX + 40, cy)){ ty = cy; break; } if (ty != null){ const nt = {id:'t_kit', x:R.wallX + 40, y:ty, s, cd:0, ammo:s.ammo, fuel:0, tick:0, aim:0}; R.turrets.push(nt); turretLand(nt); } } /* respeta cuadrantes y tope de torretas */
+    for (const dy of [-14, 14]) R.traps.push({kind:'mina', x:R.wallX + 95, y:y + dy, st:'armed', t:0, h:0, bites:14, hp:60}); R.traps.push({kind:'sacos', x:R.wallX + 120, y, st:'armed', t:0, h:sacosH(), bites:14, hp:60*R.pk.block}); /* el muro se encastra en un tercio, como los que colocás vos */
+    for (const z of R.zs) if (z.x < zone + 30) shove(z, 30, true); fxText(R.wallX + 60, R.lane[0] + 6, '¡FORTIFICAR!', C.gold); sfx.boom(); }
   if (id === 'llave'){ for (const z of R.zs){ if (isBoss(z)){ z.stun = Math.max(z.stun, 1); if (R.prompt) R.prompt = null; continue; } z.stun = Math.max(z.stun, 1.8); z.slow = Math.max(z.slow || 0, 5.4); z.slowK = .35; }
     R.fx.push({ring:true, x:W/2, y:(R.lane[0]+R.lane[1])/2, r:260, t:.6, l:.6, col:'#7ac8ff'}); fxText(W/2, R.lane[0] + 6, '¡APAGÓN!', '#7ac8ff'); sfx.zap(); }
   if (id === 'radios'){ R.turboT = 8; fxText(R.px + 20, R.py - 24, '¡TURBO!', C.teal); } }
@@ -229,14 +234,15 @@ function applyBuy(id, now){ const it = ITEM[id];
   if (id === 'kit'){ if (R.wall.hp < R.wall.max) R.wall.hp = Math.min(R.wall.max, R.wall.hp + 35*R.pk.cons); else { R.wall.max += 4; R.wall.hp = R.wall.max; } } /* dañada: cura; llena: +4 de máximo */ if (id === 'armazon'){ R.wall.max += 30; R.wall.hp = Math.min(R.wall.max, R.wall.hp + 15*R.pk.cons); } if (id === 'zapador') R.engineer = true;
   if (id === 'blindaje'){ if (now) R.blindaje = true; else R.blindajePending = true; } if (id === 'sirena'){ if (now) R.sirena = true; else R.sirenaPending = true; } }
 function newRun(mode, opt={}){ SAVE.lastChar = SAVE.char; /* el menú muestra al último personaje jugado */
-  const ch = CHARS.find(c => c.id === SAVE.char) || CHARS[0], wp = Object.assign({}, WEAPONS[ch.weapon]);
+  const ch = CHARS.find(c => c.id === SAVE.char) || CHARS[0], wp = Object.assign({}, WEAPONS[opt.weekly === 'escopeta' ? 'escopeta' : ch.weapon]);
   R = {mode, opt, lvMap:(LEVELS[(opt.level || 1) - 1] || LEVELS[0]).map, ch, wp, wave:(opt.start||1)-1, time:0, zs:[], dying:[], bullets:[], fx:[], traps:[], projs:[], corpses:[], queue:[], spawnT:1,
     wall:{hp:DIFF[SAVE.opts.diff].base || 100, max:DIFF[SAVE.opts.diff].base || 100, touch:-99}, hp:100, maxHp:100, pesos:0, earned:0, score:0, combo:0, best:0, ok:0, bad:0, words:0, kills:0, keyTimes:[], peak:0,
     aug:{}, mods:{}, bought:{}, slots:{}, cleanShots:0, inv:[], turrets:[], adren:0, generador:false, placing:null, ghost:null, word:[], idx:0, power:-1, mag:wp.mag, reload:0, reloadMax:1, jam:null, charge:0, cmd:false, cmdIdx:0, activeT:0, activeKind:null,
     boss:null, prompt:null, banner:null, msg:null, staticT:0, stolen:-1, aim:0, recoil:0, flash:0, hurt:0, clean:0, charged:false, chargedWord:0, afterReload:false, gCount:0,
-    over:false, cleared:0, spin:0, wire:100, lastKey:0, sent:null, rng:Math.random, senuelo:null, alambre:0, paused:false};
+    over:false, dmgSrc:{}, cleared:0, spin:0, wire:100, lastKey:0, sent:null, rng:Math.random, senuelo:null, alambre:0, paused:false};
   if (opt.aug) R.aug = Object.assign({}, opt.aug); // build armado antes de arrancar en un subnivel
   applyMarket(mode);
+  if (opt.weekly === 'carton'){ R.wall.max = Math.round(R.wall.max*.6); R.wall.hp = Math.min(R.wall.hp, R.wall.max); R.pk.loot *= 1.5; } /* desafío semanal */
   if (mode === 'classic'){ if (R.wave > 0){ if (!opt.aug) for (let i=1;i<=R.wave;i++){ if (i % 5 === 0) continue; if (augCount() >= AUG_MAX) break; const id = rollAug(); if (id) R.aug[id] = (R.aug[id]||0)+1; } R.pesos += 30*R.wave; } setMap(mapForWave(R.wave + 1));
     if (opt.kitSold){ for (const id in opt.kitSold){ const e = R.inv.find(x => x && x.id === id); if (e){ e.n -= opt.kitSold[id]; if (e.n <= 0) R.inv[R.inv.indexOf(e)] = null; } } } if (opt.bonus) R.pesos += opt.bonus; /* objetos de kit vendidos en el banco del armado */
     if (opt.buys){ for (const id of opt.buys) applyBuy(id, true); R.visitBuys = {}; } /* lo del banco del armado no se descuenta: arrancás con todos tus pesos */
@@ -302,16 +308,26 @@ function saveHist(win){ const mapN = R.mode === 'classic' ? (LVINFO[(R.opt && R.
   const e = {t:Date.now(), mode:R.mode, map:mapN, ch:R.ch.id, win:!!win, wave:R.wave, start:(R.opt && R.opt.start) || 1, kills:R.kills, peak:R.peak, acc:acc(), time:Math.round(R.time), score:R.score, gain:R.gain || 0, diff:SAVE.opts.diff,
     cards:Object.keys(R.aug || {}).filter(id => R.aug[id] > 0).map(id => [id, R.aug[id]]), bosses:(R.bossList || []).slice(), ppm:(R.wstat || []).slice(-50), miss:Object.entries(R.miss || {}).sort((a, b) => b[1] - a[1]).slice(0, 8), words:R.words || 0, keys:keyReport(R.kst, R.subs)};
   SAVE.hist = [e, ...(SAVE.hist || [])].slice(0, 5); }
+function rollQueue(w, night){ const dk = DIFF[SAVE.opts.diff];
+  const ld = LD(), n = Math.round((12 + w*4) * dk.spawn * (R.baliza ? 1.1 : 1) * ld.n * (ld === LVDIFF[1] ? 1 : 1 + .006*(w - 1))), /* niveles 2 a 4: +0,6% de zombis por cada oleada */ /* cada oleada trae una cantidad fija de zombis y suma 4 más por oleada; los niveles 2 a 4 traen más */ pool = ZOMBIES.filter(z => z.first <= w + ld.ahead && z.id !== 'pequeno' && (!z.night || night)), wt = z => z.w * (z.id === 'cuarentena' && L('toxico') ? 1.25 : 1) * (SPECIALS.includes(z.id) ? ld.spec*(dk.spec || 1) : 1), tot = pool.reduce((s,z) => s+wt(z), 0);
+  const q = []; let sp = 0; const cap = w < 30 ? 2 : 3;
+  for (let i=0;i<n;i++){ let r = Math.random()*tot, t = pool[0]; for (const z of pool){ r -= wt(z); if (r <= 0){ t = z; break; } } if (t.id === 'escupidor'){ if (sp >= cap) t = ZBY.caminante; else sp++; } q.push(t.id); }
+  return q; }
+function gateWarn(){ const w = R.wave + 1; if (BOSSES[w]) return {t:tr('LLEGA UN JEFE: ','A BOSS IS COMING: ')+BOSSES[w].name, col:C.red};
+  const q = rollQueue(w, !!NIGHT[mapForWave(w)]); R.preQ = {w, q}; const cnt = {}; for (const id of q) cnt[id] = (cnt[id] || 0) + 1;
+  const nu = w > 1 ? ZOMBIES.filter(z => z.first === w && cnt[z.id]) : []; if (nu.length) return {t:tr('NUEVO ZOMBI: ','NEW ZOMBIE: ')+nu.map(z => z.name).join(' Y '), col:C.gold};
+  const PL = {escudo:['ESCUDOS','SHIELDS'], escupidor:['ESCUPIDORES','SPITTERS'], tanque:['TANQUES','TANKS'], curador:['CURADORES','HEALERS'], plaga:['PLAGAS','PLAGUES'], lider:['LÍDERES','LEADERS'], pastor:['PASTORES','SHEPHERDS'], entrometido:['ENTROMETIDOS','MEDDLERS'], corredor:['CORREDORES','RUNNERS']};
+  const top = Object.keys(PL).filter(id => cnt[id] >= (id === 'corredor' ? 8 : 3)).sort((a, b) => cnt[b] - cnt[a]).slice(0, 2);
+  return top.length ? {t:tr('SE VIENEN ','INCOMING: ')+top.map(id => cnt[id]+' '+tr(PL[id][0], PL[id][1])).join(tr(' Y ',' AND ')), col:'#ff9a3c'} : {t:tr('OLEADA ','WAVE ')+w+': '+q.length+tr(' ZOMBIS',' ZOMBIES'), col:C.ink}; } /* aviso de la próxima oleada mientras esperás para EMPEZAR */
 function nextWave(){ R.waveT0 = now;
   if (R.wave > 0) waveSnap(R.wave); else { R.wt0 = R.time; R.wok0 = R.ok; R.wbad0 = R.bad; }
   if (R.wave > 0 && L('tablones')){ const h = [0, 8, 14][L('tablones')]*(R.ch.id === 'bombero' ? 1.5 : 1); R.wall.hp = Math.min(R.wall.max, R.wall.hp + h); }
   R.bastUsed = false; R.bastT = 0; if (R.syn && R.syn.guerrillero > 1) R.sorpT = 3.5;
   R.wave++; const w = R.wave, dk = DIFF[SAVE.opts.diff]; setMap(mapForWave(w));
+  if (R.mode === 'classic' && START_WAVES.includes(w) && w > 1 && (R.teams || []).length){ for (const t of R.teams) t.uses = 1; fxText(W/2, R.lane[0] + 18, tr('COMANDOS DE KIT RECARGADOS','KIT COMMANDS RECHARGED'), C.teal); }
   if (R.mode === 'classic' && START_WAVES.includes(w)) UI.lastCP = {wave:w, aug:JSON.parse(JSON.stringify(R.aug || {}))}; /* checkpoint: oleada y cartas de ese momento */
   if (R.reload > 0){ R.reload = 0; R.mag = R.magNext || (R.wp.mag + L('tambor')); } /* si quedó recargando entre oleadas (cartas), arranca con el cargador lleno */
-  const ld = LD(), n = Math.round((12 + w*4) * dk.spawn * (R.baliza ? 1.1 : 1) * ld.n * (ld === LVDIFF[1] ? 1 : 1 + .006*(w - 1))), /* niveles 2 a 4: +0,6% de zombis por cada oleada */ /* cada oleada trae una cantidad fija de zombis y suma 4 más por oleada; los niveles 2 a 4 traen más */ pool = ZOMBIES.filter(z => z.first <= w + ld.ahead && z.id !== 'pequeno' && (!z.night || R.night)), wt = z => z.w * (z.id === 'cuarentena' && L('toxico') ? 1.25 : 1) * (SPECIALS.includes(z.id) ? ld.spec*(dk.spec || 1) : 1), tot = pool.reduce((s,z) => s+wt(z), 0);
-  const q = []; let sp = 0; const cap = w < 30 ? 2 : 3;
-  for (let i=0;i<n;i++){ let r = Math.random()*tot, t = pool[0]; for (const z of pool){ r -= wt(z); if (r <= 0){ t = z; break; } } if (t.id === 'escupidor'){ if (sp >= cap) t = ZBY.caminante; else sp++; } q.push(t.id); }
+  const q = R.preQ && R.preQ.w === w ? R.preQ.q : rollQueue(w, R.night); R.preQ = null; /* si el cartel de EMPEZAR ya la anticipó, es esa misma */
   R.queue = q; R.spawnT = .5; R.cleared = 0; R.prompt = null; R.boss = null; R.waveTotal = q.length; if (w > ((R.opt && R.opt.start) || 1) && R.word) newWord(); /* oleada nueva, palabra nueva: no se sigue con la que quedó a medias */
   if (R.mode === 'classic' && START_WAVES.includes(w) && w > 1 && !R.ff && !R.debugBoss){ R.codeAt = w; R.codeShow = !R.bossShown; R.bossShown = false; /* si el cartel del jefe ya mostró este código, no se repite */ }
   if (BOSSES[w]){ R.boss = mkBoss(w); R.zs.push(R.boss); R.queue = q.slice(0, Math.ceil(q.length*.5)); R.waveQ = R.queue.slice(); /* la Topadora la repite al perder placas */ sfx.alarm(); R.banner = {t:3, text:BOSSES[w].name, sub:BOSSES[w].how, col:C.red}; }
@@ -377,7 +393,8 @@ function fireShotgun(){ const wp = R.wp, z = target(); let n = Math.round(rnd(wp
 
 const NOPUSH = ['escupidor','tanque','plaga','escudo','curador','lider']; // estos especiales nunca se empujan
 const canPush = z => z && z.hp > 0 && !isBoss(z) && !NOPUSH.includes(z.id) && !(z.d && z.d.heavy);
-function shove(z, dx){ if (!canPush(z) || now - (z.pushT ?? -99) < 5.5) return; z.pushT = now; z.x = Math.min(W - 6, z.x + dx*.35); } // empujones cortos; cada zombi se puede empujar una vez cada 5,5 s
+function shove(z, dx, force){ if (!canPush(z) || (!force && now - (z.pushT ?? -99) < 5.5)) return; z.pushT = now; z.x = Math.min(W - 6, z.x + dx*.35); } // empujones cortos; cada zombi se puede empujar una vez cada 5,5 s
+let DSRC = null; // fuente del golpe en curso (arma, torreta o aliado)
 function damage(z, d, src, bx){ if (R && R.pk){ if (['volt','fuego','hielo','llamarada','venganza','splash'].includes(src)) d *= R.pk.aug; if (src === 'fuego' || src === 'llamarada' || src === 'burn') d *= R.pk.fire; }
   if (z.hp <= 0) return;
   if (src === 'volt' && L('conducto')) d *= 1.5;
@@ -390,6 +407,7 @@ function damage(z, d, src, bx){ if (R && R.pk){ if (['volt','fuego','hielo','lla
   if (R && R.syn && (src === 'volt' || src === 'volt2')){ const e = SL('elec'); if (e) d *= e >= 5 ? 2 : e >= 2 ? 1.5 : 1.25; if (e >= 3 && !isBoss(z)) z.stun = Math.max(z.stun || 0, e >= 5 ? .7 : .4);
     if (e >= 4 && src === 'volt' && Math.random() < .3){ const nx = R.zs.filter(q => q.hp > 0 && q !== z && Math.hypot(q.x - z.x, q.y - z.y) < 50).sort((a, c) => Math.hypot(a.x - z.x, a.y - z.y) - Math.hypot(c.x - z.x, c.y - z.y))[0]; if (nx){ R.fx.push({bolt:true, x:z.x, y:z.y - 8, x2:nx.x, y2:nx.y - 8, t:.2, l:.2, col:'#fff4a0', glow:'#ffd02a'}); damage(nx, d*.5, 'volt2'); } } } /* ARCO VOLTAICO: salta a otro */
   if (R && SPECIALS.includes(z.id) && !isBoss(z) && ['bala','perdigon','boom','volt','esquirla','gas'].includes(src)){ if (R.syn && R.syn.doc) d *= 1.15 + (R.ch.id === 'doc' ? .1 : 0); if (L('autopsia') && (src === 'bala' || src === 'perdigon')) d *= 1 + .15*L('autopsia'); }
+  if (R.dmgSrc && d > 0){ const k = DSRC || (src === 'bala' || src === 'perdigon' ? 'arma' : ['trap','puas','esquirla','gas','molotov','alambre'].includes(src) ? 'trampas' : src === 'boom' || src === 'toxico' ? 'explosiones' : ['volt','volt2','fuego','hielo','llamarada','venganza','splash','burn','acid'].includes(src) ? 'cartas' : 'otros'); R.dmgSrc[k] = (R.dmgSrc[k] || 0) + Math.min(d, Math.max(0, z.hp)); } /* daño por fuente, para el informe final */
   z.hp -= d; if (src !== 'acid') z.hit = .07; if (src === 'bala' || src === 'perdigon') stampBlood(z.x + 2, z.y - 1, .7, 1);
   if (z.hp <= 0) kill(z, -z.hp, src);
 }
@@ -439,7 +457,7 @@ function typeChar(raw){ // raw: tecla tal cual (puede traer tilde)
   const ch = raw.toUpperCase(), n = norm(raw); if (raw !== ' ' && !playRec('tecla', .32)) sfx.tick(); // golpe de máquina de escribir en cada tecla (si no carga, el tick de antes)
   if (R.shMode) return typeShield(n); // modo escudo (TAB): las letras van al escudo, la frase no se toca
   if (R.mode !== 'classic') return typeEndless(raw);
-  if (R.gate){ const gt = R.gate; if (n === norm(gt.w[gt.i])){ gt.i++; sfx.word(); if (gt.i >= gt.w.length){ R.gate = null; nextWave(); newWord(); } } else { sfx.bad(); gt.i = n === norm(gt.w[0]) ? 1 : 0; } return; } // escribí EMPEZAR para arrancar
+  if (R.gate){ const gt = R.gate; if (n === norm(gt.w[gt.i])){ gt.i++; sfx.word(); if (gt.i >= gt.w.length){ R.gate = null; nextWave(); newWord(); if (R.cmdTipT){ R.cmdTipT = 0; const t = R.teams[0]; UI.toast(tr('Tenés un comando de kit: tocá ','You have a kit command: press ')+'6'+tr(' y escribí ',' and type ')+t.word+tr('. 1 uso por subnivel.','. 1 use per sub-level.'), 6000); } } } else { sfx.bad(); gt.i = n === norm(gt.w[0]) ? 1 : 0; } return; } // escribí EMPEZAR para arrancar
   if (R.prompt && R.prompt.tabbed) return typePrompt(ch, n); // el modo objetivo del jefe va antes que el atasco
   if (R.jam){ const j = R.jam; if (n === j.key){ if (j.pos >= j.a - .05 && j.pos <= j.a + j.w + .05){ R.jam = null; R.jamOk = .25; sfx.unjam(); fxText(R.px + 20, R.py - 20, '¡DESTRABADA!', C.green); venganza(); if (L('unico')){ const n = [0,2,3,5][L('unico')], ts = frontZ(6); for (let i=0;i<n;i++){ const t = ts[i % Math.max(1, ts.length)]; if (t) R.projs.push({kind:'misil', x:R.px + 6, y:R.py - 12, tx:t.x, ty:t.y - 6, t:-i*.08, tgt:t}); } } } else { jamMiss(j); sfx.bad(); } } else { jamMiss(j); sfx.bad(); } return; }
   if (R.shMode) return typeShield(n);
@@ -709,11 +727,11 @@ function update(dt){
   if (R.ff){ ffTick(dt); return; }
   if (R.gate) return; // la partida espera a que escribas EMPEZAR
   if (R.turboT > 0) R.turboT -= dt;
-  if (R.killbox > 0){ R.killbox -= dt; R.kbT -= dt; if (R.kbT <= 0){ R.kbT = .5; let bossHit = false; for (const z of R.zs){ if (z.hp <= 0 || z.x > R.wallX + 130) continue; if (isBoss(z)){ if (!bossHit){ bossHit = true; damage(z, R.wp.dmg*.5, 'trap'); } continue; } damage(z, R.wp.dmg*1.2, 'trap'); if (z.hp > 0){ shove(z, 5); z.stun = Math.max(z.stun, .25); } }
+  if (R.killbox > 0){ R.killbox -= dt; R.kbT -= dt; if (R.kbT <= 0){ R.kbT = .5; let bossHit = false; for (const z of R.zs){ if (z.hp <= 0 || z.x > R.wallX + 130) continue; if (isBoss(z)){ if (!bossHit){ bossHit = true; damage(z, R.wp.dmg*.5, 'trap'); } continue; } damage(z, R.wp.dmg*1.2, 'trap'); if (z.hp > 0){ shove(z, 5, true); z.stun = Math.max(z.stun, .25); } }
     R.fx.push({line:true, x:R.px + 6, y:R.py - 8, x2:R.wallX + 130, y2:R.lane[0] + Math.random()*(R.lane[1]-R.lane[0]), t:.12, l:.12, col:'#ffb02a'}); R.fx.push({line:true, x:R.px + 6, y:R.py - 8, x2:R.wallX + 130, y2:R.lane[0] + Math.random()*(R.lane[1]-R.lane[0]), t:.12, l:.12, col:'#ffb02a'}); sfx.shot(); } }
   if (L('aliado')){ if (!R.ally){ const o = CHARS.filter(c => c.id !== R.ch.id); R.ally = {ch:pick(o), t:1}; } R.ally.t -= dt; const tz = target();
     if (R.ally.t <= 0 && tz && R.queue !== undefined){ R.ally.t = 2.2; R.ally.shotT = now; const wp = WEAPONS[R.ally.ch.weapon], [ax, ay] = allyPos(), ang = Math.atan2(tz.y - zBox(tz).h*.45 - ay, tz.x - ax); R.ally.aim = ang;
-      const n = wp.mode === 'word' ? 3 : wp.shots; for (let i=0;i<n;i++){ const a2 = ang + (i - (n-1)/2)*.05; R.bullets.push({x:ax + 8, y:ay - 8, vx:Math.cos(a2)*520, vy:Math.sin(a2)*520, dmg:wp.dmg, pierce:wp.pierce, hit:new Set(), x0:ax, kind:'bala', player:true, noTrig:true}); } sfx.shot(); } }
+      const n = wp.mode === 'word' ? 3 : wp.shots; for (let i=0;i<n;i++){ const a2 = ang + (i - (n-1)/2)*.05; R.bullets.push({x:ax + 8, y:ay - 8, vx:Math.cos(a2)*520, vy:Math.sin(a2)*520, dmg:wp.dmg, pierce:wp.pierce, hit:new Set(), x0:ax, kind:'bala', player:true, noTrig:true, ally:true}); } sfx.shot(); } }
   if (R.activeT > 0){ R.activeT -= dt; if (R.activeT <= 0) R.activeKind = null; }
   if (R.jam){ const j = R.jam; if (j.ok > 0){ j.ok -= dt; if (j.ok <= 0) R.jam = null; } else { const nz = R.zs.filter(z => z.hp > 0 && !isBoss(z) && z.x < W).length; j.nerv = Math.min(2.6, 1 + .05*nz); /* nervios: cada zombi en el campo acelera la barrita */ j.pos += j.dir*dt*.7*j.nerv; } if (j.pos > 1){ j.pos = 1; j.dir = -1; } if (j.pos < 0){ j.pos = 0; j.dir = 1; } }
   if (R.reload > 0){ R.reload -= dt * (R.sobreT > 0 ? 1 + .2*L('sobrecarga') : 1); if (R.reload <= 0){ R.reload = 0; R.mag = R.magNext || (R.wp.mag + L('tambor')); sfx.reloaded(); R.afterReload = true; R.bisN = [0,1,3][L('bis')]; if (L('recamara')) R.recamaraShot = true; if (R.ch.id === 'rober'){ R.charged = !!R.nextCharged; R.nextCharged = false; R.chargedWord = 0; if (R.charged) R.clean = 0; } } }
@@ -732,7 +750,7 @@ function update(dt){
         R.fx.push({yell:true, x:s.x - 2, y:s.y - 10*s.sz, r:YELL_R, t:.75, l:.75});
         for (const z of R.zs) if (z !== s && z.hp > 0 && !isBoss(z) && Math.hypot(z.x - s.x, (z.y - s.y)*1.4) < YELL_R) z.buff = 4.5; } }
       if (s.mouth > 0) s.mouth -= dt; }
-    if (s.id === 'curador'){ s.spec -= dt; if (s.spec <= 0){ const c = R.corpses.find(c => c.id !== 'curador' && !BOSSES_ID[c.id] && Math.abs(c.x - s.x) < 8 && Math.abs(c.y - s.y) < 8); if (c) s.spec = {PRINCIPIANTE:1.5, INTERMEDIO:1, EXPERTO:.5}[SAVE.opts.diff] || 1; /* al pasar por encima de un cadáver lo revive (cada 1,5 / 1 / 0,5 s según la dificultad) */ if (c){ R.corpses.splice(R.corpses.indexOf(c),1); const z = mkZombie(c.id, c.x, c.y, R.wave||1); z.hp *= .5; R.zs.push(z); R.fx.push({ring:true, x:c.x, y:c.y-6, r:12, t:.5, l:.5, col:'#7affa0'}); } } }
+    if (s.id === 'curador' && (s.revN || 0) < 3){ s.spec -= dt; if (s.spec <= 0){ /* cada curador revive como mucho 3 cadáveres */ const c = R.corpses.find(c => c.id !== 'curador' && !BOSSES_ID[c.id] && Math.abs(c.x - s.x) < 8 && Math.abs(c.y - s.y) < 8); if (c) s.spec = {PRINCIPIANTE:1.5, INTERMEDIO:1, EXPERTO:.5}[SAVE.opts.diff] || 1; /* al pasar por encima de un cadáver lo revive (cada 1,5 / 1 / 0,5 s según la dificultad) */ if (c){ s.revN = (s.revN || 0) + 1; R.corpses.splice(R.corpses.indexOf(c),1); const z = mkZombie(c.id, c.x, c.y, R.wave||1); z.hp *= .5; R.zs.push(z); R.fx.push({ring:true, x:c.x, y:c.y-6, r:12, t:.5, l:.5, col:'#7affa0'}); } } }
     if (s.id === 'entrometido' && R.mode === 'classic' && s.x < W - 10){ s.spec -= dt; if (s.spec <= 0){ s.spec = 6; R.staticT = 1.2; const free = R.word.map((c,i) => i).filter(i => i > R.idx); if (free.length) R.stolen = pick(free); } }
   }
   // movimiento y ataque
@@ -774,7 +792,7 @@ function update(dt){
           const head = Math.random() < headChance(); if (head){ d *= (2 + .2*L('enfocado') + .15*PL('verdugo'))*(SL('prec') > 1 ? 1.25 : 1); if (SL('prec') >= 3) z.markT = now + 3; if (SL('prec') >= 4 && !isBoss(z) && z.hp - d < z.max*.25) d = Math.max(d, z.hp + 1); } d *= targetMul(z, b); z.lastHead = head;
           if (b.fire) ignite(z, 3, 1.5);
           if (b.player && !b.noTrig && L('rebote') && !b.bounced && Math.random() < .15*L('rebote')){ const nx = R.zs.filter(q => q.hp > 0 && q !== z && !b.hit.has(q)).sort((a,c) => Math.hypot(a.x-z.x,a.y-z.y) - Math.hypot(c.x-z.x,c.y-z.y))[0]; if (nx){ const an = Math.atan2(nx.y - 8 - b.y, nx.x - b.x); R.bullets.push({...b, dmg:b.dmg*[0, .5, .75, 1][L('rebote')], x:b.x, y:b.y, vx:Math.cos(an)*480, vy:Math.sin(an)*480, hit:new Set([z]), pierce:1, bounced:true, trail:[]}); /* REBOTE: 50% / 75% / 100% del daño según el nivel */ R.fx.push({spark:true, x:b.x, y:b.y, t:.18, l:.18, col:'#fff2b0'}); R.fx.push({ricochet:true, x:b.x, y:b.y, a1:Math.atan2(b.vy, b.vx), a2:an, t:.3, l:.3}); } }
-          const res = damage(z, d, b.kind); if (head && res !== 'blocked') burst(z.x, z.y - bx.h*.85, '#ff6060', 3, 30, .2);
+          DSRC = b.tur ? 'torretas' : b.ally ? 'cartas' : b.player ? 'arma' : null; const res = damage(z, d, b.kind); DSRC = null; if (head && res !== 'blocked') burst(z.x, z.y - bx.h*.85, '#ff6060', 3, 30, .2);
           if (b.splash){ for (const q of R.zs) if (q !== z && Math.hypot(q.x - z.x, q.y - z.y) < b.splash.r + 6) damage(q, b.splash.dmg, 'splash'); R.fx.push({ring:true, x:z.x, y:z.y-6, r:b.splash.r+6, t:.15, l:.15, col:C.amber}); }
           if (b.slow && res !== 'blocked') z.slow = b.slow;
           if (b.push && res !== 'blocked' && canPush(z)){ shove(z, b.push); burst(z.x - 3, z.y - 8, '#bfe8ff', 2, 20, .2); }
@@ -808,7 +826,7 @@ function update(dt){
     t.cd -= dt; if (!z || t.cd > 0 || t.ammo <= 0){ if (t.ammo <= 0) t.empty = true; continue; } t.cd = s.every / (R.pk ? R.pk.turret : 1); t.cdMax = t.cd; t.ammo--; t.shot = now;
     if (t.id === 't_tormenta'){ const hit = [z]; damage(z, s.dmg, 'volt'); let prev = z; for (let i=0;i<s.chain;i++){ const nx = R.zs.filter(q => q.hp > 0 && !hit.includes(q) && Math.hypot(q.x-prev.x, q.y-prev.y) < 45).sort((a,b) => Math.hypot(a.x-prev.x,a.y-prev.y) - Math.hypot(b.x-prev.x,b.y-prev.y))[0]; if (!nx) break; hit.push(nx); damage(nx, s.chainDmg, 'volt'); prev = nx; }
       for (let i=0;i<hit.length;i++){ const a = i ? hit[i-1] : {x:t.x + 5, y:t.y - 1}; R.fx.push({line:true, x:a.x, y:a.y - (i ? 6 : 6), x2:hit[i].x, y2:hit[i].y - 6, t:.15, l:.15, col:'#9ad8ff'}); } sfx.zap(); continue; }
-    const a = t.aim, sp = 480; R.bullets.push({x:t.x + Math.cos(a)*6, y:t.y - 7 + Math.sin(a)*6, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp, dmg:s.dmg, pierce:1, hit:new Set(), x0:t.x, kind:'bala', slow:s.slow, ice:!!s.slow}); tone(s.slow ? 900 : 300, .03, 'square', .012); }
+    const a = t.aim, sp = 480; R.bullets.push({x:t.x + Math.cos(a)*6, y:t.y - 7 + Math.sin(a)*6, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp, dmg:s.dmg, pierce:1, hit:new Set(), x0:t.x, kind:'bala', slow:s.slow, ice:!!s.slow, tur:true}); tone(s.slow ? 900 : 300, .03, 'square', .012); }
   R.turrets = R.turrets.filter(t => !t.empty);
   cardsTick(dt);
   // muertes animadas
@@ -908,9 +926,11 @@ function quimico(b, dt){ // el chorro avanza hacia el muro; cada palabra lo empu
   if (R._lastOk !== R.ok){ if (b.hits) b.stream = Math.max(0, b.stream - .012*Math.max(0, R.ok - (R._lastOk ?? R.ok))); R._lastOk = R.ok; } /* el primer chorro sale disparado y siempre llega; después cada letra y cada palabra lo frenan */
   let firstJet = false; if (b.stream >= 1){ b.stream = 0; firstJet = !b.hits; b.hits = (b.hits || 0) + 1; hitWall(b.boss.dmg*(1 + .35*(b.cycle || 0))); if (firstJet) R.wall.hp = Math.max(1, R.wall.hp); /* el primer chorro siempre pega, pero nunca te mata: te deja como mínimo en 1 */ sfx.hit(); if (b.hits % 2 === 0){ b.pause = 4; b.cycle = (b.cycle || 0) + 1; fxText(b.x, b.y - 110, tr('RECARGANDO EL TANQUE…','REFILLING THE TANK…'), C.grey); } const L = 'ASDFGHJKL'; for (let i=0;i<3;i++) b.puddles.push({x:R.wallX + 20 + rnd(0,90), y:rnd(R.lane[0], R.lane[1]), key:L[Math.floor(Math.random()*L.length)]}); R.prompt = {kind:'charcos', t:99, max:99}; fxText(b.x, b.y-50, 'OLEADA CORROSIVA', C.green); }
   if (b.puddles.length){ hitWall(.8*b.puddles.length*dt); } if (firstJet) R.wall.hp = Math.max(1, R.wall.hp); }
-function endRun(win){ if (R.over) return; R.over = true; R.win = win; waveSnap(R.mode === 'classic' ? R.wave : Math.round(R.time)); if (!win) sfx.defeat(); else if (!R.vicPlayed) sfx.victory(); const gain = Math.floor(R.earned/2); SAVE.wallet += gain; R.gain = gain; SAVE.runs++; if (R.mode === 'classic'){ if (R.wave > SAVE.bestWave || R.score > (SAVE.bestScore||0)) SAVE.newRecords = (SAVE.newRecords||0) + 1; SAVE.last = {win:!!win, wave:R.wave}; } SAVE.bestScore = Math.max(SAVE.bestScore||0, R.score); if (win) SAVE.wins = (SAVE.wins||0) + 1; SAVE.peakWpm = Math.max(SAVE.peakWpm, R.peak);
+function endRun(win){ if (R.over) return; R.over = true; R.win = win; if (R.mode === 'classic' && R.opt && R.opt.pas && Object.keys(R.opt.pas).length && Object.keys(SAVE.startCards || {}).length){ R.usedCards = Object.keys(SAVE.startCards); SAVE.startCards = {}; SAVE.cardOrder = []; } /* las cartas compradas en el mercado se gastan al terminar una partida de Clásico */ waveSnap(R.mode === 'classic' ? R.wave : Math.round(R.time)); if (!win) sfx.defeat(); else if (!R.vicPlayed) sfx.victory(); const gain = Math.floor(R.earned/2); SAVE.wallet += gain; R.gain = gain; SAVE.runs++; if (R.mode === 'classic'){ if (R.wave > SAVE.bestWave || R.score > (SAVE.bestScore||0)) SAVE.newRecords = (SAVE.newRecords||0) + 1; SAVE.last = {win:!!win, wave:R.wave}; } SAVE.bestScore = Math.max(SAVE.bestScore||0, R.score); if (win) SAVE.wins = (SAVE.wins||0) + 1; SAVE.peakWpm = Math.max(SAVE.peakWpm, R.peak);
   if (R.mode === 'classic') SAVE.bestWave = Math.max(SAVE.bestWave, R.wave);
   if (R.mode === 'classic'){ const s0 = (R.opt && R.opt.start) || 1, done = win ? R.wave : R.wave - 1; let xp = Math.max(0, done - s0 + 1); for (let w = s0; w <= done; w++) if (BOSSES[w]) xp += 5; R.lvBefore = xpLevel(); SAVE.xp = (SAVE.xp || 0) + xp; R.xpGain = xp; R.lvAfter = xpLevel(); }
+  if ((R.mode === 'endless' || R.mode === 'daily') && !R.practice){ const xp = Math.floor(R.time/80); R.lvBefore = xpLevel(); SAVE.xp = (SAVE.xp || 0) + xp; R.xpGain = xp; R.lvAfter = xpLevel(); } /* Infinito, Diario y Semanal dan experiencia a la mitad del ritmo del Clásico (1 cada 80 s) */
+  if (R.mode === 'classic' && R.opt && R.opt.weekly){ const k = weekKey(), wv = win ? R.wave : R.wave - 1; SAVE.weekly = SAVE.weekly || {}; R.newBest = wv > (SAVE.weekly[k] || 0); SAVE.weekly[k] = Math.max(SAVE.weekly[k] || 0, wv); }
   if (R.mode === 'endless'){ R.newBest = R.time > SAVE.endlessBest; SAVE.endlessBest = Math.max(SAVE.endlessBest, R.time); }
   if (R.mode === 'daily'){ const d = today(); R.newBest = R.time > (SAVE.daily[d]||0); SAVE.daily[d] = Math.max(SAVE.daily[d]||0, R.time); }
   try { mergeKeyStats(); if (R.time >= 120) saveHist(win); } catch(e){} missionRun(win); persist(); UI.results(); }
