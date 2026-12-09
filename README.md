@@ -17,3 +17,11 @@ Fuera de claude.ai, los rankings de Bajamar, Mochilero y Un Día Tranqui se guar
 3. Volvé a publicar (Deployments › Redeploy) para que la función las tome.
 
 Sin esa base conectada, los juegos funcionan igual y el ranking simplemente no aparece.
+
+## App para celular (PWA)
+
+- `manifest.webmanifest`, `sw.js` y `img/icon-*.png` hacen que el sitio se pueda instalar como app (ícono 5Ls, pantalla completa).
+- `app/instalar.js` (cargado en la portada) muestra el aviso "BAJÁ LA APP" en cada visita desde el celular:
+  en Android, botón INSTALAR; en iPhone, cómo hacerlo con Compartir › Agregar a inicio.
+- No aparece en la compu ni dentro de la app ya instalada. Para verlo desde la compu: `/?instalar=1`.
+- Hace falta HTTPS (Vercel ya lo tiene).
