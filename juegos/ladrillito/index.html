@@ -198,6 +198,7 @@ details.gd summary{min-height:40px;display:flex;align-items:center;padding:0 12p
    <button class="t" id="redo" title="Rehacer (Ctrl+Y)" aria-label="Rehacer"><svg viewBox="0 0 24 24"><path d="M15 14l5-5-5-5M20 9H10a6 6 0 000 12h3"/></svg></button>
    <button class="t" id="clear" title="Borrar todo lo pintado" aria-label="Borrar lo pintado"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg></button>
    <button class="b" id="centerD" title="Mueve tu dibujo al centro del lienzo" style="min-height:40px;font-weight:700;letter-spacing:.02em">CENTRAR</button>
+   <button class="b" id="rotR" title="Girar la imagen 90° en el sentido del reloj" aria-label="Girar 90° a la derecha" style="min-height:40px;font-weight:700;display:inline-flex;align-items:center;gap:6px"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>GIRAR</button>
   </div>
   <div class="sep"></div>
   <div class="tg" id="zoomTools" style="font-size:14px"><button class="t" id="moveT" title="Mover la foto (M)" aria-label="Mover la foto"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg></button><label class="tg">Agrandar foto <input type="range" id="izoom" min="1" max="4" step="0.05" value="1" style="width:90px" aria-label="Agrandar foto"><span id="izoomO" style="min-width:3em">100%</span></label></div>
@@ -496,7 +497,15 @@ function centerDrawing(){if(src){st.ox=0;st.oy=0;schedule();return}const w=W(),h
 function snap(){undo.push(new Map(edits));if(undo.length>80)undo.shift();redo=[]}
 function doUndo(){if(!undo.length)return;redo.push(new Map(edits));edits=undo.pop();compose();syncUI()}
 function doRedo(){if(!redo.length)return;undo.push(new Map(edits));edits=redo.pop();compose();syncUI()}
-$("undo").addEventListener("click",doUndo);$("centerD").addEventListener("click",centerDrawing);$("redo").addEventListener("click",doRedo);
+$("undo").addEventListener("click",doUndo);$("centerD").addEventListener("click",centerDrawing);
+function rotateCW(){
+ if(src){const c=mk(src.height,src.width),g=c.getContext("2d");g.translate(c.width,0);g.rotate(Math.PI/2);g.drawImage(src,0,0);
+  const was=isSample;src=c;isSample=was;st.zoom=1;st.ox=0;st.oy=0;edits=new Map();thumb();syncUI();schedule();save();return}
+ snap();const w=W(),h=H(),ne=new Map();
+ for(const[k,v]of edits){const x=k%1024,y=(k/1024)|0;if(x<w&&y<h)ne.set(key(h-1-y,x),v)}
+ if(w!==h){const tw=st.w;st.w=st.h;st.h=tw;st.ori=st.ori==="po"?"la":st.ori==="la"?"po":st.ori}
+ edits=ne;syncUI();build()}
+$("rotR").addEventListener("click",rotateCW);$("redo").addEventListener("click",doRedo);
 $("clear").addEventListener("click",()=>{if(!edits.size)return;snap();edits=new Map();compose();syncUI()});
 function setCell(x,y,v){if(x<0||y<0||x>=W()||y>=H())return;if(v===null||(!src&&v===WHITE&&st.tool==="erase"))edits.delete(key(x,y));else edits.set(key(x,y),v)}
 function paint(x,y){const r=st.brush,o=Math.floor((r-1)/2),v=st.tool==="erase"?null:st.cur;for(let dy=0;dy<r;dy++)for(let dx=0;dx<r;dx++){const px=x-o+dx,py=y-o+dy;setCell(px,py,v);if(st.mirror)setCell(W()-1-px,py,v)}}
@@ -595,7 +604,10 @@ if(!SIZES[st.ori].some(([a,b])=>a===st.w&&b===st.h)){st.ori="sq";st.w=32;st.h=32
 if(!st.gFis&&!st.gDig)st.gFis=true;if(!grpOn(st.cur)){const p=PAL[st.cur]||PAL[IDX("Rojo")];st.cur=nearF(p.r,p.g,p.b)}fillFcol();
 if(savedCode&&!(blankEdits&&blankEdits.length))setTimeout(()=>loadCode(savedCode,true).catch(()=>{}),0);
 thumb();syncUI();build();
-(window.claude&&claude.use?claude.use("downloads"):Promise.resolve(null)).then(d=>{DL=d}).catch(()=>{});
+/* Descargas: dentro de Claude usa su capacidad; fuera (Vercel, GitHub Pages, etc.) usa la descarga normal del navegador */
+const webDL={save:async({filename,data})=>{const b=data instanceof Blob?data:new Blob([data]),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=filename;a.rel="noopener";a.style.display="none";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),10000);await new Promise(r=>setTimeout(r,350))}};
+DL=webDL;
+if(window.claude&&claude.use)Promise.resolve().then(()=>claude.use("downloads")).then(d=>{if(d&&d.save)DL=d}).catch(()=>{});
 
 /* ---- Código de mosaico ---- */
 const b64e=u=>{let s="";for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")};
