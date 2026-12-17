@@ -76,6 +76,46 @@
     return c;
   }
 
+  // gorrito navideño sobre la primera E de "ELES" (en diagonal, con un vaivén suave)
+  var HAT = [
+    ".....KKK.....",
+    "....KWWWK....",
+    "....KWWwK....",
+    ".....KKK.....",
+    ".....KRK.....",
+    "....KRRrK....",
+    "....KRRrK....",
+    "...KRRRRrK...",
+    "...KRRRRrK...",
+    "..KRRRRRRrK..",
+    "..KRRRRRRrK..",
+    ".KRRRRRRRRrK.",
+    "KWWWWWWWWWWWK",
+    "KWWWWWWWWWWwK",
+    "KwwwwwwwwwwwK",
+    ".KKKKKKKKKKK."
+  ];
+  function gorro() {
+    var lg = document.querySelector('h1 .lg');
+    if (!lg || document.getElementById('navGorro')) return;
+    var g = document.createElement('img'); g.id = 'navGorro'; g.alt = ''; g.setAttribute('aria-hidden', 'true');
+    g.src = sprite(HAT, 6).toDataURL();
+    lg.appendChild(g);
+    // ubica el gorro sobre la parte del logo que realmente se ve (el logo usa object-fit:contain)
+    var logo = lg.querySelector('img.logo');
+    function ubicar() {
+      if (!logo || !logo.naturalWidth) return;
+      var bw = logo.clientWidth, bh = logo.clientHeight, k = Math.min(bw / logo.naturalWidth, bh / logo.naturalHeight);
+      var iw = logo.naturalWidth * k, ih = logo.naturalHeight * k, ox = logo.offsetLeft + (bw - iw) / 2, oy = logo.offsetTop + (bh - ih) / 2;
+      var w = 78 * k;                                   // gorro: 13×16 cuadros de 6 px del logo
+      g.style.width = w + 'px';
+      g.style.left = (ox + (496 - 39) * k) + 'px';      // centro de la E ≈ x 496
+      g.style.top = (oy + 30 * k - 96 * k * 0.92) + 'px'; // el ala apoya en el borde de arriba de la E
+    }
+    if (logo && !logo.complete) logo.addEventListener('load', ubicar);
+    ubicar(); addEventListener('resize', ubicar);
+  }
+
   function start() {
     var st = document.createElement('style');
     st.textContent =
@@ -84,8 +124,13 @@
       '#navJo{position:fixed;left:0;top:0;z-index:2;pointer-events:none;font-family:"Press Start 2P",monospace;font-size:12px;letter-spacing:1px;' +
       'color:#d62c3a;background:#fff8ec;padding:7px 9px 6px;border:3px solid #1a1020;box-shadow:3px 3px 0 #0007;white-space:nowrap;opacity:0;transition:opacity .3s}' +
       '#navJo::after{content:"";position:absolute;left:14px;bottom:-9px;width:9px;height:9px;background:#fff8ec;border-right:3px solid #1a1020;border-bottom:3px solid #1a1020;transform:rotate(45deg)}' +
-      '#navJo.on{opacity:1}';
+      '#navJo.on{opacity:1}' +
+      /* el logo mide 1158×126: la E arranca en x=468 y su borde de arriba está en y≈24 */
+      '#navGorro{position:absolute;left:0;top:0;height:auto;image-rendering:pixelated;pointer-events:none;z-index:2;' +
+      'transform-origin:50% 92%;transform:rotate(24deg);animation:navGorro 4s ease-in-out infinite}' +
+      '@keyframes navGorro{0%,100%{transform:rotate(24deg)}50%{transform:rotate(19deg)}}';
     document.head.appendChild(st);
+    gorro();
 
     var nieve = document.createElement('canvas'); nieve.id = 'navNieve';
     var cielo = document.createElement('canvas'); cielo.id = 'navCielo';
