@@ -204,7 +204,7 @@ body[data-view=home] .wrap{padding-bottom:calc(env(safe-area-inset-bottom,0px) +
       <dt>🥁 Ritmo</dt><dd>Escuchás 4 golpes y después seguís tocando 8 veces en silencio, al mismo ritmo. Subí el volumen.</dd>
       <dt>✂️ Dividir</dt><dd>Poné el marcador en la fracción o el porcentaje pedido, midiendo desde el extremo lleno.</dd>
       <dt>🃏 Día de comodín</dt><dd>Día por medio cambian las reglas: puntos que se mueven, rebotes en las paredes, ángulos siempre en la segunda vuelta, contratiempo y fracciones mayores a 1. La tolerancia es más amplia.</dd>
-      <dt>Notas</dt><dd>S 95+ · A 85+ · B 70+ · C 55+ · D 40+ · F menos de 40. El desafío cambia todos los días a las 14:00 (tu hora local). Ojo: si en el desafío diario tocás Salir o te vas de la pestaña, la partida termina ahí y las pruebas que faltan cuentan 0. Es un juego, no un test médico.</dd>
+      <dt>Notas</dt><dd>S 95+ · A 85+ · B 70+ · C 55+ · D 40+ · F menos de 40. El desafío cambia todos los días a las 14:00 (tu hora local). Ojo: si en el desafío diario tocás Salir, recargás o cerrás la página, la partida termina ahí y las pruebas que faltan cuentan 0. Es un juego, no un test médico.</dd>
     </dl>
     <div class="row" style="margin-top:18px"><button class="btn" id="helpClose">Entendido</button></div>
   </div>
@@ -323,8 +323,7 @@ function abandon(){
   const r=finalizeRec({s:G.res.slice(),d:G.det.slice()});MEM[G.date]=r;save();
   renderResults(G.date,r.s,r.t,G.fri,r.d);return true;
 }
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&G&&G.date&&!G.ended&&!$('#game').hidden)abandon()});
-window.addEventListener('pagehide',()=>{if(G&&G.date&&!G.ended&&!$('#game').hidden)abandon()});
+// irse a otra pestaña o app NO abandona; recargar o cerrar sí (la partida a medias se cierra al volver a abrir)
 function runTest(){
   cleanup();
   const t=TESTS[G.i];
@@ -467,25 +466,28 @@ function tAngle(P,fri,ui,fin){
 
 // ---------- 4. ritmo ----------
 let AC=null;
-function audio(){try{if(!AC){const A=window.AudioContext||window.webkitAudioContext;if(A)AC=new A()}if(AC&&AC.state==='suspended')AC.resume()}catch(e){AC=null}return AC}
+function audio(){try{try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(_){} // iPhone: suena aunque esté en silencio
+  if(!AC){const A=window.AudioContext||window.webkitAudioContext;if(A)AC=new A()}if(AC&&AC.state==='suspended')AC.resume()}catch(e){AC=null}return AC}
 function clickAt(ac,t,hi){const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=hi?1250:880;
   g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(.7,t+.003);g.gain.exponentialRampToValueAtTime(.001,t+.11);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.13)}
 function tTempo(P,fri,ui,fin){
   const bpm=P.bpm,I=60000/bpm,C=makeCanvas(1000,420),ctx=C.ctx;
-  ui.instr(`Vas a escuchar <b>4 golpes</b> (${bpm} BPM). Después, silencio: <b>tocá 8 veces más</b> manteniendo el ritmo${fri?', pero a <b>contratiempo</b>: justo a mitad de camino entre golpe y golpe':''}. Tocá con la <b>barra espaciadora</b> ␣ o con el botón. Subí el volumen 🔊`);
-  let state='idle',pulse=0,taps=[],expected=[],winStart=0,flashT=0,msg='';
+  ui.instr(`Tocá <b>junto con los 4 golpes</b> (${bpm} BPM) y después, en silencio, <b>8 veces más</b> manteniendo el ritmo${fri?', pero a <b>contratiempo</b>: justo a mitad de camino entre golpe y golpe':''}. Con la <b>barra espaciadora</b> ␣ o el botón. <span style="color:var(--muted)">🔊 Subí el volumen y sacá el modo silencio.</span>`);
+  let state='idle',pulse=0,taps=[],warm=[],expected=[],winStart=0,pStart=0,cal=0,flashT=0,msg='';
   function draw(){C.clear();const now=performance.now(),k=Math.max(0,1-(now-flashT)/220);
     const r=86+k*26;ctx.fillStyle=k>0?ACC:(state==='tapping'?'rgba(46,217,255,.12)':GHOST);ctx.beginPath();ctx.arc(500,170,r,0,7);ctx.fill();
     ctx.strokeStyle=LINE;ctx.lineWidth=3;ctx.stroke();
     ctx.fillStyle=k>.3?'#05242d':INK;ctx.font='800 54px "Bricolage Grotesque"';ctx.textAlign='center';ctx.textBaseline='middle';
     ctx.fillText(state==='playing'?String(pulse||''):state==='tapping'?String(taps.length):'♪',500,172);
     ctx.fillStyle=MUTED;ctx.font='600 34px "Bricolage Grotesque",sans-serif';ctx.fillText(msg,500,318);
+    if(state==='playing'){for(let i=0;i<4;i++){ctx.beginPath();ctx.arc(425+i*50,375,9,0,7);ctx.fillStyle=i<warm.length?INK:LINE;ctx.fill()}return}
     for(let i=0;i<8;i++){ctx.beginPath();ctx.arc(325+i*50,375,12,0,7);ctx.fillStyle=i<taps.length?ACC:LINE;ctx.fill()}}
   const loop=()=>{draw();if(state!=='done')G.raf=requestAnimationFrame(loop)};loop();
   const tapBtn=document.createElement('button');tapBtn.className='tapbtn';tapBtn.textContent='TAP';tapBtn.hidden=true;
   const startB=btn('Empezar <span style="opacity:.6;font-size:13px">(o ␣ espacio)</span>',start,'acc');ui.ctrl.append(startB,tapBtn);
   function onTap(e){if(e&&e.preventDefault)e.preventDefault();if(state!=='playing'&&state!=='tapping')return;const now=performance.now();
-    if(now<winStart){msg='todavía no… escuchá';return}
+    if(now<winStart){ // toques junto con los golpes: miden el retraso del audio de cada uno
+      if(now>pStart-I/2&&warm.length<6){warm.push(now);flashT=now}return}
     taps.push(now);flashT=now;if(taps.length>=8)end()}
   tapBtn.addEventListener('pointerdown',onTap);
   C.cv.addEventListener('pointerdown',onTap);
@@ -498,14 +500,17 @@ function tTempo(P,fri,ui,fin){
     if(state!=='idle')return;
     try{document.activeElement&&document.activeElement.blur();window.focus()}catch(e){}
     startB.remove();tapBtn.hidden=false;tapBtn.tabIndex=-1;
-    const ac=audio(),lead=.8;let pStart;
+    const ac=audio(),lead=.8;
     if(ac){const st=ac.currentTime+lead,lat=(ac.outputLatency||0)+(ac.baseLatency||0);for(let k=0;k<4;k++)clickAt(ac,st+k*I/1000,k===0);pStart=performance.now()+lead*1000+lat*1000}
     else pStart=performance.now()+lead*1000;
-    state='playing';msg='escuchá…';
+    state='playing';msg='tocá con los golpes';
     for(let k=0;k<4;k++)G.timers.push(setTimeout(()=>{pulse=k+1;flashT=performance.now()},Math.max(0,pStart-performance.now()+k*I)));
     G.timers.push(setTimeout(()=>{state='tapping';msg=fri?'¡ahora, a contratiempo!':'¡ahora vos!'},Math.max(0,pStart-performance.now()+3.4*I)));
     expected=Array.from({length:8},(_,i)=>pStart+(fri?3.5+i:4+i)*I);
     winStart=pStart+(fri?3.2:3.5)*I;
+    // al pasar a silencio: con 2+ toques de calibración, corre la grilla según el retraso medido
+    G.timers.push(setTimeout(()=>{const o=warm.map(t=>{const k=clamp(Math.round((t-pStart)/I),0,3);return t-(pStart+k*I)}).sort((a,b)=>a-b);
+      if(o.length>=2){cal=clamp(o[Math.floor(o.length/2)],-250,250);expected=expected.map(x=>x+cal)}},Math.max(0,winStart-performance.now())));
     G.timers.push(setInterval(()=>{if(state==='tapping'&&performance.now()>expected[7]+1.6*I)end()},100));
   }
   function end(){
@@ -521,6 +526,7 @@ function tTempo(P,fri,ui,fin){
     taps.slice(0,8).forEach((t,i)=>{const o=t-expected[i];ctx.fillStyle=Math.abs(o)<TOL.tempo[fri?1:0]?OK:BAD;ctx.beginPath();ctx.arc(clamp(X(t),40,960),230,13,0,7);ctx.fill();
       ctx.fillStyle=MUTED;ctx.font='500 16px "DM Mono"';ctx.textAlign='center';ctx.fillText((o>0?'+':'')+Math.round(o),X(expected[i]),305)});
     if(taps.length<8){ctx.fillStyle=BAD;ctx.font='600 20px "Bricolage Grotesque"';ctx.textAlign='center';ctx.fillText(`faltaron ${8-taps.length} toques`,500,360)}
+    if(Math.abs(cal)>=1){ctx.fillStyle=MUTED;ctx.font='500 18px "DM Mono"';ctx.textAlign='right';ctx.fillText('calibrado '+(cal>0?'+':'')+Math.round(cal)+' ms',940,66)}
     const dir=Math.abs(mean)<8?'justo a tiempo en promedio':(mean>0?'atrasado':'adelantado')+' '+Math.abs(Math.round(mean))+' ms en promedio';
     fin(rms,`Desvío <b>${Math.round(rms)} ms</b> · ${dir} · irregularidad ${Math.round(jit)} ms`,`desvío ±${Math.round(rms)} ms · ${Math.abs(mean)<8?'a tiempo':(mean>0?'atrasado ':'adelantado ')+Math.abs(Math.round(mean))+' ms'}${taps.length<8?' · faltaron '+(8-taps.length):''}`);
   }
@@ -564,10 +570,13 @@ function tSplit(P,fri,ui,fin){
 }
 
 // ---------- pantallas ----------
+// enlace para compartir: la página de Juegos diarios, así el que lo recibe llega también a los otros juegos
+const SHARE_URL='https://cincoeles-dev.vercel.app/';
+function shareURL(){return SHARE_URL}
 function shareText(date,res,total,fri){
   const head=(date?'A OJO #'+numFor(date):'A OJO (libre)')+(fri?' 🃏':'')+' · '+total+'/100 ('+grade(total)+')';
   const sq=s=>s>=85?'🟩':s>=55?'🟨':'🟥';
-  return head+'\n'+TESTS.map((t,i)=>t.e+sq(res[i])+' '+res[i]).join('  ');
+  return head+'\n'+TESTS.map((t,i)=>t.e+sq(res[i])+' '+res[i]).join('  ')+'\n'+shareURL();
 }
 function radarSVG(res){
   const cx=215,cy=128,R=92,n=5,pt=(i,r)=>{const a=-Math.PI/2+i*2*Math.PI/n;return[cx+Math.cos(a)*r,cy+Math.sin(a)*r]};
@@ -609,7 +618,7 @@ function renderHome(){
   const played=Object.values(MEM),avg=played.length?Math.round(played.reduce((a,b)=>a+b.t,0)/played.length):0;
   let streak=0;{const c=fromIso(today());while(MEM[iso(c)]){streak++;c.setDate(c.getDate()-1)}}
   $('#home').innerHTML=`<div class="card hero">
-    ${fri?'<div class="badge fri">🃏 Día de comodín · reglas cambiadas</div>':`<div class="badge">#${n} · ${nice(d)}</div>`}
+    ${fri?`<div class="badge fri">#${n} · ${nice(d)} · 🃏 comodín</div>`:`<div class="badge">#${n} · ${nice(d)}</div>`}
     <h1>a <span class="o">o</span>jo</h1>
     <p class="sub">Cinco pruebas por día para ver qué tan bien calculás sin medir.</p>
     <div class="icons">${TESTS.map(t=>`<span><b>${t.e}</b>${t.name}</span>`).join('')}</div>

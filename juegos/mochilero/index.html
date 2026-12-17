@@ -1,6 +1,4 @@
 <!DOCTYPE html>
-<html lang="es">
-<head>
 <script data-game="mochilero">/* cincoELES.dev · ranking compartido fuera de Claude (Vercel + Upstash Redis).
    Dentro de claude.ai el juego usa la base del artefacto; afuera, esto imita la misma API
    (collection/doc/get/set/update/limit/onSnapshot) contra /api/cinco-db. */
@@ -62,6 +60,8 @@
   }, _cinco:true };
 })();
 </script>
+<html lang="es">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>Mochilero · viaje diario en el tiempo</title>
@@ -679,6 +679,39 @@ body[data-view=intro] .start-ground{height:auto;min-height:var(--ground-h)}
 .medal em{font-style:normal;font-size:14px;color:var(--gold)}
 .toast.long{width:max-content;max-width:min(92vw,560px);text-align:center;line-height:1.15}
 @media(max-width:600px){.toast.long{font-size:17px;top:62px;padding:5px 10px}#done .row .btn{flex:1 1 100%}.album-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.d-streak{font-size:18px}.d-streak .fire{font-size:28px}.vs-line{font-size:19px}.bonus-q{font-size:20px}.crowd{font-size:16px}.tabs[data-shop]{}}
+
+/* ── v4.1: resultado más simple ── */
+.d-extras{display:flex;gap:10px;margin:2px 0 14px}
+.xchip{flex:1;min-width:0;font:inherit;font-size:19px;line-height:1.1;color:var(--text);background:var(--night-2);border:0;padding:8px 10px;cursor:pointer;box-shadow:0 0 0 2px var(--edge-dark),0 0 0 4px var(--edge);text-align:center}
+.xchip small{display:block;font-size:14px;color:var(--muted)}
+.xchip b{color:var(--gold);font-weight:normal}
+.xchip#x-bonus{box-shadow:0 0 0 2px var(--edge-dark),0 0 0 4px var(--gold)}
+.xchip#x-rank{box-shadow:0 0 0 2px var(--edge-dark),0 0 0 4px #c8283a}
+.xchip[aria-expanded=true]{background:#2a2048}
+@media(hover:hover){.xchip:hover{background:#2a2048}}
+.d-bonus.collapsed,.d-rank.collapsed{display:none!important}
+.d-answers{margin:6px 0 14px}
+.d-answers>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:8px 12px;font-size:20px;color:var(--text);background:var(--night-2);box-shadow:0 0 0 2px var(--edge-dark),0 0 0 4px var(--edge)}
+.d-answers>summary::-webkit-details-marker{display:none}
+.d-answers>summary span{font-size:16px;color:var(--teal)}
+.d-answers[open]>summary span{visibility:hidden}
+.d-answers[open]>summary{margin-bottom:14px}
+#done .row{padding-top:6px;border-top:0;margin-bottom:12px}
+#done .row .btn{flex:1 1 240px}
+
+/* ── v4.1: botón Más ── */
+.start-links{position:relative}
+button.start-link{font:inherit;font-size:19px;cursor:pointer;border:0}
+.start-link.more-link{color:#e0c8ff;box-shadow:inset 0 0 0 2px #8a5ad8;background:#24104acc}
+.start-link.more-link[aria-expanded=true],.start-link.more-link:focus-visible{color:#fff;background:#8a5ad8}
+@media(hover:hover){.start-link.more-link:hover{color:#fff;background:#8a5ad8}}
+.more-pop{position:absolute;right:0;bottom:calc(100% + 10px);z-index:20;display:flex;flex-direction:column;gap:2px;min-width:220px;padding:6px;background:#140e26f2;box-shadow:0 0 0 2px var(--edge-dark),0 0 0 4px #8a5ad8,6px 6px 0 4px #0a0614;animation:fade-up .15s both}
+.more-pop.hidden{display:none}
+.more-pop a{display:flex;align-items:center;gap:12px;padding:8px 12px;color:var(--text);text-decoration:none;font-size:21px;line-height:1}
+.more-pop a i{font-style:normal;font-size:22px}
+.more-pop a small{display:block;font-size:15px;color:var(--muted);margin-top:3px}
+.more-pop a:hover,.more-pop a:focus-visible{background:#2a2048;outline:none}
+@media(max-width:600px){.more-pop{min-width:0;width:min(260px,70vw)}button.start-link{font-size:17px}}
 </style>
 </head>
 <body data-view="intro">
@@ -766,26 +799,33 @@ body[data-view=intro] .start-ground{height:auto;min-height:var(--ground-h)}
     <p class="d-pesos" id="d-pesos"></p>
     <div class="d-vs hidden" id="d-vs"></div>
     <div class="d-streak hidden" id="d-streak"></div>
-    <div class="d-bonus hidden" id="d-bonus"></div>
-    <a class="unlock hidden" id="d-unlock" href="#tienda"><canvas id="d-unlock-cv" width="60" height="60" aria-hidden="true"></canvas><span><b>¡NUEVO DESBLOQUEO!</b><strong id="d-unlock-name"></strong><small>Ya lo podés usar en la tienda ▸</small></span></a>
-    <div class="d-rank hidden" id="d-rank">
-      <p class="d-rank-msg" id="d-rank-msg"></p>
-      <form class="nick-form d-nick-form" id="d-nick-form" autocomplete="off"><input id="d-nick" maxlength="16" placeholder="Tu nombre" enterkeyhint="done"><button type="submit" class="ibtn" id="d-nick-btn">Guardar</button></form>
-    </div>
-    <h3 class="eyebrow log-title">Bitácora <span>más lejos = más cerca</span></h3>
-    <div class="tlog" id="d-log" role="img" aria-label="Puntos de cada pregunta"></div>
-    <ol class="tiles" id="d-tiles"></ol>
-    <div class="more hidden" id="d-more">
-      <p>¿Querés seguir? Primero te tocan los momentos que todavía no viste, y cuando los veas todos, vuelven los que viste hace más tiempo.</p>
-      <button class="btn" id="more-btn" type="button">Quiero más ▶</button>
-    </div>
     <div class="row">
       <button class="btn" id="share" type="button">Copiar resultado</button>
       <button class="btn challenge-btn" id="challenge" type="button">⚔️ Desafiar a un amigo</button>
     </div>
     <button class="infinite-btn" id="d-infinite" type="button"><span>Seguir viajando</span> ∞</button>
+    <div class="more hidden" id="d-more">
+      <p>¿Querés seguir? Primero te tocan los momentos que todavía no viste, y cuando los veas todos, vuelven los que viste hace más tiempo.</p>
+      <button class="btn" id="more-btn" type="button">Quiero más ▶</button>
+    </div>
+    <a class="unlock hidden" id="d-unlock" href="#tienda"><canvas id="d-unlock-cv" width="60" height="60" aria-hidden="true"></canvas><span><b>¡NUEVO DESBLOQUEO!</b><strong id="d-unlock-name"></strong><small>Ya lo podés usar en la tienda ▸</small></span></a>
+    <div class="d-extras hidden" id="d-extras">
+      <button class="xchip" id="x-bonus" type="button" aria-expanded="false" aria-controls="d-bonus"></button>
+      <button class="xchip" id="x-rank" type="button" aria-expanded="false" aria-controls="d-rank"></button>
+    </div>
+    <div class="d-bonus hidden collapsed" id="d-bonus"></div>
+    <div class="d-rank hidden collapsed" id="d-rank">
+      <p class="d-rank-msg" id="d-rank-msg"></p>
+      <form class="nick-form d-nick-form" id="d-nick-form" autocomplete="off"><input id="d-nick" maxlength="16" placeholder="Tu nombre" enterkeyhint="done"><button type="submit" class="ibtn" id="d-nick-btn">Guardar</button></form>
+    </div>
     <p class="hint" id="d-next"></p>
     <p class="d-tomorrow" id="d-tomorrow"></p>
+    <details class="d-answers" id="d-answers">
+      <summary>Tus respuestas <span>ver las 7 ▸</span></summary>
+      <h3 class="eyebrow log-title">Bitácora <span>más lejos = más cerca</span></h3>
+      <div class="tlog" id="d-log" role="img" aria-label="Puntos de cada pregunta"></div>
+      <ol class="tiles" id="d-tiles"></ol>
+    </details>
     <div class="say">
       <p class="say-q">Más viajes</p>
       <a class="boards-line" href="#archivo"><span>Jugá los días anteriores en el archivo</span> ▸</a>
@@ -886,10 +926,13 @@ body[data-view=intro] .start-ground{height:auto;min-height:var(--ground-h)}
   <div class="start-foot">
     <p class="start-status" id="start-status">Día 1</p>
     <nav class="start-links" aria-label="Más">
-      <a class="start-link shine" id="link-archive" href="#archivo">Archivo</a>
       <a class="start-link rank" id="link-rank" href="#ranking"><i class="li">🏆</i>Ranking</a>
       <a class="start-link shop" id="link-shop" href="#tienda"><i class="li">🛒</i>Tienda</a>
-      <a class="start-link album" id="link-album" href="#album"><i class="li">🏅</i>Álbum</a>
+      <button class="start-link more-link" id="link-more" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="more-pop"><i class="li">☰</i>Más</button>
+      <div class="more-pop hidden" id="more-pop" role="menu">
+        <a role="menuitem" href="#archivo"><i>🗓️</i><span>Archivo<small>los últimos 7 días</small></span></a>
+        <a role="menuitem" href="#album"><i>🏅</i><span>Álbum<small>tus medallas</small></span></a>
+      </div>
     </nav>
   </div>
 </footer>
@@ -1371,6 +1414,331 @@ const BANK = [
 [2014,'d','Alemania le gana 7 a 1 a Brasil en el Mundial jugado en Brasil en…','Fue una de las goleadas más impactantes de la historia.'],
 [2022,'d','Muere Pelé en…','Murió pocos días después de la final de Qatar.'],
 [2024,'d','Argentina gana la Copa América por segunda vez seguida en…','Lautaro Martínez hizo el gol de la final ante Colombia.'],
+// ───────── NUEVAS (diciembre 2026): entran al diario desde el día 49 ─────────
+[1527,"a","Sebastián Gaboto levanta el fuerte Sancti Spíritu, el primer asentamiento español en suelo argentino, en…","Estaba a orillas del río Carcarañá, cerca de donde desemboca en el Paraná."],
+[1562,"a","Juan Jufré funda San Juan de la Frontera en…","La ciudad tuvo que mudarse unas cuadras por las crecidas del río San Juan."],
+[1573,"a","Juan de Garay funda Santa Fe en…","La ciudad original, Santa Fe la Vieja, estaba en Cayastá y se trasladó después."],
+[1588,"a","Juan de Torres de Vera y Aragón funda la ciudad de Corrientes en…","Su nombre completo era San Juan de Vera de las Siete Corrientes."],
+[1591,"a","Juan Ramírez de Velasco funda la ciudad de La Rioja en…","La llamó Todos los Santos de la Nueva Rioja."],
+[1593,"a","Francisco de Argañaraz funda San Salvador de Jujuy en…","Fue el tercer intento de fundar una ciudad en ese valle."],
+[1594,"a","Luis Jufré de Loaysa funda la ciudad de San Luis en…","Durante mucho tiempo fue una ciudad de frontera en el camino a Cuyo."],
+[1683,"a","Se funda San Fernando del Valle de Catamarca en…","La fundó Fernando de Mendoza Mate de Luna."],
+[1767,"a","Los jesuitas son expulsados del Río de la Plata en…","Dejaron sus misiones guaraníes y su estancia de Córdoba, hoy Patrimonio de la Humanidad."],
+[1807,"a","Los porteños rechazan la segunda Invasión Inglesa en…","Los vecinos defendieron la ciudad desde los techos y las calles."],
+[1810,"a","El Ejército del Norte consigue su primer triunfo en la batalla de Suipacha en…","Fue en el sur de la actual Bolivia, pocos meses después de la Revolución de Mayo."],
+[1812,"a","Belgrano gana la batalla de Tucumán en…","Desobedeció la orden de retirarse a Córdoba y se quedó a pelear."],
+[1813,"a","La Asamblea aprueba la Marcha Patriótica, el actual Himno Nacional, en…","La letra es de Vicente López y Planes y la música de Blas Parera."],
+[1813,"a","Belgrano gana la batalla de Salta en…","Después del triunfo, Belgrano liberó a los prisioneros bajo juramento de no volver a pelear."],
+[1814,"a","Guillermo Brown vence a la flota española en el combate naval de Montevideo en…","Ese triunfo dejó a los realistas de Montevideo sin apoyo por mar."],
+[1818,"a","San Martín gana la batalla de Maipú, que asegura la independencia de Chile, en…","Después de esa batalla se abrazó con O’Higgins en el campo."],
+[1821,"a","Muere Martín Miguel de Güemes en…","Es el único general argentino muerto en combate durante la guerra de independencia."],
+[1827,"a","Se libra la batalla de Ituzaingó contra el Imperio del Brasil en…","Fue la batalla más importante de la guerra por la Banda Oriental."],
+[1833,"a","Los británicos ocupan las islas Malvinas en…","Desde entonces la Argentina reclama la soberanía de las islas."],
+[1865,"a","Llegan a Puerto Madryn los colonos galeses del velero Mimosa en…","Fundaron colonias en el valle del río Chubut, como Gaiman y Trelew."],
+[1870,"a","Bartolomé Mitre funda el diario La Nación en…","Es uno de los diarios más antiguos del país que siguen saliendo."],
+[1870,"a","Asesinan a Justo José de Urquiza en el Palacio San José en…","Lo mataron partidarios de Ricardo López Jordán."],
+[1891,"a","Leandro N. Alem funda la Unión Cívica Radical en…","Nació a partir de la Revolución del Parque del año anterior."],
+[1896,"a","Juan B. Justo funda el Partido Socialista en…","Alfredo Palacios fue el primer diputado socialista de América."],
+[1904,"a","Argentina empieza a ocupar la base Orcadas, en la Antártida, en…","Es la base antártica permanente más antigua que sigue funcionando."],
+[1910,"a","El país celebra el Centenario de la Revolución de Mayo en…","Vinieron visitas como la infanta Isabel de Borbón."],
+[1919,"a","Ocurre la Semana Trágica en Buenos Aires en…","Empezó con una huelga en los talleres metalúrgicos Vasena."],
+[1921,"a","Se reprimen las huelgas de peones rurales en Santa Cruz, la \"Patagonia rebelde\", en…","Osvaldo Bayer las investigó en su libro \"La Patagonia rebelde\"."],
+[1926,"a","Ricardo Güiraldes publica \"Don Segundo Sombra\" en…","El autor murió al año siguiente en París."],
+[1933,"a","Argentina y el Reino Unido firman el pacto Roca-Runciman en…","Aseguraba la venta de carne argentina a los británicos."],
+[1937,"a","Se inaugura el primer tramo de la avenida 9 de Julio en…","Para abrirla se demolieron manzanas enteras del centro porteño."],
+[1938,"a","Muere la poeta Alfonsina Storni en Mar del Plata en…","Su despedida inspiró la canción \"Alfonsina y el mar\"."],
+[1949,"a","Se inaugura el aeropuerto internacional de Ezeiza en…","Lleva el nombre de Ministro Pistarini."],
+[1949,"a","Se reforma la Constitución Nacional durante el gobierno de Perón en…","Esa reforma fue anulada en la siguiente década."],
+[1955,"a","Aviones militares bombardean la Plaza de Mayo en…","Fue en junio, tres meses antes del golpe que derrocó a Perón."],
+[1957,"a","Rodolfo Walsh publica \"Operación Masacre\" en…","Es considerada una de las primeras novelas de no ficción."],
+[1962,"a","Un golpe militar derroca a Arturo Frondizi en…","Lo reemplazó José María Guido, presidente del Senado."],
+[1963,"a","Arturo Illia asume la presidencia en…","Era médico rural en Cruz del Eje, Córdoba."],
+[1966,"a","Juan Carlos Onganía toma el poder con un golpe militar en…","Su gobierno se llamó a sí mismo \"Revolución Argentina\"."],
+[1974,"a","Muere Juan Domingo Perón en…","Lo sucedió su esposa y vicepresidenta, María Estela Martínez."],
+[1984,"a","La CONADEP entrega el informe \"Nunca más\" en…","Lo presidió el escritor Ernesto Sabato."],
+[1985,"a","Se lanza el Plan Austral, que cambia el peso por el austral, en…","Buscaba frenar la inflación del regreso democrático."],
+[1989,"a","Carlos Menem asume la presidencia en…","Asumió meses antes de lo previsto por la crisis hiperinflacionaria."],
+[1994,"a","Un atentado destruye la sede de la AMIA en Buenos Aires en…","Murieron ochenta y cinco personas."],
+[1999,"a","Fernando de la Rúa asume la presidencia en…","Venía de ser el primer jefe de gobierno electo de la Ciudad de Buenos Aires."],
+[2002,"a","Termina la Convertibilidad y el peso se devalúa en…","Terminaba así una década de un peso igual a un dólar."],
+[2003,"a","Néstor Kirchner asume la presidencia en…","Llegó con el veintidós por ciento de los votos en la primera vuelta."],
+[2008,"a","Estalla el conflicto con el campo por las retenciones móviles en…","La votación del Senado se definió con el voto del vicepresidente."],
+[2012,"a","El Estado vuelve a tomar el control de YPF en…","Expropió la mayoría de las acciones que tenía Repsol."],
+[2015,"a","Mauricio Macri asume la presidencia en…","Fue el primer balotaje presidencial de la historia argentina."],
+[2023,"a","Javier Milei asume la presidencia en…","Ganó el balotaje contra Sergio Massa."],
+[64,"m","Un gran incendio arrasa Roma durante el gobierno de Nerón en…","Duró varios días y destruyó buena parte de la ciudad."],
+[105,"m","Según la tradición, Cai Lun presenta el papel en la corte china en…","Lo hacía con corteza, cáñamo, trapos y redes de pesca."],
+[122,"m","Empieza a construirse el Muro de Adriano, en Britania, en…","Marcaba el límite norte del Imperio romano en la isla."],
+[527,"m","Justiniano se convierte en emperador de Bizancio en…","Mandó recopilar el derecho romano en el \"Corpus iuris civilis\"."],
+[732,"m","Carlos Martel frena a los musulmanes en la batalla de Poitiers en…","Fue el punto más al norte al que llegaron en Europa occidental."],
+[793,"m","Los vikingos saquean el monasterio de Lindisfarne en…","Se suele tomar como el comienzo de la era vikinga."],
+[868,"m","Se imprime en China el Sutra del Diamante en…","Es el libro impreso con fecha más antiguo que se conoce."],
+[1099,"m","Los cruzados toman Jerusalén en…","Fue el final de la Primera Cruzada."],
+[1187,"m","Saladino recupera Jerusalén en…","Eso provocó la Tercera Cruzada."],
+[1368,"m","Comienza en China la dinastía Ming en…","Durante su gobierno se construyó la Ciudad Prohibida."],
+[1405,"m","El almirante chino Zheng He parte en su primer gran viaje en…","Sus flotas llegaron hasta las costas de África oriental."],
+[1478,"m","Se crea la Inquisición española en…","La autorizó el papa a pedido de los Reyes Católicos."],
+[1503,"m","Leonardo da Vinci empieza a pintar la Mona Lisa en…","Siguió retocándola durante años."],
+[1519,"m","Hernán Cortés desembarca en México en…","Fundó la Villa Rica de la Vera Cruz."],
+[1534,"m","Enrique VIII rompe con Roma y se pone al frente de la Iglesia de Inglaterra en…","Lo hizo después de que el papa no anulara su matrimonio."],
+[1558,"m","Isabel I se convierte en reina de Inglaterra en…","Gobernó casi medio siglo y nunca se casó."],
+[1600,"m","Se funda la Compañía Británica de las Indias Orientales en…","Llegó a gobernar buena parte de la India."],
+[1603,"m","Comienza el shogunato Tokugawa en Japón en…","Duró hasta la Restauración Meiji."],
+[1616,"m","Mueren Cervantes y Shakespeare, con días de diferencia, en…","Por eso el Día del Libro se celebra el veintitrés de abril."],
+[1618,"m","Comienza la Guerra de los Treinta Años en…","Empezó con la \"defenestración de Praga\"."],
+[1649,"m","Ejecutan al rey Carlos I de Inglaterra en…","Inglaterra pasó a ser una república gobernada por Cromwell."],
+[1682,"m","Luis XIV traslada la corte francesa a Versalles en…","El palacio llegó a albergar a miles de personas."],
+[1683,"m","Los otomanos son derrotados en el sitio de Viena en…","La caballería polaca de Juan III Sobieski fue clave."],
+[1703,"m","Pedro el Grande funda San Petersburgo en…","Fue la capital de Rusia durante unos dos siglos."],
+[1751,"m","Sale el primer tomo de la \"Enciclopedia\" de Diderot y D’Alembert en…","Fue una de las grandes obras de la Ilustración."],
+[1762,"m","Rousseau publica \"El contrato social\" en…","Empieza diciendo que el hombre nace libre pero en todas partes está encadenado."],
+[1773,"m","Colonos de Boston tiran al mar cargamentos de té británico en…","Se lo conoce como el \"Motín del té\"."],
+[1787,"m","Se firma la Constitución de los Estados Unidos en…","Es la constitución escrita nacional más antigua que sigue vigente."],
+[1793,"m","Ejecutan en la guillotina al rey Luis XVI de Francia en…","María Antonieta corrió la misma suerte meses después."],
+[1800,"m","Alessandro Volta presenta la pila eléctrica en…","La unidad de tensión eléctrica, el voltio, lleva su nombre."],
+[1831,"m","Charles Darwin zarpa en el Beagle en…","En ese viaje pasó por la Argentina y las islas Galápagos."],
+[1844,"m","Samuel Morse envía el primer mensaje por telégrafo entre Washington y Baltimore en…","El mensaje decía \"¿Qué ha hecho Dios?\"."],
+[1851,"m","Se inaugura la Gran Exposición en el Palacio de Cristal de Londres en…","Fue la primera exposición universal."],
+[1853,"m","Los barcos del comodoro Perry llegan a Japón en…","Presionaron a Japón para que abriera sus puertos al comercio."],
+[1863,"m","Se inaugura el metro de Londres, el primero del mundo, en…","Los primeros trenes eran a vapor."],
+[1865,"m","Asesinan a Abraham Lincoln en un teatro de Washington en…","Pocos días antes había terminado la Guerra Civil."],
+[1867,"m","Estados Unidos le compra Alaska a Rusia en…","En su momento muchos se burlaron de la compra."],
+[1869,"m","Se completa el primer ferrocarril transcontinental de Estados Unidos en…","Se clavó un clavo de oro para celebrar la unión de las vías."],
+[1874,"m","Se hace la primera exposición de los pintores impresionistas en París en…","El nombre salió de un cuadro de Monet, \"Impresión, sol naciente\"."],
+[1885,"m","Louis Pasteur aplica con éxito la vacuna contra la rabia en…","El primer paciente fue un chico mordido por un perro."],
+[1895,"m","Wilhelm Röntgen descubre los rayos X en…","La primera radiografía famosa fue la mano de su esposa."],
+[1898,"m","Marie y Pierre Curie descubren el polonio y el radio en…","Ella fue la primera persona en ganar dos premios Nobel."],
+[1906,"m","Un terremoto y un incendio destruyen San Francisco en…","Gran parte de la ciudad ardió durante días."],
+[1918,"m","Termina la Primera Guerra Mundial en…","El armisticio se firmó en un vagón de tren en Compiègne."],
+[1920,"m","Comienza a funcionar la Sociedad de las Naciones en…","Fue la antecesora de la ONU."],
+[1922,"m","Se crea la Unión Soviética en…","Agrupaba a Rusia con otras repúblicas socialistas."],
+[1926,"m","John Logie Baird hace una demostración pública de la televisión en…","Fue en Londres, ante científicos de la Royal Institution."],
+[1937,"m","Aviones alemanes bombardean Guernica, en el País Vasco, en…","Picasso pintó el \"Guernica\" ese mismo año."],
+[1937,"m","El dirigible Hindenburg se incendia al aterrizar en Estados Unidos en…","Terminó con la era de los grandes dirigibles de pasajeros."],
+[1941,"m","Japón ataca la base de Pearl Harbor en…","Al día siguiente Estados Unidos entró en la Segunda Guerra Mundial."],
+[1946,"m","Se presenta en público la computadora ENIAC en…","Ocupaba una habitación entera y pesaba unas treinta toneladas."],
+[1947,"m","Se inventa el transistor en los laboratorios Bell en…","Es la base de toda la electrónica moderna."],
+[1948,"m","Se proclama el Estado de Israel en…","Lo proclamó David Ben-Gurión en Tel Aviv."],
+[1950,"m","Comienza la Guerra de Corea en…","La península sigue dividida hasta hoy."],
+[1963,"m","Martin Luther King da su discurso \"Tengo un sueño\" en Washington en…","Lo escucharon unas doscientas cincuenta mil personas."],
+[1965,"m","Alekséi Leónov hace la primera caminata espacial en…","Estuvo unos doce minutos fuera de su nave."],
+[1966,"m","Mao Zedong lanza la Revolución Cultural en China en…","Duró hasta la muerte de Mao, una década después."],
+[1968,"m","Estallan las protestas estudiantiles del Mayo francés en…","Uno de sus lemas era \"la imaginación al poder\"."],
+[1972,"m","Comienza el escándalo Watergate en Estados Unidos en…","Terminó con la renuncia del presidente Nixon."],
+[1974,"m","Richard Nixon renuncia a la presidencia de Estados Unidos en…","Es el único presidente estadounidense que renunció."],
+[1976,"m","El avión supersónico Concorde empieza a llevar pasajeros en…","Cruzaba el Atlántico en unas tres horas y media."],
+[1977,"m","Lanzan al espacio las sondas Voyager en…","Llevan un disco de oro con sonidos e imágenes de la Tierra."],
+[1978,"m","Nace Louise Brown, la primera bebé concebida por fecundación in vitro, en…","Nació en Inglaterra."],
+[1989,"m","Ocurren las protestas de la plaza de Tiananmén, en Pekín, en…","La imagen del \"hombre del tanque\" dio la vuelta al mundo."],
+[1992,"m","Se firma el Tratado de Maastricht, que crea la Unión Europea, en…","También preparó el camino para el euro."],
+[1994,"m","Se inaugura el Eurotúnel bajo el canal de la Mancha en…","Une Francia e Inglaterra por tren."],
+[1997,"m","Muere Lady Di en un accidente en París en…","Su funeral lo vieron millones de personas por televisión."],
+[2004,"m","Un tsunami golpea las costas del océano Índico en…","Fue el día después de Navidad."],
+[2006,"m","Plutón deja de ser considerado un planeta en…","Pasó a ser un \"planeta enano\"."],
+[2010,"m","Un terremoto devasta Haití en…","La capital, Puerto Príncipe, quedó destruida."],
+[2011,"m","Un terremoto y un tsunami provocan el accidente nuclear de Fukushima en…","Fue el peor accidente nuclear desde Chernóbil."],
+[2013,"m","Muere Nelson Mandela en…","Tenía noventa y cinco años."],
+[2019,"m","Se publica la primera foto de un agujero negro en…","Era el agujero negro del centro de la galaxia M87."],
+[2022,"m","Muere la reina Isabel II de Inglaterra en…","Reinó setenta años, más que ningún otro monarca británico."],
+[1962,"g","Programadores del MIT crean Spacewar!, uno de los primeros videojuegos, en…","Dos naves se disparaban alrededor de una estrella."],
+[1971,"g","Ray Tomlinson envía el primer correo electrónico entre dos computadoras en…","Fue el que eligió la arroba para las direcciones."],
+[1977,"g","Atari lanza la consola Atari VCS, después llamada Atari 2600, en…","Usaba cartuchos intercambiables."],
+[1982,"g","Sale la computadora Commodore 64 en…","Es la computadora hogareña más vendida de la historia."],
+[1983,"g","Nintendo lanza en Japón la consola Famicom en…","En el resto del mundo se la conoció como NES."],
+[1987,"g","Sale el primer Metal Gear en…","Lo creó Hideo Kojima."],
+[1988,"g","Sega lanza en Japón la Mega Drive en…","En América se llamó Genesis."],
+[1989,"g","Nintendo lanza la consola portátil Game Boy en…","Venía con el Tetris en muchos países."],
+[1990,"g","Nintendo lanza en Japón la Super Famicom, la Super Nintendo, en…","Salió junto con Super Mario World."],
+[1992,"g","Sale Wolfenstein 3D, uno de los primeros juegos de disparos en primera persona, en…","Lo hizo id Software, los mismos de Doom."],
+[1994,"g","Sony lanza en Japón la primera PlayStation en…","Usaba juegos en CD."],
+[1994,"g","Blizzard lanza Warcraft: Orcs & Humans en…","Fue el comienzo de la saga que después dio World of Warcraft."],
+[1996,"g","Sale Quake, de id Software, en…","Popularizó los combates por internet."],
+[1996,"g","Nintendo lanza en Japón la Nintendo 64 en…","Su control tenía un joystick analógico."],
+[1997,"g","Sale Final Fantasy VII en…","Su protagonista es Cloud Strife."],
+[1998,"g","Sale The Legend of Zelda: Ocarina of Time en…","Es uno de los juegos mejor puntuados de la historia."],
+[1999,"g","Sale la primera versión de Counter-Strike, como mod de Half-Life, en…","Terroristas contra antiterroristas."],
+[2000,"g","Sony lanza en Japón la PlayStation 2 en…","Es la consola más vendida de la historia."],
+[2001,"g","Se lanza Wikipedia en…","Hoy tiene versiones en más de trescientos idiomas."],
+[2001,"g","Sale Grand Theft Auto III, el primero de la saga en tres dimensiones, en…","Transcurre en Liberty City."],
+[2002,"g","Sale el primer Kingdom Hearts, que mezcla Disney y Final Fantasy, en…","Su protagonista es Sora."],
+[2004,"g","Google lanza Gmail en…","Lo anunció el primero de abril y muchos creyeron que era una broma."],
+[2004,"g","Sale Grand Theft Auto: San Andreas en…","Su protagonista es Carl \"CJ\" Johnson."],
+[2004,"g","Nintendo lanza la consola portátil Nintendo DS en…","Tenía dos pantallas, una de ellas táctil."],
+[2005,"g","Google lanza Google Maps en…","Al poco tiempo sumó las imágenes satelitales."],
+[2005,"g","Microsoft lanza la Xbox 360 en…","Salió antes que la PlayStation 3."],
+[2006,"g","Se lanza Twitter en…","El primer tuit lo publicó uno de sus fundadores, Jack Dorsey."],
+[2008,"g","Sale el primer celular con Android en…","Fue el HTC Dream, también llamado T-Mobile G1."],
+[2008,"g","Apple abre la App Store para el iPhone en…","Arrancó con unas quinientas aplicaciones."],
+[2010,"g","Apple presenta el primer iPad en…","Steve Jobs lo presentó sentado en un sillón."],
+[2011,"g","Sale The Elder Scrolls V: Skyrim en…","Salió un once de noviembre."],
+[2011,"g","Se lanza Terraria en…","Es como un Minecraft en dos dimensiones."],
+[2012,"g","Sale Clash of Clans para celulares en…","Lo hizo la empresa finlandesa Supercell."],
+[2013,"g","Sony lanza la PlayStation 4 en…","Salió una semana antes que la Xbox One."],
+[2016,"g","ByteDance lanza en China Douyin, la app que después sería TikTok, en…","Afuera de China se hizo famosa como TikTok."],
+[2017,"g","Nintendo lanza la consola Switch en…","Se puede usar en el televisor o como portátil."],
+[2020,"g","Sony lanza la PlayStation 5 en…","Durante meses fue muy difícil conseguirla."],
+[2023,"g","Sale The Legend of Zelda: Tears of the Kingdom en…","Es la continuación de Breath of the Wild."],
+[1903,"f","Nace la humorista Niní Marshall, creadora de Catita, en…","La llamaban \"la Chaplin con faldas\"."],
+[1904,"f","Nace la actriz y cantante Tita Merello en…","Es famosa por el tango \"Se dice de mí\"."],
+[1905,"f","Nace el actor cómico Luis Sandrini en…","Hizo más de sesenta películas."],
+[1908,"f","Nace el folklorista Atahualpa Yupanqui en…","Su nombre real era Héctor Roberto Chavero."],
+[1914,"f","Nace el bandoneonista Aníbal Troilo, \"Pichuco\", en…","Compuso tangos como \"Sur\" y \"Barrio de tango\"."],
+[1921,"f","Nace Astor Piazzolla en Mar del Plata en…","Revolucionó el tango con el \"nuevo tango\"."],
+[1933,"f","Nace el humorista Alberto Olmedo en Rosario en…","Lo recuerdan por personajes como el Manosanta y el capitán Piluso."],
+[1936,"f","Nace la actriz Norma Aleandro en…","Protagonizó \"La historia oficial\"."],
+[1941,"f","Nace la actriz Graciela Borges en…","Debutó en el cine siendo adolescente."],
+[1946,"f","Nace la vedette y actriz Moria Casán en…","La llaman \"La One\"."],
+[1949,"f","Nace el Indio Solari, cantante de Los Redondos, en…","Su nombre es Carlos Alberto Solari."],
+[1950,"f","Nace Pappo, el guitarrista de Riff, en…","Su nombre era Norberto Aníbal Napolitano."],
+[1951,"f","Nace León Gieco en Cañada Rosquín, Santa Fe, en…","Compuso \"Solo le pido a Dios\"."],
+[1961,"f","Nace Andrés Calamaro en…","Fue parte de Los Abuelos de la Nada y Los Rodríguez."],
+[1961,"f","Se hace el primer Festival Nacional de Folklore de Cosquín en…","Se hace todos los eneros en la plaza Próspero Molina."],
+[1964,"f","Nace el conductor Mario Pergolini en…","Creó el programa \"Caiga quien caiga\"."],
+[1967,"f","Los Gatos graban \"La balsa\", uno de los inicios del rock nacional, en…","La compusieron Litto Nebbia y Tanguito."],
+[1968,"f","Nace el actor y productor Adrián Suar en…","Fundó la productora Pol-ka."],
+[1969,"f","Nace el goleador Gabriel Batistuta en…","Le decían \"Batigol\"."],
+[1975,"f","Sui Generis da su concierto de despedida en el Luna Park en…","De ahí salió el disco y la película \"Adiós Sui Generis\"."],
+[1977,"f","Nace la actriz y cantante Natalia Oreiro en Montevideo en…","Protagonizó \"Muñeca brava\"."],
+[1977,"f","Nace Luciana Aymar, la mejor jugadora de hockey de la historia, en…","Ganó ocho veces el premio a la mejor jugadora del mundo."],
+[1978,"f","Nace Juan Román Riquelme en San Fernando en…","Es ídolo máximo de Boca."],
+[1983,"f","Charly García publica \"Clics modernos\" en…","Incluye \"Los dinosaurios\" y \"Nos siguen pegando abajo\"."],
+[1984,"f","Se estrena la película \"Camila\", de María Luisa Bemberg, en…","Fue nominada al Oscar a mejor película extranjera."],
+[1986,"f","Los Redondos publican \"Oktubre\" en…","Incluye \"Jijiji\", uno de sus temas más famosos."],
+[1988,"f","Nace Ángel Di María en Rosario en…","Hizo goles en las finales del Mundial, la Copa América y los Juegos Olímpicos."],
+[1990,"f","Soda Stereo publica \"Canción animal\" en…","Incluye \"De música ligera\"."],
+[1991,"f","Se estrena el programa \"Grande, pa!\" en…","Lo protagonizaba Arturo Puig."],
+[1992,"f","Nace el arquero Emiliano \"Dibu\" Martínez en Mar del Plata en…","Fue elegido el mejor arquero del Mundial de Qatar."],
+[1992,"f","Se estrena la película \"Un lugar en el mundo\" en…","La dirigió Adolfo Aristarain y la protagonizó Federico Luppi."],
+[1996,"f","Nace la cantante Emilia Mernes en Nogoyá en…","Antes de su carrera solista integró Rombai."],
+[1996,"f","Se estrena \"Mi familia es un dibujo\" en…","Mezclaba actores con personajes animados."],
+[1998,"f","Nace el cantante Paulo Londra en Córdoba en…","Se hizo conocido en las batallas de rap de las plazas."],
+[1998,"f","La Bersuit Vergarabat publica \"Libertinaje\" en…","Incluye \"Se viene\" y \"Sr. Cobranza\"."],
+[2000,"f","Nace la cantante Nicki Nicole en Rosario en…","Se hizo famosa con \"Wapo traketero\"."],
+[2000,"f","Nace la cantante María Becerra en Quilmes en…","Antes de cantar era youtuber."],
+[2000,"f","Se estrena la serie \"Okupas\" en…","Volvió a hacerse famosa años después en las plataformas."],
+[2000,"f","Nace el delantero Julián Álvarez en Calchín, Córdoba, en…","Le dicen \"la Araña\"."],
+[2001,"f","Se estrena la película \"El hijo de la novia\" en…","Fue nominada al Oscar a mejor película extranjera."],
+[2001,"f","Se hace la primera edición del festival Cosquín Rock en…","Al principio se hacía en la misma ciudad de Cosquín."],
+[2002,"f","Nace el rapero Trueno en La Boca en…","Su nombre es Mateo Palacios Corazzina."],
+[2004,"f","Se estrena la tira \"Los Roldán\" en…","Contaba la historia de una familia humilde que se mudaba a un edificio de lujo."],
+[2006,"f","Se estrena la novela \"Montecristo\" en…","Estaba inspirada en \"El conde de Montecristo\"."],
+[2007,"f","Se estrena la serie juvenil \"Casi ángeles\" en…","Ahí se formó el grupo Teen Angels."],
+[2012,"f","Se estrena la tira \"Graduados\" en…","Iba y venía entre el presente y la época del secundario de los protagonistas."],
+[2013,"f","Se estrena la película animada \"Metegol\", de Juan José Campanella, en…","Fue una de las películas animadas argentinas más caras."],
+[2014,"f","Se hace el primer Lollapalooza Argentina en…","Se hace en el Hipódromo de San Isidro."],
+[2015,"f","Se estrena la película \"El clan\", sobre la familia Puccio, en…","La protagonizó Guillermo Francella."],
+[2016,"f","Se estrena la serie \"El marginal\" en…","Transcurre en una cárcel."],
+[2019,"f","Se estrena la película \"La odisea de los giles\" en…","Está basada en una novela de Eduardo Sacheri."],
+[2020,"f","Se estrena la película \"El robo del siglo\", sobre el robo al banco de Acassuso, en…","Los ladrones escaparon por un túnel."],
+[1537,"r","Se funda Asunción, en Paraguay, en…","Es una de las ciudades más antiguas de Sudamérica."],
+[1541,"r","Pedro de Valdivia funda Santiago de Chile en…","La fundó al pie del cerro Santa Lucía."],
+[1548,"r","Alonso de Mendoza funda La Paz, en Bolivia, en…","Su nombre recordaba la paz después de las guerras entre conquistadores."],
+[1554,"r","Jesuitas portugueses fundan São Paulo, en Brasil, en…","Hoy es la ciudad más poblada de Sudamérica."],
+[1565,"r","Los portugueses fundan Río de Janeiro en…","Fue la capital de Brasil durante casi dos siglos."],
+[1680,"r","Los portugueses fundan Colonia del Sacramento en…","Su barrio histórico es Patrimonio de la Humanidad."],
+[1811,"r","Paraguay declara su independencia en…","Fue en mayo, igual que la revolución porteña del año anterior."],
+[1814,"r","José Gaspar Rodríguez de Francia se convierte en dictador supremo de Paraguay en…","Gobernó hasta su muerte, casi tres décadas."],
+[1825,"r","Bolivia declara su independencia en…","Tomó su nombre de Simón Bolívar."],
+[1828,"r","Argentina y Brasil firman la paz que hace nacer a Uruguay como país independiente en…","La negociación tuvo mediación británica."],
+[1870,"r","Muere el mariscal Francisco Solano López en Cerro Corá en…","Con su muerte terminó la Guerra de la Triple Alianza."],
+[1889,"r","Se proclama la República en Brasil en…","Terminó así el Imperio y la familia real partió al exilio."],
+[1903,"r","José Batlle y Ordóñez asume por primera vez la presidencia de Uruguay en…","Impulsó leyes sociales muy avanzadas para su época."],
+[1930,"r","Se inaugura el Estadio Centenario de Montevideo en…","Se construyó para el primer Mundial de fútbol."],
+[1952,"r","Estalla la Revolución boliviana en…","Trajo el voto universal y la reforma agraria."],
+[1954,"r","Alfredo Stroessner toma el poder en Paraguay en…","Gobernó durante treinta y cinco años."],
+[1964,"r","Un golpe militar inicia la dictadura en Brasil en…","Duró dos décadas."],
+[1970,"r","Salvador Allende gana las elecciones presidenciales en Chile en…","Fue el primer presidente marxista elegido por el voto popular en América."],
+[1973,"r","Un golpe de Estado inicia la dictadura en Uruguay en…","Fue en junio, unos meses antes del golpe en Chile."],
+[1985,"r","Julio María Sanguinetti asume con el regreso de la democracia en Uruguay en…","Fue el mismo año del retorno democrático en Brasil."],
+[1990,"r","Patricio Aylwin asume y termina la dictadura de Pinochet en Chile en…","Pinochet siguió como comandante del Ejército."],
+[1991,"r","Argentina, Brasil, Paraguay y Uruguay firman el Tratado de Asunción, que crea el Mercosur, en…","Bolivia se sumó como miembro pleno mucho después."],
+[2006,"r","Evo Morales asume como presidente de Bolivia en…","Fue el primer presidente indígena del país."],
+[2006,"r","Michelle Bachelet asume como la primera presidenta de Chile en…","Volvió a ser presidenta unos años más tarde."],
+[2016,"r","Río de Janeiro organiza los primeros Juegos Olímpicos de Sudamérica en…","La llama se encendió en el estadio Maracaná."],
+[1891,"d","Se juega el primer campeonato de fútbol de la Argentina en…","Es la liga más antigua fuera del Reino Unido."],
+[1916,"d","Se juega en la Argentina el primer Campeonato Sudamericano, la actual Copa América, en…","Lo ganó Uruguay."],
+[1928,"d","Argentina pierde la final olímpica de Ámsterdam contra Uruguay en…","Fue la primera gran final rioplatense."],
+[1931,"d","Empieza el profesionalismo en el fútbol argentino en…","Los jugadores empezaron a cobrar sueldo de forma oficial."],
+[1934,"d","Italia gana su primer Mundial, como local, en…","Volvió a ganarlo en la edición siguiente, en Francia."],
+[1954,"d","Alemania le gana la final del Mundial a Hungría, el \"Milagro de Berna\", en…","Hungría venía invicta desde hacía años."],
+[1955,"d","Se crea la Copa de Campeones de Europa, la actual Champions League, en…","El Real Madrid ganó las primeras cinco ediciones."],
+[1966,"d","Inglaterra gana su único Mundial, como local, en…","Antonio Rattín fue expulsado en el partido contra Argentina."],
+[1970,"d","Brasil gana su tercer Mundial, en México, con Pelé en…","Se quedó con la Copa Jules Rimet para siempre."],
+[1974,"d","Alemania gana el Mundial como local ante la \"Naranja mecánica\" de Cruyff en…","La final se jugó en Múnich."],
+[1981,"d","Maradona pasa de Argentinos Juniors a Boca en…","Ese año salió campeón del Metropolitano."],
+[1982,"d","Maradona pasa al Barcelona en…","Fue un traspaso récord para la época."],
+[1982,"d","Italia gana el Mundial jugado en España en…","Paolo Rossi fue el goleador del torneo."],
+[1990,"d","Goycochea ataja penales y Argentina llega a la final del Mundial de Italia en…","Perdió la final con Alemania por un penal."],
+[1993,"d","Argentina gana la Copa América en Ecuador en…","Fue su último título en casi tres décadas."],
+[1994,"d","Maradona queda afuera del Mundial de Estados Unidos por un control antidoping en…","Fue su último Mundial como jugador."],
+[1996,"d","Argentina gana la medalla de plata olímpica en fútbol en Atlanta en…","Perdió la final con Nigeria."],
+[1997,"d","Maradona juega su último partido oficial, un Boca-River, en…","Salió en el entretiempo y lo reemplazó Riquelme."],
+[1999,"d","Martín Palermo erra tres penales en un mismo partido contra Colombia en…","Fue en la Copa América de Paraguay."],
+[2001,"d","Boca le gana la Copa Libertadores a Cruz Azul por penales en…","Era su segunda Libertadores seguida."],
+[2002,"d","Brasil gana su quinto Mundial, en Corea y Japón, en…","Ronaldo hizo los dos goles de la final."],
+[2005,"d","Argentina gana el Mundial Sub-20 con Messi como goleador en…","Messi fue elegido el mejor jugador del torneo."],
+[2006,"d","Italia gana el Mundial de Alemania en la final del cabezazo de Zidane en…","Zidane fue expulsado en su último partido."],
+[2008,"d","Argentina gana el oro olímpico en fútbol en Pekín en…","Di María hizo el gol de la final contra Nigeria."],
+[2011,"d","River desciende a la segunda división en…","Volvió a Primera al año siguiente."],
+[2012,"d","Messi hace noventa y un goles en un año calendario en…","Superó el récord de Gerd Müller."],
+[2014,"d","Argentina pierde la final del Mundial de Brasil contra Alemania en…","El gol de Götze llegó en el alargue."],
+[2015,"d","River gana su tercera Copa Libertadores, ante Tigres, en…","La final de vuelta se jugó en el Monumental."],
+[2016,"d","Messi anuncia que deja la Selección después de perder la Copa América Centenario en…","Volvió pocas semanas después."],
+[2017,"d","Messi le hace tres goles a Ecuador en la altura de Quito para clasificar al Mundial en…","Argentina empezó perdiendo uno a cero."],
+[2021,"d","Messi deja el Barcelona y pasa al Paris Saint-Germain en…","Lloró en su conferencia de despedida."],
+[2023,"d","Messi llega al Inter Miami de Estados Unidos en…","En su primer torneo ganó la Leagues Cup."],
+[1863,"d","Se funda en Londres la Football Association, que escribe las primeras reglas del fútbol, en…","Por eso en inglés se lo llama \"association football\"."],
+[1872,"d","Escocia e Inglaterra juegan el primer partido internacional de selecciones en…","Terminó cero a cero, en Glasgow."],
+[1904,"d","Se funda la FIFA en París en…","La fundaron siete asociaciones europeas."],
+[1957,"d","Argentina gana el Sudamericano de Lima con los \"Carasucias\" en…","Así se llamó al ataque de Corbatta, Maschio, Angelillo, Sívori y Cruz."],
+[1962,"d","Brasil gana su segundo Mundial, en Chile, en…","Pelé se lesionó y Garrincha fue la gran figura."],
+[1968,"d","Estudiantes de La Plata le gana la Copa Intercontinental al Manchester United en…","Fue dirigido por Osvaldo Zubeldía."],
+[1973,"d","Independiente le gana la Copa Intercontinental a la Juventus en Roma en…","El gol lo hizo Ricardo Bochini."],
+[1977,"d","Boca gana su primera Copa Libertadores, ante Cruzeiro, en…","Se definió por penales en un tercer partido en Montevideo."],
+[1984,"d","Independiente gana su séptima Copa Libertadores en…","Es el club con más Libertadores ganadas."],
+[1985,"d","Argentinos Juniors gana la Copa Libertadores en…","Le ganó la final al América de Cali por penales."],
+[1991,"d","Colo-Colo se convierte en el primer club chileno campeón de América en…","Le ganó la final a Olimpia de Paraguay."],
+[1992,"d","Se juega la primera temporada de la Premier League inglesa en…","El primer campeón fue el Manchester United."],
+[1995,"d","La \"ley Bosman\" cambia los pases de jugadores en Europa en…","Lleva el nombre de un jugador belga."],
+[1996,"d","River gana su segunda Copa Libertadores ante el América de Cali en…","Hernán Crespo hizo los dos goles de la final de vuelta."],
+[2000,"d","Boca le gana la Copa Libertadores al Palmeiras por penales en…","Fue el primer título de la era de Carlos Bianchi."],
+[2003,"d","Boca le gana la final de la Copa Libertadores al Santos de Brasil en…","Ganó los dos partidos de la final."],
+[2007,"d","Boca gana la Copa Libertadores ante Grêmio, con Riquelme como figura, en…","Fue su sexta Libertadores."],
+[2009,"d","Estudiantes de La Plata gana su cuarta Copa Libertadores en…","Juan Sebastián Verón fue el gran líder del equipo."],
+[2010,"d","Maradona dirige a la Selección argentina en el Mundial de Sudáfrica en…","Argentina quedó afuera en cuartos contra Alemania."],
+[2013,"d","Lanús gana la Copa Sudamericana en…","Fue el primer título internacional del club."],
+[2018,"d","Francia elimina a la Argentina en octavos del Mundial de Rusia en…","Fue un partidazo que terminó cuatro a tres."],
+[2019,"d","Flamengo le da vuelta la final de la Libertadores a River con dos goles de Gabigol en…","Fue la primera final única de la Copa, en Lima."],
+[2023,"d","Boca pierde la final de la Copa Libertadores con Fluminense en el Maracaná en…","Se definió en el alargue."],
+[1500,"r","Pedro Álvares Cabral llega a las costas de Brasil en…","Los portugueses llamaron primero a la tierra \"Isla de Vera Cruz\"."],
+[1810,"r","Se forma la Primera Junta Nacional de Gobierno en Chile en…","Por eso las Fiestas Patrias chilenas son en septiembre."],
+[1883,"r","Chile y Perú firman la paz que termina la Guerra del Pacífico en…","Se llamó Tratado de Ancón."],
+[1904,"r","Chile y Bolivia firman el Tratado de Paz y Amistad en…","Bolivia reconoció la pérdida de su litoral marítimo."],
+[1938,"r","Bolivia y Paraguay firman la paz que cierra la Guerra del Chaco en…","La firmaron en Buenos Aires."],
+[1980,"r","Chile aprueba en un plebiscito la constitución de la dictadura de Pinochet en…","Fue reformada varias veces después."],
+[1993,"r","Juan Carlos Wasmosy asume como presidente de Paraguay en…","Fue el primer presidente civil en casi cuarenta años."],
+[2003,"r","Lula da Silva asume por primera vez la presidencia de Brasil en…","Había sido obrero metalúrgico y dirigente sindical."],
+[2005,"r","Tabaré Vázquez asume como el primer presidente del Frente Amplio en Uruguay en…","Era médico oncólogo."],
+[2010,"r","Un terremoto muy fuerte sacude el centro y sur de Chile en…","Fue en febrero, con un tsunami después."],
+[2019,"r","Estalla en Chile el \"estallido social\" en…","Empezó con protestas por la suba del boleto del metro."],
+[2022,"r","Gabriel Boric asume como presidente de Chile en…","Es el presidente más joven de la historia del país."],
+[1958,"g","William Higinbotham crea \"Tennis for Two\" en un osciloscopio en…","Se considera uno de los primeros videojuegos."],
+[1975,"g","Bill Gates y Paul Allen fundan Microsoft en…","Empezaron en Albuquerque, Nuevo México."],
+[1976,"g","Steve Jobs, Steve Wozniak y Ronald Wayne fundan Apple en…","La primera computadora fue la Apple I, armada a mano."],
+[1986,"g","Sale en Japón el primer Dragon Quest en…","Es uno de los juegos de rol más populares de Japón."],
+[1993,"g","Sale el juego de aventura Myst en…","Fue uno de los juegos más vendidos en CD-ROM."],
+[1995,"g","Sale Chrono Trigger en…","Lo hicieron los creadores de Final Fantasy y Dragon Quest."],
+[1998,"g","Sale Metal Gear Solid en…","Su protagonista es Solid Snake."],
+[2002,"g","Sale Warcraft III: Reign of Chaos en…","Un mod de este juego dio origen a Dota."],
+[2007,"g","Sale el primer Assassin’s Creed en…","Transcurre durante la Tercera Cruzada."],
+[2010,"g","Sale Red Dead Redemption, el del vaquero John Marston, en…","Lo hizo Rockstar, la misma empresa de GTA."],
+[2011,"g","Sale Dark Souls en…","Es famoso por su dificultad."],
+[2013,"g","Se lanza la app de mensajería Telegram en…","La crearon los hermanos Durov."],
+[2014,"g","Blizzard lanza el juego de cartas Hearthstone en…","Usa personajes del universo Warcraft."],
+[2016,"g","Blizzard lanza Overwatch en…","Es un juego de disparos por equipos con héroes."],
+[2017,"g","Sale PlayerUnknown’s Battlegrounds (PUBG) en…","Popularizó el género battle royale."],
+[2019,"g","Se lanza Apex Legends en…","Salió por sorpresa, sin anuncio previo."],
+[2020,"g","Sale Fall Guys en…","Sus personajes parecen porotos con patas."],
 ];
 </script>
 <script>
@@ -2089,31 +2457,68 @@ const POOLS = { a: AR, f: QS.filter(q => q.r === "f"), m: WD, g: GM, r: QS.filte
 const WEIGHTS = { m: 2.4, g: 1.3, r: 1, d: 1.3 };
 const CAPS = { m: 3, g: 2, r: 1, d: 2 };
 // Argentina (historia o farándula): mínimo 1 y máximo 2 por viaje; el resto, bien surtido
-function planFor(rand) {
+function planFor(rand, W = WEIGHTS) {
   const nAr = rand() < .55 ? 2 : 1, plan = [];
   for (let i = 0; i < nAr; i++) plan.push(plan.includes("f") || rand() < .7 ? "a" : "f");
   while (plan.length < PER_ROUND) {
-    const ok = Object.keys(WEIGHTS).filter(c => plan.filter(x => x === c).length < CAPS[c]);
-    const tot = ok.reduce((s, c) => s + WEIGHTS[c], 0); let x = rand() * tot, pick = ok[0];
-    for (const c of ok) { x -= WEIGHTS[c]; if (x <= 0) { pick = c; break; } }
+    const ok = Object.keys(W).filter(c => plan.filter(x => x === c).length < CAPS[c]);
+    const tot = ok.reduce((s, c) => s + W[c], 0); let x = rand() * tot, pick = ok[0];
+    for (const c of ok) { x -= W[c]; if (x <= 0) { pick = c; break; } }
     plan.push(pick);
   }
   return plan;
 }
 const planCache = {};
-const dailyPlan = day => planCache[day] || (planCache[day] = planFor(rng(day * 7919 + 101)));
+// desde el día 49, fútbol, juegos y vecinos salen un poco menos (tienen menos preguntas) para que no se repitan rápido
+const WEIGHTS_NEW = { m: 2.4, g: 1.15, r: .8, d: 1.05 };
+const dailyPlan = day => planCache[day] || (planCache[day] = planFor(rng(day * 7919 + 101), day > 48 ? WEIGHTS_NEW : WEIGHTS));
 // el diario es igual para todos: cada categoría avanza por su propia lista mezclada, sin repetir hasta agotarla
-function dailySet(day) {
+// hasta el día 48 se usa el banco original (así no cambia ningún viaje ya jugado);
+// desde el 49 entran primero las preguntas que el diario todavía no usó (las nuevas y las viejas que no salieron)
+const OLD_N = 453, CUT_DAY = 48;
+const POOLS_OLD = Object.fromEntries(Object.entries(POOLS).map(([c, l]) => [c, l.filter(q => q.id < OLD_N)]));
+const oldCache = {};
+function dailySetOld(day) {
+  if (oldCache[day]) return oldCache[day];
   const used = {}; for (let d = 1; d < day; d++) for (const c of dailyPlan(d)) used[c] = (used[c] || 0) + 1;
   const out = [], take = {};
   for (const c of dailyPlan(day)) {
-    const pool = POOLS[c], n = (used[c] || 0) + (take[c] || 0); take[c] = (take[c] || 0) + 1;
+    const pool = POOLS_OLD[c], n = (used[c] || 0) + (take[c] || 0); take[c] = (take[c] || 0) + 1;
     const cyc = Math.floor(n / pool.length), key = c + ":" + cyc;
     const perm = permCache[key] || (permCache[key] = shuffled(pool, cyc * 7919 + c.charCodeAt(0) * 131));
     let q = perm[n % pool.length]; if (out.includes(q)) q = pool.find(x => !out.includes(x));
     out.push(q);
   }
-  return arrange(out, rng(day * 97 + 5));
+  return (oldCache[day] = arrange(out, rng(day * 97 + 5)));
+}
+let usedBeforeCut = null;
+const freshCache = {};
+function freshSeq(c) { // lo que el diario todavía no mostró de esta categoría, mezclado
+  if (freshCache[c]) return freshCache[c];
+  if (!usedBeforeCut) { usedBeforeCut = new Set(); for (let d = 1; d <= CUT_DAY; d++) dailySetOld(d).forEach(q => usedBeforeCut.add(q.id)); }
+  // primero lo que nunca salió; después vuelve lo de los primeros 48 días (lo que hace más tiempo que no aparece)
+  return (freshCache[c] = shuffled(POOLS[c].filter(q => !usedBeforeCut.has(q.id)), c.charCodeAt(0) * 977 + 4049)
+    .concat(shuffled(POOLS[c].filter(q => usedBeforeCut.has(q.id)), c.charCodeAt(0) * 389 + 77)));
+}
+function pickNew(c, n) {
+  const fresh = freshSeq(c), pool = POOLS[c];
+  if (n < fresh.length) return fresh[n];
+  n -= fresh.length; const cyc = 1 + Math.floor(n / pool.length), key = "n" + c + ":" + cyc;
+  const perm = permCache[key] || (permCache[key] = shuffled(pool, cyc * 7919 + c.charCodeAt(0) * 131 + 17));
+  return perm[n % pool.length];
+}
+const newCache = {};
+function dailySet(day) {
+  if (day <= CUT_DAY) return dailySetOld(day);
+  if (newCache[day]) return newCache[day];
+  const used = {}; for (let d = CUT_DAY + 1; d < day; d++) for (const c of dailyPlan(d)) used[c] = (used[c] || 0) + 1;
+  const out = [], take = {};
+  for (const c of dailyPlan(day)) {
+    const n = (used[c] || 0) + (take[c] || 0); take[c] = (take[c] || 0) + 1;
+    let q = pickNew(c, n); if (out.includes(q)) q = POOLS[c].find(x => !out.includes(x));
+    out.push(q);
+  }
+  return (newCache[day] = arrange(out, rng(day * 97 + 5)));
 }
 // ── orden del viaje: cada pregunta es de un tema distinto a las DOS anteriores (nunca 3 seguidas del mismo) ──
 // historia argentina y farándula cuentan como el mismo tema "Argentina" para separarlas
@@ -2146,7 +2551,9 @@ const DAY0 = Date.UTC(2026, 9, 31, 17, 0, 0); // día 1: 31/10/2026 14 hs (se ad
 const dayNow = () => Math.max(1, Math.floor((Date.now() - DAY0) / 864e5) + 1);
 let DAY = dayNow();
 const dayStart = d => new Date(DAY0 + (d - 1) * 864e5);
-const dateOfDay = d => new Date(dayStart(d).getTime() - 3 * 3600e3); // fecha argentina en que arranca ese viaje (formatear en UTC)
+// fecha argentina en que arranca ese viaje (formatear en UTC)
+// los días 1 al 8 salieron con el calendario original (del 1 al 8 de noviembre); el 8/11 se adelantó un día y el 9 arrancó esa misma tarde
+const dateOfDay = d => d <= 8 ? new Date(Date.UTC(2026, 10, d)) : new Date(dayStart(d).getTime() - 3 * 3600e3);
 const today = dateOfDay(DAY);
 const fmtDate = d => d.toLocaleDateString("es-AR", { day: "numeric", month: "long", timeZone: "UTC" });
 
@@ -2537,7 +2944,7 @@ function finish() {
   const un = newUnlocks(); $("d-unlock").classList.toggle("hidden", !un.length);
   if (un.length) { $("d-unlock-name").textContent = un.map(x => x.name).join(" y "); const c2 = $("d-unlock-cv").getContext("2d"); c2.clearRect(0, 0, 60, 60); const s0 = skin(); const it = un[0]; const slot = Object.keys(SHOP).find(k => SHOP[k].includes(it)); Scene.preview(c2, { ...s0, [slot]: it.id }, -1, 3); }
   rankSubmit(); setupDoneRank(isToday);
-  paintDoneStreak(isToday); setupBonus(isToday);
+  paintDoneStreak(isToday); setupBonus(isToday); paintExtras(isToday);
   const p = total / MAX, e = Scene.eraAt(p);
   $("d-reached").textContent = total >= MAX ? "¡Llegaste hasta hoy! 2026 d.C. · 💾 Era Digital" : `Llegaste al año ${Scene.yearAt(p)} d.C. · ${e.icon} ${e.name}`;
   // bitácora
@@ -2569,11 +2976,46 @@ function paintDoneStreak(isToday) {
   el.innerHTML = `<span class="fire">🔥</span><span><b>${n} día${n === 1 ? "" : "s"} seguido${n === 1 ? "" : "s"}</b>${rec ? " · ¡récord!" : sk.best > n ? " · récord " + sk.best : ""}<small>${sk.shields ? "🛡 " + sk.shields + " protector" + (sk.shields > 1 ? "es" : "") + " · " : ""}Volvé mañana para no cortarla${streakData().shields ? "" : " · <a href='#tienda' class='to-special'>comprá un protector ▸</a>"}</small></span>`;
   const a = el.querySelector(".to-special"); if (a) a.onclick = () => { shopTab = "especial"; };
 }
+// ── resultado: el bonus y el ranking quedan detrás de dos botoncitos ──
+function paintExtras(isToday) {
+  $("d-extras").classList.toggle("hidden", !isToday);
+  ["d-bonus", "d-rank"].forEach(id => $(id).classList.add("collapsed"));
+  ["x-bonus", "x-rank"].forEach(id => $(id).setAttribute("aria-expanded", "false"));
+  $("d-answers").open = false;
+  if (isToday) paintChips();
+}
+function paintChips() {
+  const b = store.get("bonus:" + DAY, null);
+  if (b) { const q = bonusQ(DAY), band = b.g === null ? NO_ANSWER : bandFor(Math.abs(b.g - q.y), q.y); $("x-bonus").innerHTML = `⭐ Bonus <b>+${band.pts * 2}</b>`; }
+  else $("x-bonus").innerHTML = "⭐ Pregunta bonus <small>doble de pesos</small>";
+  const p = nick() ? myPlace() : null;
+  $("x-rank").innerHTML = nick() && p ? `🏆 Vas <b>${p}°</b> hoy` : "🏆 Entrá al ranking <small>poné tu nombre</small>";
+}
+function toggleExtra(chip, panel) {
+  const open = $(panel).classList.contains("collapsed");
+  ["d-bonus", "d-rank"].forEach(id => $(id).classList.add("collapsed"));
+  ["x-bonus", "x-rank"].forEach(id => $(id).setAttribute("aria-expanded", "false"));
+  if (open) { $(panel).classList.remove("collapsed"); $(chip).setAttribute("aria-expanded", "true"); setTimeout(() => $(panel).scrollIntoView({ block: "nearest", behavior: "smooth" }), 30); }
+  beep(open ? 700 : 520, .04);
+}
+$("x-bonus").onclick = () => toggleExtra("x-bonus", "d-bonus");
+$("x-rank").onclick = () => toggleExtra("x-rank", "d-rank");
+// ── botón "Más" del inicio: Archivo y Álbum ──
+function setMore(open) {
+  $("more-pop").classList.toggle("hidden", !open); $("link-more").setAttribute("aria-expanded", open);
+}
+$("link-more").addEventListener("click", e => { e.stopPropagation(); const open = $("more-pop").classList.contains("hidden"); setMore(open); beep(open ? 660 : 520, .04); if (open) $("more-pop").querySelector("a").focus({ preventScroll: true }); });
+$("more-pop").addEventListener("click", () => setMore(false));
+document.addEventListener("pointerdown", e => { if (!$("more-pop").classList.contains("hidden") && !e.target.closest("#more-pop, #link-more")) setMore(false); });
+addEventListener("keydown", e => { if (e.key === "Escape" && !$("more-pop").classList.contains("hidden")) { e.preventDefault(); e.stopImmediatePropagation(); setMore(false); $("link-more").focus({ preventScroll: true }); } }, true);
+addEventListener("hashchange", () => setMore(false));
 function shareText() {
   const head = mode === "infinite" ? "Mochilero 🇦🇷 · viaje infinito" : `Mochilero 🇦🇷 · Día ${playDay}`;
   const e = Scene.eraAt(total / MAX);
-  return `${head}\n${total}/700 · ${e.icon} ${total >= MAX ? "¡hasta hoy!" : Scene.yearAt(total / MAX) + " d.C."}\n${results.map(r => bandOf(r).emoji).join("")}`;
+  return `${head}\n${total}/700 · ${e.icon} ${total >= MAX ? "¡hasta hoy!" : Scene.yearAt(total / MAX) + " d.C."}\n${results.map(r => bandOf(r).emoji).join("")}\n${HUB_URL}`;
 }
+// la página con todos los juegos diarios de cincoELES.dev
+const HUB_URL = "https://cincoeles-dev.vercel.app/";
 function toast(msg) { document.querySelectorAll(".toast").forEach(x => x.remove()); const t = document.createElement("div"); t.className = "toast"; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 1800); }
 $("share").onclick = async () => {
   const txt = shareText();
@@ -2774,7 +3216,7 @@ function fakeRows(day, n) {
 function boardToday() {
   const real = DB ? rankRows.filter(r => r.nick && r.days && r.days[DAY] > 0 && r.id !== UID).map(r => ({ id: r.id, nick: r.nick, score: r.days[DAY] })) : [];
   const mine = todayScore(), me = mine !== null && nick() ? [{ id: "me", nick: nick(), score: mine, me: true }] : [];
-  // los jugadores reales siempre van arriba del relleno: cada real ocupa el lugar de un inventado, tenga el puntaje que tenga
+  // reales (y vos) van arriba del relleno: cada real ocupa el lugar de un inventado, tenga el puntaje que tenga
   const all = real.concat(me).sort((a, b) => b.score - a.score || (a.me ? -1 : b.me ? 1 : 0)), fill = fakeRows(DAY, Math.max(0, 10 - all.length)).sort((a, b) => b.score - a.score);
   return all.concat(fill);
 }
@@ -2849,7 +3291,7 @@ function paintDoneRank() {
   $("d-rank-msg").innerHTML = nick() && p ? `🏆 Estás <b>${p}°</b> en el ranking de hoy <a href="#ranking">ver tabla ▸</a>` : "Poné tu nombre para entrar al ranking de hoy";
   $("d-nick-btn").textContent = nick() ? "Cambiar" : "Guardar";
 }
-$("d-nick-form").addEventListener("submit", async e => { e.preventDefault(); if (await saveNick($("d-nick").value)) { $("d-nick").blur(); unscroll(); toast("¡Listo, " + nick() + "!"); paintDoneRank(); } });
+$("d-nick-form").addEventListener("submit", async e => { e.preventDefault(); if (await saveNick($("d-nick").value)) { $("d-nick").blur(); unscroll(); toast("¡Listo, " + nick() + "!"); paintDoneRank(); paintChips(); } });
 
 /* ── códigos ── */
 const CODES = {
@@ -3050,7 +3492,7 @@ function paintBonusResult(q, g, fresh) {
   box.querySelector(".bonus-q").textContent = titleOf(q);
   box.querySelector(".bonus-det").textContent = (g === null ? "sin respuesta" : "dijiste " + g) + " · fue en " + q.y + (b.pts === 100 ? " · ¡exacto! ⭐" : "");
   box.querySelector(".bonus-fact").textContent = q.f;
-  if (fresh) $("d-pesos").innerHTML = COIN + " tenés " + fmtPesos(pesos()) + " para gastar en la tienda";
+  if (fresh) { $("d-pesos").innerHTML = COIN + " tenés " + fmtPesos(pesos()) + " para gastar en la tienda"; paintChips(); }
 }
 
 /* ── desafío a un amigo ── */
@@ -3163,6 +3605,8 @@ function boardWeek() {
 
 /* ── novedades (como en Un Día Tranqui): luz roja si hay una versión que no viste ── */
 const CHANGELOG = [
+  { v: "4.1", d: "17 dic 2026",
+    vis: ["📚 Más de 320 preguntas nuevas: entran al viaje diario desde mañana", "Pantalla del resultado más simple: la pregunta bonus y el ranking quedan en dos botones, y tus respuestas se despliegan", "Archivo y Álbum ahora están en el botón Más del inicio", "Copiar resultado incluye el link a todos los juegos diarios de cincoELES.dev"], buf: ["Las fechas de los primeros días del juego ya se muestran bien"], nrf: [] },
   { v: "4.0", d: "14 nov 2026",
     vis: ["🔥 Racha de días seguidos: aparece en el menú y en tu resultado", "🛡 Protector de racha en la tienda (Especiales): si un día no jugás, te salva la racha", "🐶 El perrito crece con tu racha: cachorro, perro y perro mochilero", "⏳ Objetos de temporada en la tienda: este mes, el Poncho salteño por el Mes de la Tradición", "⭐ Pregunta bonus al terminar el diario: más difícil y vale el doble de pesos", "⚔️ Desafiá a un amigo con tus mismas 7 preguntas y mirá quién gana", "🏅 Álbum de medallas: 17 para conseguir", "🏆 Ranking semanal además del diario", "👥 En cada respuesta ves cómo le fue al resto de los viajeros", "☀ Al terminar ves qué temas trae el viaje de mañana"], buf: [], nrf: [] },
   { v: "3.7", d: "9 nov 2026",

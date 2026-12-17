@@ -5161,8 +5161,9 @@ function showResults(){
     ${isToday?`<p class="res-next">Nueva inmersión en <b class="cd">${fmtCountdown(nextResetMs())}</b> · todos los días a las 14 hs</p>`:''}`;
   show(el.results,true);
   $('#bShare').onclick = ()=>{
-    const head = endless ? `${GAME_NAME[0]+GAME_NAME.slice(1).toLowerCase()} ∞ 🦐` : `${GAME_NAME[0]+GAME_NAME.slice(1).toLowerCase()} #${dayLabel(S.n)} 🦐`;
-    copyText(`${head}\n${fmtM(S.depth)} · ${S.score} pts\n\n${emojis}\n\n🌊 bajamar`).then(ok=>toast(ok?'¡Resultado copiado!':'No se pudo copiar'));
+    const nm = GAME_NAME[0]+GAME_NAME.slice(1).toLowerCase();
+    const head = endless ? `${nm} 🦐 · ilimitado` : `${nm} 🦐 · Día ${dayLabel(S.n)}`;
+    copyText(`${head}\n${endless ? S.score+' pts' : S.score+'/700'} · ${fmtM(S.depth)}\n${emojis}\nhttps://cincoeles-dev.vercel.app/`).then(ok=>toast(ok?'¡Resultado copiado!':'No se pudo copiar'));
   };
   const be = $('#bEndless'); if(be) be.onclick = ()=>startGame('endless');
   const ba = $('#bAgain'); if(ba) ba.onclick = ()=>startGame('endless');
@@ -6808,16 +6809,17 @@ const MP = (()=>{
       for(let i=pool.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [pool[i],pool[j]]=[pool[j],pool[i]]; } promptBag=pool; }
     const q = promptBag.pop(); markQ(q); return q;
   }
-  function newRound(start){ HS.ph='play'; HS.rn++; HS.q=nextPrompt(); HS.used=[]; HS.ukeys=new Set(); HS.h=start; HS.te=Date.now()+TURN_MS+1200; HS.tid=(HS.tid||0)+1; const outN=HS.seats.filter(x=>x.st!==0||x.hp<=0).length; HS.ft=Math.max(8000, (11500+Math.random()*9000)*Math.pow(.95, Math.max(0,HS.rn-1))) + outN*1300; HS.fe=Date.now()+HS.ft; HS.e=null; dirty=true; }
+  function newRound(start){ HS.ph='play'; HS.rn++; HS.q=nextPrompt(); HS.used=[]; HS.ukeys=new Set(); HS.h=start; HS.safe=Date.now()+SAFE_MS+1200; HS.tid=(HS.tid||0)+1; const outN=HS.seats.filter(x=>x.st!==0||x.hp<=0).length; HS.ft=Math.max(8000, (11500+Math.random()*9000)*Math.pow(.95, Math.max(0,HS.rn-1))) + outN*1300; HS.fe=Date.now()+HS.ft; HS.e=null; dirty=true; }
   function ev(t, s, w, r){ HS.e={k:++HS.ek, t, s, w:w?String(w).slice(0,30):'', r:r||''}; dirty=true; try{ react(t, s, w, r); }catch(e){} }
-  const TURN_MS = 8000;
+  const SAFE_MS = 3000;   // al recibir el globo siempre hay 3 s seguros: nunca explota apenas te llega
   function logWord(si, w, code, pts){ const st=HS.seats[si]; if(!st) return; (HS.hist=HS.hist||[]).push({p:st.p, w:String(w).slice(0,18), c:code, pts, q:HS.q}); }
   // palabra mala o repetida: el globo NO pasa, el jugador sigue probando hasta acertar o hasta que le explote (por la mecha o por su tiempo)
-  function missTry(){ HS.fe = Math.max(Date.now()+900, HS.fe-1200); dirty=true; }
+  function missTry(){ HS.fe = Math.max(HS.safe||0, Date.now()+900, HS.fe-1200); dirty=true; }
   function passOn(si, ok){
     const now=Date.now();
-    HS.h = nextAlive(si); HS.tid=(HS.tid||0)+1; HS.te = now + TURN_MS;
-    if(ok) HS.fe = Math.max(HS.fe, now+3000); else HS.fe = Math.max(now+1400, HS.fe-1500);   // un error infla más rápido al pez
+    HS.h = nextAlive(si); HS.tid=(HS.tid||0)+1; HS.safe = now + SAFE_MS;
+    if(!ok) HS.fe -= 1500;
+    HS.fe = Math.max(HS.fe, HS.safe);   // un error infla más rápido al pez
     dirty=true;
   }
   function hostSubmit(si, word){
@@ -6841,7 +6843,7 @@ const MP = (()=>{
   function hostTick(){
     if(!HS) return; const now=Date.now();
     if(HS.ph==='count' && now>=HS.cdEnd){ const al=alive(); newRound(HS.seats.indexOf(al[Math.floor(Math.random()*al.length)])); }
-    else if(HS.ph==='play'){ if(now>=HS.fe) hostPop(); else if(now>=HS.te) hostTimeout(); else botAct(now); }
+    else if(HS.ph==='play'){ if(now>=HS.fe) hostPop(); else botAct(now); }   // papa caliente pura: solo explota la mecha escondida
     else if(HS.ph==='pop' && now>=HS.popEnd){ const al=alive(); if(al.length<=1){ endGame(al.length? HS.seats.indexOf(al[0]) : -1); } else newRound(nextAlive(HS.h)); }
     else if(HS.ph==='over') voteTick(now);
     if(demo && demoBotHost){ if(HS.ph==='lobby' && now>HS.autoStart) hostStart(); }
@@ -6877,7 +6879,7 @@ const MP = (()=>{
   }
   function compact(){ const now=Date.now();
     return {v:++HS.sv, ph:HS.ph, s:HS.seats.map(s=>[s.p,s.n,s.a,s.pl,s.hp,s.m,s.st]), h:HS.h, q:HS.q, fl:Math.max(0,HS.fe-now), ft:Math.round(HS.ft), rn:HS.rn,
-      u:HS.ph==='over'?[]:HS.used.slice(-10), e:HS.e, win:HS.win, cl:Math.max(0,HS.cdEnd-now), mx:HS.max, pb:HS.pub?1:0, c:code, hz:HS.hp0||HEARTS, tl:Math.max(0,(HS.te||0)-now), gid:HS.gid||0, vo:HS.ph==='over'?HS.seats.map(x=>HS.votes[x.p]||''):0, ve:HS.ph==='over'?Math.max(0,HS.voteEnd-now):0, rs:HS.ph==='over'?HS.rs:0, kk:HS.kicked||0, lf:HS.left||0, bc:HS.bc.slice(-4), bt:(HS.seats[HS.h]&&HS.seats[HS.h].p.startsWith('bot'))?(botTy[HS.seats[HS.h].p]||''):''}; }
+      u:HS.ph==='over'?[]:HS.used.slice(-10), e:HS.e, win:HS.win, cl:Math.max(0,HS.cdEnd-now), mx:HS.max, pb:HS.pub?1:0, c:code, hz:HS.hp0||HEARTS, tl:0, gid:HS.gid||0, vo:HS.ph==='over'?HS.seats.map(x=>HS.votes[x.p]||''):0, ve:HS.ph==='over'?Math.max(0,HS.voteEnd-now):0, rs:HS.ph==='over'?HS.rs:0, kk:HS.kicked||0, lf:HS.left||0, bc:HS.bc.slice(-4), bt:(HS.seats[HS.h]&&HS.seats[HS.h].p.startsWith('bot'))?(botTy[HS.seats[HS.h].p]||''):''}; }
   function publish(){
     dirty=false; lastPub=Date.now(); const st=compact();
     applyState(st);
@@ -7401,7 +7403,7 @@ const MP = (()=>{
     const a = MPA.animal(A, t*(hold?1.6:1)+i*1.37, {blink: now<v.blinkEnd, dizzy: stun || dead});
     const f=.42*r.s, bob=Math.round(Math.sin(t*(hold?3.2:1.7)+i)*1.2);
     const jmp = now-v.jump<500 ? Math.sin((now-v.jump)/500*Math.PI)*7 : 0;
-    const sx = (stun? Math.sin(now/25)*1.5:0) + (hold && fuseFrac()<.15 ? Math.sin(now/30):0);
+    const ff=fuseFrac(); const sx = (stun? Math.sin(now/25)*1.5:0) + (hold && ff<.3 ? Math.sin(now/(ff<.15?22:40))*(ff<.15?1.6:.8):0);
     const dw=Math.round(a.w*f), dh=Math.round(a.h*f), dx=Math.round(r.x-dw/2+sx), dy=Math.round(r.top - a.bottom*f - 1 - Math.max(0,bob) - jmp);
     g.save(); if(dead) g.globalAlpha=.5; if(stun) g.filter='brightness(.45)';
     g.drawImage(a.cv, dx, dy, dw, dh); g.restore();
@@ -7577,7 +7579,7 @@ const MP = (()=>{
   $m('#mpChatBtn').onclick=()=>$m('#mpChat').classList.toggle('open');
   $m('#mpMenuB').onclick=()=>{ const m=$m('#mpMenu'); if(!m.hidden){ m.hidden=true; return; }
     m.innerHTML = `<p class="hd">MENÚ</p>${G?'<button data-a="leave">◀ SALIR DE LA SALA</button>':''}<button data-a="home">⌂ VOLVER A BAJAMAR</button><button data-a="snd">♪ SONIDO: ${(DB.settings&&DB.settings.sound)?'SÍ':'NO'}</button>
-      <p class="rules">Cuando tenés el pez globo, tenés 8 segundos para escribir una respuesta válida: si acertás, el globo pasa al siguiente. Si no está en la lista o ya la dijeron, seguís probando con el globo encima (y se infla un poco más). Como en la papa caliente, el globo explota en cualquier momento en manos de quien lo tenga, y si se te terminan tus 8 segundos también te explota encima. Cada explosión te cuesta un ❤ y la ronda sigue con otra consigna. Las respuestas raras llenan tu medidor verde: lleno = ❤ extra. No se repiten respuestas. Gana el último a flote.</p>`;
+      <p class="rules">Es una papa caliente: el pez globo tiene una mecha escondida y explota en cualquier momento en manos de quien lo tenga. Cuando te llega, escribí una respuesta válida para pasarlo al siguiente. Si no está en la lista o ya la dijeron, seguís con el globo encima y se infla más rápido. Al recibirlo siempre tenés unos segundos seguros; después, mirá cómo se infla y escuchá el tic-tac. Si te explota encima perdés un ❤ y arranca otra ronda con otra consigna, con una mecha un poco más corta. Las respuestas raras llenan tu medidor verde: lleno = ❤ extra. No se repiten respuestas. Gana el último a flote.</p>`;
     m.hidden=false; m.querySelectorAll('button').forEach(b=>b.onclick=()=>{ const a=b.dataset.a; m.hidden=true; if(a==='leave') askLeave(); if(a==='home') close(); if(a==='snd'){ DB.settings.sound=!DB.settings.sound; save(); sndIcon(); } }); };
 
   function vote(v){ if(!G || G.ph!=='over' || seatOf(me)<0) return; myVote=v; myVoteG=G.gid; SFX.click();
@@ -7635,21 +7637,23 @@ const MP = (()=>{
     inp.placeholder = mine ? 'escribí y pasá el globo…' : seated ? 'esperá tu turno…' : 'estás mirando la partida';
     const my = G.s[seatOf(me)]; $m('#mpHeart').textContent = my ? '♥'+my[4] : '👁';
     const hs = G.s[G.h], st=$m('#mpStat');
-    if(G.ph==='play' && hs){ st.style.setProperty('--c',nameCol(hs)); st.innerHTML = (mine ? '• <b>¡te toca!</b> escribí antes de que se acabe el turno' : `• <b>${escapeHTML(hs[1])}</b> tiene el globo`) + '<span class="tt"></span>'; }
+    if(G.ph==='play' && hs){ st.style.setProperty('--c',nameCol(hs)); st.innerHTML = (mine ? '• <b>¡te toca!</b> escribí y pasalo antes de que explote' : `• <b>${escapeHTML(hs[1])}</b> tiene el globo`) + '<span class="tt"></span>'; }
     else if(G.ph==='pop' && hs){ st.innerHTML = `💥 ¡le explotó a <b>${escapeHTML(hs[1])}</b>!`; }
     if(G.ph==='over'){ if(!big.querySelector('#mpGoneOk')) big.innerHTML=''; if(!overPlayed){ overPlayed=true; SFX.evolve(); } }
     else { overPlayed=false; if(G.ph!=='count' && !big.querySelector('#mpGoneOk')) big.innerHTML=''; }
     renderEnd();
   }
   let overPlayed=false, lastCount='';
+  let nextTick=0;
   function turnUI(now){
-    const bar=$m('#mpTurn');
-    if(!G || G.ph!=='play'){ bar.hidden=true; return; }
-    const left=Math.max(0,(G.tl||0)-(now-gAt)), k=left/8000, hs=G.s[G.h];
-    const tag = hs && tagEls[hs[0]] && tagEls[hs[0]].tag;
-    if(tag){ const r=tag.getBoundingClientRect(); bar.hidden=false; bar.style.left=(r.left+r.width/2)+'px'; bar.style.top=(r.bottom+3)+'px'; bar.style.width='54px'; bar.firstChild.style.width=Math.round(k*100)+'%'; bar.classList.toggle('low', left<2500); }
-    const sec=Math.ceil(left/1000), st=$m('#mpStat'), tt=st.querySelector('.tt'); if(tt) tt.textContent=' · '+sec+' s';
-    const hc=$m('#mpHeart'); if(myTurn()) hc.style.background=`conic-gradient(${left<2500?'#ff5a6a':'#ffd166'} ${Math.round(k*360)}deg, #0a1628 0)`; else hc.style.background='';
+    const bar=$m('#mpTurn'); bar.hidden=true;
+    const tt=$m('#mpStat').querySelector('.tt'); if(tt) tt.textContent='';
+    $m('#mpHeart').style.background='';
+    // tic-tac que se acelera cuando la mecha está por terminar (no muestra cuánto falta)
+    if(!G || G.ph!=='play'){ nextTick=0; return; }
+    const f=fuseFrac();
+    if(f<.45){ if(now>=nextTick){ const k=f/.45; try{ tone(f<.15?1180:980, .045, 'square', .035); }catch(e){} nextTick = now + 110 + 520*k; } }
+    else nextTick=0;
   }
   function tickUI(now){
     turnUI(now);
