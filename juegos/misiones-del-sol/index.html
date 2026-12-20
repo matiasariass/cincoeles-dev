@@ -324,7 +324,8 @@ nav.tabs button.on{background:var(--terra);color:#fffaf0;box-shadow:inset 0 0 0 
     <h3 id="xmT"></h3>
     <p id="xmP"></p>
     <div class="xbar" id="xmBarW"><i id="xmBar"></i></div>
-    <img id="xmImg" alt="Vista previa de la hoja" hidden>
+    <div class="xmpv"><img id="xmImg" alt="Vista previa de la hoja" hidden><video id="xmVid" autoplay muted loop playsinline hidden></video></div>
+    <div id="xmVidW" class="xmv" hidden><div class="row"><button class="btn pri" id="xmVGal" hidden>Video a la galería</button><button class="btn pri" id="xmVDl">Descargar video</button></div></div>
     <div class="row" id="xmActs" hidden>
       <button class="btn pri" id="xmGal" hidden>Guardar en la galería</button>
       <button class="btn pri" id="xmDl">Descargar</button>
@@ -391,6 +392,7 @@ button.czi{cursor:pointer}
 .czi span{font:600 13px/1.2 Karla,sans-serif;color:#7a6250;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .czi.lk{opacity:.55;background:transparent;border-style:dashed}.czi.lk svg{filter:grayscale(1)}
 </style>
+<style>.xmpv{display:flex;gap:10px;justify-content:center;align-items:flex-start}.xmpv video{display:block;max-height:40vh;max-width:48%;margin:0 0 12px;border-radius:10px;box-shadow:0 2px 8px rgba(40,24,14,.3)}.xmpv video[hidden]{display:none}.xmpv.two img{max-width:48%!important;max-height:40vh}.xmv .row{justify-content:center;flex-wrap:wrap}</style>
 <div class="rw" id="rw" hidden>
   <div class="rwc" role="dialog" aria-modal="true" aria-labelledby="rwT">
     <div class="rwart" id="rwArt"></div>
@@ -658,7 +660,7 @@ textarea#txIn,input#sepT,textarea#qtIn,input#qaIn{width:100%;border:1.5px solid 
   <button class="x" id="albX" aria-label="Cerrar álbum">✕</button>
   <div class="stage" id="stage"><div class="book" id="book"></div></div>
   <div class="ctl"><button id="pgPrev" aria-label="Página anterior">‹</button><span id="pgInfo">← deslizá la tapa</span><button id="pgNext" aria-label="Página siguiente">›</button></div>
-  <div class="arow"><button class="dbtn" id="decoBtn">✿ decorar</button><button class="dbtn d2" id="saveBtn">guardar hoja</button><button class="dbtn d2" id="zipBtn">todo en ZIP</button></div>
+  <div class="arow"><button class="dbtn" id="decoBtn">✿ decorar</button><button class="dbtn d2" id="saveBtn">guardar hoja</button><button class="dbtn d2" id="storyBtn">historia IG</button><button class="dbtn d2" id="zipBtn">todo en ZIP</button></div>
   <div class="tray" id="tray" aria-hidden="true">
     <div class="trow"><button class="btn pri" id="trDone">listo ✓</button><button class="chip" id="trHoja">＋ hoja</button><button class="chip" id="trSep">＋ separador</button><label class="sz off" id="szWrap">tamaño<input type="range" id="szR" min="4" max="95" step="1" value="26"></label></div>
     <div class="tsw"><button class="arr l" id="tL" aria-label="ver pestañas anteriores">‹</button><div class="ttabs" id="ttabs" role="tablist"></div><button class="arr r" id="tR" aria-label="ver más pestañas">›</button></div>
@@ -2161,8 +2163,14 @@ async function shot(e,list,mode){
   const host=$('xp');
   host.innerHTML=`<div class="xpage${mode.white?' xw':''}${mode.only?' xo':''}">${faceHTML(e,list)}</div>`;
   const pg=host.firstElementChild;pg.querySelectorAll('.sh').forEach(x=>x.remove());
-  await Promise.all([...pg.querySelectorAll('img')].map(i=>i.decode().catch(()=>{})));
+  await Promise.all([...pg.querySelectorAll('img')].map(i=>Promise.race([i.decode().catch(()=>{}),new Promise(r=>setTimeout(r,2500))])));
   await heartify(pg);
+  if(mode.anim){const its=((deco.pages[e.key]||{}).items)||[],pr=pg.getBoundingClientRect();mode.anim.length=0;
+    for(const it of its){if(it.t!=='st'||!/^[fh]:/.test(it.k||''))continue;const el=pg.querySelector(`[data-sid="${it.id}"]`),sv=el&&el.querySelector('svg');if(!sv)continue;
+      const r1=sv.getBoundingClientRect(),c1=[(r1.left+r1.width/2-pr.left)/pr.width,(r1.top+r1.height/2-pr.top)/pr.height];
+      const keep=el.style.transform;el.style.transform=tfm({...it,r:0});const r0=sv.getBoundingClientRect();el.style.transform=keep;
+      mode.anim.push({it,cx:c1[0],cy:c1[1],w:r0.width/pr.width,h:r0.height/pr.height,rot:(+it.r||0)*Math.PI/180,svg:sv.outerHTML});
+      if(mode.hideAnim)el.style.visibility='hidden'}}
   const h2c=await loadLib(H2C,'html2canvas');
   const cv=await h2c(pg,{scale:XS,backgroundColor:mode.white?'#ffffff':'#efe3c8',useCORS:true,logging:false,onclone:doc=>{
     doc.querySelectorAll('.xpage img').forEach(img=>{
@@ -2186,8 +2194,9 @@ async function saveFile(name,blob){
   const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;a.rel='noopener';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);return'downloaded';
 }
 /* ventana de descarga */
-let xmFile=null,xmBusy=false;
-function xmOpen(title,sub){const m=$('xm');$('xmT').textContent=title;$('xmP').textContent=sub||'';$('xmBar').style.width='0';$('xmBarW').hidden=false;$('xmImg').hidden=true;$('xmActs').hidden=true;$('xmGal').hidden=true;m.hidden=false;requestAnimationFrame(()=>m.classList.add('show'));xmBusy=true}
+let xmFile=null,xmBusy=false,xmVid=null;
+function xmVideo(blob,name){xmVid={blob,name};$('xmVid').src=URL.createObjectURL(blob);$('xmVid').hidden=false;$('xmVid').parentNode.classList.add('two');$('xmVidW').hidden=false;let can=false;try{can=!!(navigator.canShare&&navigator.canShare({files:[new File([blob],name,{type:blob.type})]}))}catch(_){}$('xmVGal').hidden=!can;$('xmDl').textContent='Descargar foto';$('xmGal').textContent='Foto a la galería'}
+function xmOpen(title,sub){const m=$('xm');$('xmVidW').hidden=true;$('xmVid').hidden=true;$('xmVid').parentNode.classList.remove('two');$('xmGal').textContent='Guardar en la galería';$('xmT').textContent=title;$('xmP').textContent=sub||'';$('xmBar').style.width='0';$('xmBarW').hidden=false;$('xmImg').hidden=true;$('xmActs').hidden=true;$('xmGal').hidden=true;m.hidden=false;requestAnimationFrame(()=>m.classList.add('show'));xmBusy=true}
 function xmProg(f,txt){$('xmBar').style.width=Math.round(f*100)+'%';if(txt)$('xmP').textContent=txt}
 function xmReady(blob,name,title,sub,preview){
   xmBusy=false;xmFile={blob,name};$('xmT').textContent=title;$('xmP').textContent=sub;$('xmBarW').hidden=true;$('xmActs').hidden=false;
@@ -2197,9 +2206,11 @@ function xmReady(blob,name,title,sub,preview){
   $('xmDl').textContent=preview?'Descargar imagen':'Descargar ZIP';
 }
 function xmFail(msg){xmBusy=false;$('xmT').textContent='No se pudo';$('xmP').textContent=msg;$('xmBarW').hidden=true;$('xmActs').hidden=false;$('xmGal').hidden=true;$('xmDl').hidden=true}
-function xmClose(){if(xmBusy)return;const m=$('xm');m.classList.remove('show');setTimeout(()=>{m.hidden=true;$('xmDl').hidden=false;const s=$('xmImg').src;if(s&&s.startsWith('blob:'))URL.revokeObjectURL(s);$('xmImg').removeAttribute('src');xmFile=null},300)}
+function xmClose(){if(xmBusy)return;const m=$('xm');m.classList.remove('show');setTimeout(()=>{m.hidden=true;$('xmDl').hidden=false;const s=$('xmImg').src;if(s&&s.startsWith('blob:'))URL.revokeObjectURL(s);const v=$('xmVid');if(v.src){v.pause();URL.revokeObjectURL(v.src);v.removeAttribute('src')}xmVid=null;$('xmVidW').hidden=true;v.hidden=true;v.parentNode.classList.remove('two');$('xmImg').removeAttribute('src');xmFile=null},300)}
 $('xmClose').onclick=xmClose;
 $('xmDl').onclick=async()=>{if(!xmFile)return;try{const r=await saveFile(xmFile.name,xmFile.blob);$('xmP').textContent=r==='declined'?'Cancelaste la descarga.':r==='saved'?'¡Listo! Ya está guardado.':'¡Listo! Fijate en tus descargas.'}catch(e){$('xmP').textContent=e.message||'No se pudo descargar.'}};
+$('xmVDl').onclick=async()=>{if(!xmVid)return;try{const r=await saveFile(xmVid.name,xmVid.blob);$('xmP').textContent=r==='declined'?'Cancelaste la descarga.':'¡Listo! Video guardado.'}catch(e){$('xmP').textContent=e.message||'No se pudo descargar.'}};
+$('xmVGal').onclick=async()=>{if(!xmVid)return;const f=new File([xmVid.blob],xmVid.name,{type:xmVid.blob.type});try{await navigator.share({files:[f],title:'Mi historia'});$('xmP').textContent='¡Listo! Elegí «Guardar video» para que vaya a tu galería.'}catch(e){if(e&&e.name==='AbortError')return;$('xmVGal').hidden=true;$('xmP').textContent='Tu navegador no deja mandarlo a la galería: usá «Descargar video».'}};
 $('xmGal').onclick=async()=>{if(!xmFile)return;const f=new File([xmFile.blob],xmFile.name,{type:xmFile.blob.type});try{await navigator.share({files:[f],title:'Mi álbum'});$('xmP').textContent='¡Listo! Elegí «Guardar imagen» para que vaya a tu galería.'}catch(e){if(e&&e.name==='AbortError')return;$('xmGal').hidden=true;$('xmP').textContent='Tu navegador no deja mandarla a la galería desde acá. Usá «Descargar imagen».'}};
 async function prepExport(){loadFonts();try{await document.fonts.ready}catch(_){}await loadLib(H2C,'html2canvas')}
 async function saveCurrentPage(){
@@ -2210,17 +2221,72 @@ async function saveCurrentPage(){
     xmReady(blob,'mi album - '+pageFileName(e,cur),'Tu hoja está lista',`${cv.width} × ${cv.height} px, en máxima calidad. Guarda adentro la fecha, la racha y tus fotos: si algún día se borra la app, la subís en «subir tus hojas» y la recuperás.`,true)}
   catch(err){xmFail('No pude armar la imagen. Revisá la conexión y probá de nuevo.')}
 }
+/* ---- video de historia: las flores se mueven con la brisa y los holo cambian de brillo ---- */
+const KF={breeze:[[0,-1.4],[.18,.6],[.34,1.8],[.52,.2],[.70,1.2],[.86,-.6],[1,-1.4]],nod:[[0,0,1],[.28,2.2,1.012],[.55,-1.2,.995],[.78,1,1.006],[1,0,1]],tw:[[0,0,.2,0],[.45,1,1,30],[.6,.85,.9,45],[1,0,.2,0]]};
+const ease=u=>u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
+function kfAt(k,p){for(let i=1;i<k.length;i++)if(p<=k[i][0]){const a=k[i-1],b=k[i],u=ease((p-a[0])/((b[0]-a[0])||1));return a.slice(1).map((v,j)=>v+(b[j+1]-v)*u)}return k[k.length-1].slice(1)}
+const cssVar=(el,n,d)=>{const m=(el.getAttribute('style')||'').match(new RegExp(n+':\\s*(-?[\\d.]+)s'));return m?+m[1]:d};
+const ph=(t,dur,dl)=>{const x=((t-dl)/dur)%1;return x<0?x+1:x};
+function frameSVG(a,t){
+  if(a.it.k.startsWith('h:'))return stickerDef(a.it.k,{ang:holoAng(a.it)+t*60}).svg;
+  const doc=new DOMParser().parseFromString(a.svg.replace(/^<svg/,'<svg xmlns="http://www.w3.org/2000/svg"'),'image/svg+xml'),s=doc.documentElement;
+  s.querySelectorAll('.fsw').forEach(g=>{const d=cssVar(g,'--d',8),dl=cssVar(g,'--dl',0),[r]=kfAt(KF.breeze,ph(t,d,dl));g.setAttribute('transform',`rotate(${r.toFixed(3)} 60 118)`);
+    g.querySelectorAll('.fhd').forEach(h=>{const d2=cssVar(h,'--d2',5.5),[r2,sc]=kfAt(KF.nod,ph(t,d2,dl));h.setAttribute('transform',`translate(60 50) rotate(${r2.toFixed(3)}) scale(${sc.toFixed(4)}) translate(-60 -50)`)})});
+  s.querySelectorAll('.tw').forEach(p=>{const d3=cssVar(p,'--d3',3.2),dl3=cssVar(p,'--dl3',0),[o,sc,r]=kfAt(KF.tw,ph(t,d3,dl3));p.setAttribute('transform',`rotate(${r.toFixed(2)}) scale(${sc.toFixed(3)})`);p.setAttribute('opacity',o.toFixed(3));p.removeAttribute('class')});
+  s.removeAttribute('class');s.removeAttribute('aria-hidden');
+  return new XMLSerializer().serializeToString(s);
+}
+const svgImg=(svg,w,h)=>new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ko;const s=svg.replace(/^<svg(?![^>]*xmlns=)/,'<svg xmlns="http://www.w3.org/2000/svg"').replace(/^<svg/,`<svg width="${Math.round(w)}" height="${Math.round(h)}"`);i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s)});
+function vidType(){for(const t of['video/mp4;codecs=avc1.42E01E','video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'])try{if(MediaRecorder.isTypeSupported(t))return t}catch(_){}return''}
+async function storyVideo(base,anim,secs,onp){
+  const L=storyLayout(base),W=1080,H=1920,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  const type=vidType();if(!type||!c.captureStream)throw new Error('sin video');
+  const st=c.captureStream(30),rec=new MediaRecorder(st,{mimeType:type,videoBitsPerSecond:8e6}),chunks=[];rec.ondataavailable=ev=>{if(ev.data&&ev.data.size)chunks.push(ev.data)};
+  const done=new Promise(r=>rec.onstop=r);
+  const draw=async t=>{const imgs=await Promise.all(anim.map(a=>svgImg(frameSVG(a,t),a.w*L.pw*1.5,a.h*L.ph*1.5).catch(()=>null)));
+    x.drawImage(L.bg,0,0);anim.forEach((a,i)=>{const im=imgs[i];if(!im)return;x.save();x.translate(L.px+a.cx*L.pw,L.py+a.cy*L.ph);x.rotate(a.rot);x.drawImage(im,-a.w*L.pw/2,-a.h*L.ph/2,a.w*L.pw,a.h*L.ph);x.restore()})};
+  await draw(0);rec.start(250);const t0=performance.now();
+  for(;;){const t=(performance.now()-t0)/1000;if(t>=secs)break;await draw(t);onp&&onp(t/secs);await new Promise(r=>requestAnimationFrame(r))}
+  rec.stop();await done;st.getTracks().forEach(k=>k.stop());
+  return new Blob(chunks,{type:type.split(';')[0]});
+}
+/* historia de Instagram: 1080×1920 (9:16), la hoja centrada y dentro de la zona segura, fondo con la misma hoja desenfocada */
+function storyCanvas(src){return storyLayout(src).bg}
+function storyLayout(src){
+  const W=1080,H=1920,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  const t=document.createElement('canvas');t.width=27;t.height=48;const tx=t.getContext('2d');tx.imageSmoothingQuality='high';
+  const sr=src.width/src.height,cw=sr>27/48?src.height*27/48:src.width,ch=cw*48/27;tx.drawImage(src,(src.width-cw)/2,(src.height-ch)/2,cw,ch,0,0,27,48);
+  x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(t,0,0,W,H);
+  x.fillStyle='rgba(250,242,226,.42)';x.fillRect(0,0,W,H);
+  const pw=900,ph=Math.round(pw/sr),px=(W-pw)/2,py=Math.round((H-ph)/2)-20;
+  x.save();x.shadowColor='rgba(40,24,14,.38)';x.shadowBlur=46;x.shadowOffsetY=18;x.fillStyle='#efe3c8';x.fillRect(px,py,pw,ph);x.restore();
+  x.drawImage(src,px,py,pw,ph);
+  x.fillStyle='rgba(59,42,32,.78)';x.font='700 54px Caveat, cursive';x.textAlign='center';x.fillText('☀ misiones del sol',W/2,Math.min(H-250,py+ph+90));
+  return{bg:c,px,py,pw,ph};
+}
+async function saveStory(){
+  if(edit)paintStop();
+  const{seq,list}=bookSeq(),e=seq[cur];if(!e)return;
+  xmOpen('Preparando la historia…','Tamaño exacto de historia de Instagram.');
+  try{await prepExport();try{await document.fonts.load('700 54px Caveat')}catch(_){}xmProg(.2);const anim=[];const cv=storyCanvas(await shot(e,list,{full:1,anim}));xmProg(anim.length?.35:.85);
+    const name='historia - '+pageFileName(e,cur);let vid=null;
+    if(anim.length&&vidType()&&typeof MediaRecorder!=='undefined'){try{$('xmP').textContent='La hoja tiene flores y brillos que se mueven: estoy grabando también el video (8 segundos)…';
+      const base=await shot(e,list,{full:1,anim:[],hideAnim:1});vid=await storyVideo(base,anim,8,p=>xmProg(.4+p*.58,'Grabando el video…'))}catch(_){vid=null}}
+    xmReady(await toBlob(cv),name,'Tu historia está lista','1080 × 1920 px, el tamaño justo de una historia de Instagram. La hoja queda dentro de la zona segura, así no la tapan el nombre ni la barra de respuestas.'+(vid?' Como tiene cosas que se mueven, también te armé el video.':''),true);
+    if(vid)xmVideo(vid,name.replace(/\.png$/,'')+(vid.type.includes('mp4')?'.mp4':'.webm'))}
+  catch(err){xmFail('No pude armar la historia. Revisá la conexión y probá de nuevo.')}
+}
 async function exportZip(){
   if(edit)paintStop();
-  xmOpen('Armando tu álbum completo…','Son todas las hojas en cuatro versiones. Dejá la app abierta.');
+  xmOpen('Armando tu álbum completo…','Son todas las hojas en cinco versiones (una para historias de Instagram). Dejá la app abierta.');
   try{
     await prepExport();const JSZip=await loadLib(JSZ,'JSZip');
     const{seq,list}=bookSeq();syncMarks(seq);
-    const sets=[['1 - Hojas decoradas en blanco',{white:1}],['2 - Solo fotos en blanco',{white:1,only:1}],['3 - Hojas del album decoradas',{full:1}],['4 - Hojas del album solo con fotos',{only:1}]];
+    const sets=[['1 - Hojas decoradas en blanco',{white:1}],['2 - Solo fotos en blanco',{white:1,only:1}],['3 - Hojas del album decoradas',{full:1}],['4 - Hojas del album solo con fotos',{only:1}],['5 - Historias de Instagram',{full:1,story:1}]];
     const zip=new JSZip(),T=seq.length*sets.length;let n=0;
-    for(const[folder,mode]of sets){const f=zip.folder(folder);for(let i=0;i<seq.length;i++){const cv=await shot(seq[i],list,mode);let blob=await toBlob(cv);if(mode.full)blob=await pngWithData(blob,await pagePayload(seq[i]));f.file(pageFileName(seq[i],i),blob);n++;xmProg(n/T*.92,`Hoja ${n} de ${T}…`);await new Promise(r=>setTimeout(r,0))}}
+    for(const[folder,mode]of sets){const f=zip.folder(folder);for(let i=0;i<seq.length;i++){let cv=await shot(seq[i],list,mode);if(mode.story)cv=storyCanvas(cv);let blob=await toBlob(cv);if(mode.full&&!mode.story)blob=await pngWithData(blob,await pagePayload(seq[i]));f.file(pageFileName(seq[i],i),blob);n++;xmProg(n/T*.92,`Hoja ${n} de ${T}…`);await new Promise(r=>setTimeout(r,0))}}
     const out=await zip.generateAsync({type:'blob',compression:'STORE'},m=>xmProg(.92+m.percent/100*.08));
-    xmReady(out,'mi album - '+today()+'.zip','Tu álbum está listo',`${seq.length} hojas × 4 versiones, en máxima calidad (${(out.size/1048576).toFixed(1)} MB). Las hojas de la carpeta 3 guardan tus datos para poder recuperar el álbum.`,false);
+    xmReady(out,'mi album - '+today()+'.zip','Tu álbum está listo',`${seq.length} hojas × 5 versiones (la carpeta 5 tiene cada hoja lista para historia de Instagram), en máxima calidad (${(out.size/1048576).toFixed(1)} MB). Las hojas de la carpeta 3 guardan tus datos para poder recuperar el álbum.`,false);
   }catch(err){xmFail('No pude armar el ZIP. Revisá la conexión y probá de nuevo.')}
 }
 
@@ -2298,7 +2364,7 @@ async function uploadSheets(list){
 $('upSheets').onclick=()=>{$('shFile').value='';$('shFile').click()};
 $('shFile').onchange=e=>{const f=e.target.files;if(f&&f.length)uploadSheets(f)};
 
-$('saveBtn').onclick=saveCurrentPage;$('zipBtn').onclick=exportZip;
+$('saveBtn').onclick=saveCurrentPage;$('storyBtn').onclick=saveStory;$('zipBtn').onclick=exportZip;
 
 /* copia de seguridad */
 async function photoBlob(p){
