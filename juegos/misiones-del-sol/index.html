@@ -1268,7 +1268,7 @@ function makeCloud(db,assets,uidv){
     async add(p,blob){const a=await assets.upload(blob);const rec={...p,assetId:a.id};await db.doc('data/users/'+uidv+'/'+p.id).set(rec);return{...rec,src:a.url||('/_blob/'+a.id)}},
     async del(p){await db.doc('data/users/'+uidv+'/'+p.id).delete();try{await assets.delete(p.assetId)}catch(e){}},
     async loadDeco(){const s=await db.collection(DC).get();const out={pages:{}};s.docs.forEach(x=>{const v=x.data()||{};if(v.key==='meta')Object.assign(out,v);else if(typeof v.key==='string')out.pages[v.key]={fre:v.fre,bg:v.bg,items:v.items,paint:v.paint,nod:v.nod,amk:v.amk,hid:v.hid}});return out},
-    async saveDeco(key){if(key==='meta'){const{style,cover,seps,flowers,holo,pinta,custom}=deco;return db.doc(DC+'/meta').set({key:'meta',style,cover,seps,flowers,holo,pinta:pinta===true,custom:custom||[],cartas:deco.cartas||0,cv:deco.cv||0,recent:deco.recent||[],fav:deco.fav||[]})}const pg=deco.pages[key]||{};return db.doc(DC+'/'+key).set({key,items:pg.items||[],paint:pg.paint&&pg.paint.a?{a:pg.paint.a}:null,nod:!!pg.nod,amk:pg.amk||[],hid:pg.hid||[],fre:pg.fre||[],bg:okColor(pg.bg)?pg.bg:null})},
+    async saveDeco(key){if(key==='meta'){const{style,cover,seps,flowers,holo,pinta,custom}=deco;return db.doc(DC+'/meta').set({key:'meta',style,cover,seps,flowers,holo,pinta:pinta===true,custom:custom||[],cartas:deco.cartas||0,cv:deco.cv||0,todo:deco.todo===true,recent:deco.recent||[],fav:deco.fav||[]})}const pg=deco.pages[key]||{};return db.doc(DC+'/'+key).set({key,items:pg.items||[],paint:pg.paint&&pg.paint.a?{a:pg.paint.a}:null,nod:!!pg.nod,amk:pg.amk||[],hid:pg.hid||[],fre:pg.fre||[],bg:okColor(pg.bg)?pg.bg:null})},
     async putPaint(blob){const a=await assets.upload(blob);return{a:a.id}},
     async putImg(blob){const a=await assets.upload(blob);return{a:a.id}},
     dropPaint(p){if(p&&p.a)assets.delete(p.a).catch(()=>{})},
@@ -1309,7 +1309,7 @@ function cleanDeco(d){
   if(d.pages&&typeof d.pages==='object')for(const k of Object.keys(d.pages)){if(!isKey(k))continue;const p=d.pages[k]||{};out.pages[k]={items:(Array.isArray(p.items)?p.items:[]).map(cleanItem).filter(Boolean).slice(0,200),paint:cleanPaint(p.paint),nod:p.nod===true,...(okColor(p.bg)?{bg:p.bg}:{}),hid:Array.isArray(p.hid)?p.hid.map(String).slice(0,80):[],fre:Array.isArray(p.fre)?p.fre.map(String).slice(0,80):[],amk:Array.isArray(p.amk)?p.amk.filter(x=>['fe','sp','fi','tt','dt'].includes(x)):[]}}
   if(Array.isArray(d.flowers))out.flowers=[...new Set(d.flowers.map(Number).filter(i=>Number.isInteger(i)&&i>=0&&i<FL.length))];
   out.holo=clamp(Math.floor(+d.holo||0),0,HOLO.length);
-  out.pinta=d.pinta===true;
+  out.pinta=d.pinta===true;out.todo=d.todo===true;
   out.cartas=clamp(Math.floor(+d.cartas||0),0,CARTAS.length);out.cv=d.cv===2?2:0;
   const ks=x=>Array.isArray(x)?[...new Set(x.filter(v=>typeof v==='string'&&/^[a-z]:/.test(v)&&v.length<80))].slice(0,60):[];
   out.recent=ks(d.recent).slice(0,30);out.fav=ks(d.fav);
@@ -1337,6 +1337,10 @@ function bestStreak(){const ds=[...photoDays()].sort();let best=0,run=0,prev=nul
 function earnedFlowers(){const out=new Set(deco.flowers);for(const d of photoDays()){const st=dayStats(d);if(st.done===st.total)out.add(idxOf(d))}return out}
 /* cartitas: mensajes de él para ella, se abren por días con fotos (no hace falta que sean seguidos) */
 const CARTAS=[[3,'Me gusta cómo mirás las cosas que todos pasan de largo.'],[5,'Cinco días encontrando cosas lindas. Seguí así.'],[7,'Agradezco cada salidita que tenemos juntos.'],[10,'Diez días. Estoy orgulloso de vos.'],[12,'Agradezco cada café juntos, aunque se enfríe charlando.'],[14,'Si un día estás cansada, alcanza con una sola foto.'],[18,'Tenés un ojo increíble para los detalles.'],[21,'Agradezco cada caminata con vos, sin rumbo y sin apuro.'],[25,'Acordate de frenar y mirar para arriba de vez en cuando.'],[30,'Un mes de misiones. Qué lindo verte disfrutarlo.'],[35,'Agradezco cada charla larga, de esas que no queremos cortar.'],[40,'Las mejores fotos son las que nadie te pidió.'],[45,'Hoy tomate un café tranqui, te lo ganaste.'],[50,'Cincuenta días. Todo el mérito es tuyo.'],[55,'Agradezco que me muestres el mundo como lo ves vos.'],[60,'No hace falta ir lejos para encontrar algo lindo.'],[70,'Setenta días mirando el mundo con calma. Me encanta.'],[75,'Agradezco cada plaza, cada banco y cada mate compartido.'],[80,'Hoy date un permiso: caminá sin apuro.'],[90,'Noventa días. Ya diste una vuelta entera.'],[100,'Cien días. Cien. Sos imparable.'],[110,'Agradezco cada risa que se nos escapa en la calle.'],[120,'Ciento veinte días. Tu álbum ya es un tesoro.'],[135,'Seguí eligiendo las cosas simples. Te salen perfectas.'],[150,'Agradezco cada atardecer que miramos juntos.'],[165,'Cuando dudes, acordate de todo lo que ya caminaste.'],[180,'Medio año de misiones. Gracias por dejarme ser parte.'],[200,'Doscientos días. Ya sos experta en encontrar belleza.'],[225,'Agradezco los días simples con vos. Son los mejores.'],[250,'Doscientos cincuenta días. No dejes de mirar así.'],[300,'Trescientos días. Admiro tu constancia.'],[365,'Un año entero de misiones. Gracias por cada paso compartido.']];
+/* código «diegote»: todo lo desbloqueable (actual y futuro) queda abierto */
+const holoU=()=>deco.todo?HOLO.length:deco.holo;
+const flowersU=()=>deco.todo?FL.map((_,i)=>i):deco.flowers;
+const cartasU=()=>deco.todo?CARTAS.length:cartasN();
 const cartasN=()=>{const n=photoDays().size;return CARTAS.filter(c=>n>=c[0]).length};
 /* la cartita como sticker: papel rayado con la frase, corazón y estrellitas */
 function letterSVG(i){const c=CARTAS[i];if(!c)return null;const W=250,maxW=196,FS=28,FONT=`700 ${FS}px Caveat, cursive`,lines=fitLines(c[1],FONT,maxW),LH=30,top=40,H=top+lines.length*LH+34;
@@ -1377,9 +1381,9 @@ function flyCarta(){
   const an=el.animate([{transform:'translate(0,0) scale(1) rotate(0)',opacity:1},{transform:`translate(${dx*.35}px,${dy*.2-60}px) scale(.75) rotate(-14deg)`,opacity:1,offset:.35},{transform:`translate(${dx}px,${dy}px) scale(${s}) rotate(12deg)`,opacity:.9}],{duration:950,easing:'cubic-bezier(.45,0,.35,1)'});
   an.onfinish=()=>{el.remove();tg.classList.remove('got');void tg.offsetWidth;tg.classList.add('got');if(tg.id==='tabDias')tg.classList.add('nuevo');setTimeout(()=>tg.classList.remove('got'),700)};
 }
-function renderBuzon(){const n=cartasN();$('bzN').textContent=n+'/'+CARTAS.length;$('buzon').classList.toggle('vacio',!n)}
+function renderBuzon(){const n=cartasU();$('bzN').textContent=n+'/'+CARTAS.length;$('buzon').classList.toggle('vacio',!n)}
 function openCartas(){
-  const n=cartasN(),nd=photoDays().size;
+  const n=cartasU(),nd=photoDays().size;
   $('czList').innerHTML=CARTAS.map((c,i)=>i<n?`<button class="czi" data-carta="${i}"><div class="sv">${cartaSVG(false)}</div><b>${c[0]} días</b><span>${esc(c[1])}</span></button>`:`<div class="czi lk"><div class="sv">${cartaSVG(false)}</div><b>${c[0]} días</b><span>se abre a los ${c[0]} días con fotos</span></div>`).join('');
   $('czP').textContent=n?`Abriste ${n} de ${CARTAS.length}. Cada una ya es un sticker para el álbum (pestaña stickers → cartitas).`:`La primera se abre a los ${CARTAS[0][0]} días con fotos (vas por ${nd}).`;
   const z=$('cz');z.hidden=false;requestAnimationFrame(()=>z.classList.add('show'));
@@ -1446,7 +1450,7 @@ $('cyP').onclick=()=>calGo(-1);$('cyN').onclick=()=>calGo(1);
 $('cyHoy').onclick=()=>{calY=+today().slice(0,4);calM=+today().slice(5,7)-1;renderCal()};
 let colTab='flores';
 function renderDias(){
-  const s=streak(),b=bestStreak(),ef=new Set(deco.flowers),u=deco.holo;
+  const s=streak(),b=bestStreak(),ef=new Set(flowersU()),u=holoU();
   $('stats').innerHTML=`<div><b>${photos.length}</b><span>fotos</span></div><div><b>${ef.size}</b><span>flores</span></div><div><b>${s}</b><span>racha${b>s?' · mejor '+b:''}</span></div><div><b>${u}</b><span>holos</span></div>`;
   renderCal();
   $('colF').innerHTML=`flores <small>${ef.size}/${FL.length}</small>`;$('colH').innerHTML=`holos <small>${u}/${HOLO.length}</small>`;
@@ -1472,7 +1476,8 @@ $('colL').onclick=()=>$('colStrip').scrollBy({left:-$('colStrip').clientWidth*.8
 $('colF').onclick=()=>{colTab='flores';renderDias()};$('colH').onclick=()=>{colTab='holos';renderDias()};
 $('codeGo').onclick=()=>{const raw=$('codeIn').value.trim(),v=raw.toLowerCase(),m=$('codeMsg');
   if(/^stk-/i.test(raw)){const n=loadStickersCode(raw);m.textContent=n<0?'Ese código de stickers no es válido.':n?`¡Listo! ${n===1?'Volvió 1 sticker creado':'Volvieron '+n+' stickers creados'}. Los encontrás en decorar → stickers → crear stickers.`:'Esos stickers ya estaban en la app.';$('codeIn').value='';if(albOpen)buildBook();return}
-  if(v==='pintar'){deco.pinta=true;saveDeco('meta');m.textContent='¡Pintura a mano activada! La encontrás en el álbum: decorar → pintar.'}
+  if(v==='diegote'){deco.todo=true;deco.pinta=true;saveDeco('meta');renderDias();m.textContent='¡Modo Diegote activado! Tenés abiertos todos los desbloqueables: flores, holos, cartitas y pintura a mano (y los que vengan).'}
+  else if(v==='pintar'){deco.pinta=true;saveDeco('meta');m.textContent='¡Pintura a mano activada! La encontrás en el álbum: decorar → pintar.'}
   else if(v==='despintar'){deco.pinta=false;saveDeco('meta');if(edit&&etab==='pintar'){paintStop();$('alb').classList.remove('painting')}m.textContent='Pintura a mano desactivada. El tachito para pintar toda la hoja sigue disponible.'}
   else m.textContent=v?'Ese código no existe.':'';
   $('codeIn').value='';if(edit){renderTabs();renderTray()}};
@@ -1799,7 +1804,7 @@ const ETABS=[['hoja','hoja'],['marcos','marcos'],['texto','texto'],['fotos','fot
 const SCATS=[['rec','🕘 recientes'],['fav','★ favoritos'],['car','💌 cartitas'],['crear','✎ crear stickers'],['bri','✶ brillos'],['dis','disfraz'],['fes','festejos'],['nat','naturaleza'],['pal','palabras'],['fra','frases argentinas'],['far','tele y memes'],['fil','filosofía'],['mot','motivación'],['cin','cintas'],['flores','flores ✿'],...EMOG.map((g,i)=>['eg'+i,g[0]])];
 let scat='rec';
 const favHas=x=>(deco.fav||[]).includes(x);
-function stkBtn(x){if(x.startsWith('h:')&&!(+x.slice(2)<deco.holo))return'';if(x.startsWith('l:')&&!(+x.slice(2)<cartasN()))return'';if(x.startsWith('f:')&&!deco.flowers.includes(+x.slice(2)))return'';const d=stickerDef(x);return d?`<button data-act="st" data-v="${esc(x)}"><div class="sv">${d.svg}</div></button>`:''}
+function stkBtn(x){if(x.startsWith('h:')&&!(+x.slice(2)<holoU()))return'';if(x.startsWith('l:')&&!(+x.slice(2)<cartasU()))return'';if(x.startsWith('f:')&&!flowersU().includes(+x.slice(2)))return'';const d=stickerDef(x);return d?`<button data-act="st" data-v="${esc(x)}"><div class="sv">${d.svg}</div></button>`:''}
 function pushRecent(v){deco.recent=[v,...(deco.recent||[]).filter(x=>x!==v)].slice(0,30);saveDeco('meta')}
 function toggleFav(v){const f=deco.fav||(deco.fav=[]);const i=f.indexOf(v);if(i>=0)f.splice(i,1);else f.unshift(v);saveDeco('meta');return i<0}
 function toast(t){let el=document.getElementById('toast');if(!el){el=document.createElement('div');el.id='toast';document.body.appendChild(el)}el.textContent=t;el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),1800)}
@@ -1873,7 +1878,7 @@ function renderTray(){
     h+=`<div class="scats">${cats.map(([v,n])=>`<button class="chip${v===scat?' on':''}" data-act="scat" data-v="${v}">${esc(n)}</button>`).join('')}</div>`;
     if(k==='cover')h+='<p class="hint">En la tapa podés pegar cintas. El resto de los stickers está en las demás hojas.</p>';
     if(scat==='rec'||scat==='fav'){const L=(scat==='rec'?deco.recent:deco.fav)||[],q=L.map(stkBtn).filter(Boolean);h+=q.length?`<div class="tg">${q.join('')}</div><p class="hint">Mantené apretado un sticker para ${scat==='fav'?'sacarlo de':'guardarlo en'} favoritos.</p>`:`<p class="hint">${scat==='rec'?'Acá aparecen los últimos stickers que pegaste.':'Mantené apretado cualquier sticker (de cualquier categoría, también los holo) y queda guardado acá. Para sacarlo, mantenelo apretado de nuevo.'}</p>`}
-    else if(scat==='car'){const n=cartasN();h+=n?`<div class="tg q">${CARTAS.slice(0,n).map((_,i)=>stkBtn('l:'+i)).join('')}</div>`:`<p class="hint">Acá aparecen las cartitas que vayas abriendo. La primera, a los ${CARTAS[0][0]} días con fotos.</p>`}
+    else if(scat==='car'){const n=cartasU();h+=n?`<div class="tg q">${CARTAS.slice(0,n).map((_,i)=>stkBtn('l:'+i)).join('')}</div>`:`<p class="hint">Acá aparecen las cartitas que vayas abriendo. La primera, a los ${CARTAS[0][0]} días con fotos.</p>`}
     else if(scat==='crear'){
       const mine=deco.custom||[];
       h+=`<p class="tl">1. elegí el diseño</p><div class="cks">${[0,1,2,3].map(k=>`<button data-act="ck" data-v="${k}" class="${cst.k===k?'on':''}" aria-label="diseño ${k+1}"><div class="sv">${drawQuote('Aa','',k,cst.c).svg}</div></button>`).join('')}</div>
@@ -1890,11 +1895,11 @@ function renderTray(){
       ${codeShown?`<textarea id="cCode" rows="3" readonly style="margin-top:8px;font-size:12px">${esc(stickersCode())}</textarea>`:''}
       <div class="coder" style="max-width:none;margin-top:10px"><input id="cIn" placeholder="Pegá un código STK-…" autocomplete="off" spellcheck="false"><button class="btn sec" data-act="cload">cargar</button></div><p class="hint" id="cMsg"></p>`;
     }
-    else if(scat==='flores'){const ef=[...deco.flowers].sort((a,b)=>a-b);h+=ef.length?`<div class="tg">${ef.map(i=>`<button data-act="st" data-v="f:${i}" aria-label="${esc(FL[i][0])}"><div class="sv">${flowerSVG(i,1)}</div></button>`).join('')}</div>`:'<p class="hint">Completá todas las misiones de un día y su flor aparece acá como sticker.</p>'}
+    else if(scat==='flores'){const ef=[...flowersU()].sort((a,b)=>a-b);h+=ef.length?`<div class="tg">${ef.map(i=>`<button data-act="st" data-v="f:${i}" aria-label="${esc(FL[i][0])}"><div class="sv">${flowerSVG(i,1)}</div></button>`).join('')}</div>`:'<p class="hint">Completá todas las misiones de un día y su flor aparece acá como sticker.</p>'}
     else if(scat.startsWith('eg')){const g=EMOG[+scat.slice(2)];h+=`<div class="tg emo">${g[1].split(' ').map(e=>`<button data-act="st" data-v="e:${e}">${e}</button>`).join('')}</div>`}
     else{const keys=['fra','far','fil','mot'].includes(scat)?QUOTES.map((q,i)=>q[0]===scat?'q:'+i:null).filter(Boolean):scat==='pal'?WORDS.map((_,i)=>'w:'+i):scat==='cin'?TAPES.map((_,i)=>'c:'+i):Object.keys(S).filter(x=>S[x][0]===scat);h+=`<div class="tg${['fra','far','fil','mot'].includes(scat)?' q':''}">${keys.map(x=>{const d=stickerDef(x);return d?`<button data-act="st" data-v="${esc(x)}"><div class="sv">${d.svg}</div></button>`:''}).join('')}</div>`}
   }
-  else if(etab==='holo'){h+=`<p class="tl">premios por racha · ${deco.holo} de ${HOLO.length}</p><div class="tg">${HOLO.map((x,i)=>`<button data-act="st" data-v="h:${i}" ${i<deco.holo?'':'disabled'} aria-label="${esc(x[0])}"><div class="sv"${i<deco.holo?'':' style="filter:grayscale(1) opacity(.3)"'}>${stickerDef('h:'+i).svg}</div>${i<deco.holo?'':`<em>${(i+1)*5} días</em>`}</button>`).join('')}</div>`}
+  else if(etab==='holo'){const HU=holoU();h+=`<p class="tl">premios por racha · ${HU} de ${HOLO.length}</p><div class="tg">${HOLO.map((x,i)=>`<button data-act="st" data-v="h:${i}" ${i<HU?'':'disabled'} aria-label="${esc(x[0])}"><div class="sv"${i<HU?'':' style="filter:grayscale(1) opacity(.3)"'}>${stickerDef('h:'+i).svg}</div>${i<HU?'':`<em>${(i+1)*5} días</em>`}</button>`).join('')}</div>`}
   B.innerHTML=h;
   B.querySelectorAll('[data-act="st"]').forEach(b=>b.classList.toggle('fv',favHas(b.dataset.v)));
   const ti=$('txIn');if(ti)ti.oninput=()=>{const it=selItem();if(it&&it.t==='tx'){it.text=ti.value;it.ed=true;refreshCur();saveDeco(curKey())}};
