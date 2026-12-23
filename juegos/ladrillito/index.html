@@ -287,7 +287,7 @@ footer{height:20px;overflow:hidden;text-align:center;color:var(--mut);font-size:
    <button class="t" data-tool="pen" title="Lápiz (B)" aria-label="Lápiz"><svg viewBox="0 0 24 24"><path d="M4 20l4-1L19 8l-3-3L5 16l-1 4zM14 7l3 3"/></svg></button>
    <button class="t" data-tool="erase" title="Borrador (E)" aria-label="Borrador"><svg viewBox="0 0 24 24"><path d="M8 20h12M5 15l8-8 5 5-6 6H9l-4-3z"/></svg></button>
    <button class="t" data-tool="fill" title="Balde de pintura (G)" aria-label="Balde"><svg viewBox="0 0 24 24"><path d="M4 11l7-7 8 8-7 7z M4 11h15M20 16c1 2 1 3 0 4s-2 0-2-1 1-2 2-3z"/></svg></button>
-   <button class="t" data-tool="pick" title="Gotero (I)" aria-label="Gotero"><svg viewBox="0 0 24 24"><path d="M14 4l6 6-2 2-6-6zM13 7l-8 8v4h4l8-8"/></svg></button>
+   <button class="t" data-tool="pick" title="Gotero (I, o mantené ALT)" aria-label="Gotero"><svg viewBox="0 0 24 24"><path d="M14 4l6 6-2 2-6-6zM13 7l-8 8v4h4l8-8"/></svg></button>
    <button class="t" data-tool="swap" title="Reemplazar un color por el actual (R)" aria-label="Reemplazar color"><svg viewBox="0 0 24 24"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg></button>
   </div>
   <div>
@@ -312,7 +312,7 @@ footer{height:20px;overflow:hidden;text-align:center;color:var(--mut);font-size:
  <div class="view" id="view">
   <div class="inner"><div class="frame" id="frame"><canvas id="mos" aria-label="Mosaico editable"></canvas></div></div>
   <div class="drop">Soltá la imagen acá</div>
-  <div class="tips" id="tips"><ul><li>Las caras quedan mejor desde 64×64 en adelante.</li><li>Fondos lisos y buen contraste dan mosaicos más limpios.</li><li>Bajá los colores a 8–15 para un look pixel art.</li><li>Elegí la orientación que más se parezca a tu foto: así se recorta menos.</li><li>Con la ruedita sobre la imagen agrandás la foto; afuera, acercás o alejás la vista.</li><li>Con el lápiz retocás ojos y bordes bloque por bloque.</li></ul></div>
+  <div class="tips" id="tips"><ul><li>Las caras quedan mejor desde 64×64 en adelante.</li><li>Fondos lisos y buen contraste dan mosaicos más limpios.</li><li>Bajá los colores a 8–15 para un look pixel art.</li><li>Elegí la orientación que más se parezca a tu foto: así se recorta menos.</li><li>Mantené apretado ALT para usar el gotero: tocás un color y, al soltar, seguís pintando con él.</li><li>Con la ruedita sobre la imagen agrandás la foto; afuera, acercás o alejás la vista.</li><li>Con el lápiz retocás ojos y bordes bloque por bloque.</li></ul></div>
  </div>
  <div class="bar" id="bar"></div>
 </section>
@@ -634,7 +634,7 @@ cv.addEventListener("pointerdown",e=>{const[x,y]=cellAt(e);cv.setPointerCapture(
  if(st.tool==="move"){drag={m:1,x:e.clientX,y:e.clientY};return}
  if(st.tool==="none")return;
  if(st.tool!=="pen"&&st.tool!=="erase"&&(x<0||y<0||x>=W()||y>=H()))return;
- if(st.tool==="pick"){st.cur=grid[y*W()+x];st.tool="pen";syncUI();return}
+ if(st.tool==="pick"){st.cur=grid[y*W()+x];if(altT)altGot=true;else st.tool="pen";syncUI();return}
  if(st.tool==="fill"){snap();flood(x,y);if(st.mirror)flood(W()-1-x,y);compose();syncUI();return}
  if(st.tool==="swap"){const t=grid[y*W()+x];if(t===st.cur)return;snap();for(let i=0;i<grid.length;i++)if(grid[i]===t)edits.set(key(i%W(),(i/W())|0),st.cur);compose();syncUI();return}
  snap();drag={p:1,lx:x,ly:y};paint(x,y);compose();syncUI()});
@@ -642,7 +642,12 @@ cv.addEventListener("pointermove",e=>{if(!drag)return;
  if(drag.m){const F=st.framed?2:0,mw=cv.clientWidth*W()/(W()+2*F),mh=cv.clientHeight*H()/(H()+2*F);st.ox=clamp(st.ox+(e.clientX-drag.x)/mw*panRX,-1,1);st.oy=clamp(st.oy+(e.clientY-drag.y)/mh*panRY,-1,1);drag.x=e.clientX;drag.y=e.clientY;schedule();return}
  const[x,y]=cellAt(e);const n=Math.max(Math.abs(x-drag.lx),Math.abs(y-drag.ly));for(let i=1;i<=n;i++)paint(Math.round(drag.lx+(x-drag.lx)*i/n),Math.round(drag.ly+(y-drag.ly)*i/n));drag.lx=x;drag.ly=y;if(!pend)pend=requestAnimationFrame(()=>{pend=0;compose()})});
 const endDrag=()=>{drag=null};cv.addEventListener("pointerup",endDrag);cv.addEventListener("pointercancel",endDrag);
-addEventListener("keydown",e=>{if(e.target.matches("input,select"))return;const k=e.key.toLowerCase();if((e.ctrlKey||e.metaKey)&&k==="z"){e.preventDefault();e.shiftKey?doRedo():doUndo();return}if((e.ctrlKey||e.metaKey)&&k==="y"){e.preventDefault();doRedo();return}const map={b:"pen",e:"erase",g:"fill",i:"pick",r:"swap",m:"move"};if(map[k]&&!(k==="m"&&!src)){st.tool=map[k];syncUI()}if(k==="escape")closeDlg()});
+/* ALT apretado: gotero momentáneo; al soltar vuelve la herramienta anterior */
+let altT=null,altGot=false;
+function altEnd(){if(!altT)return;const t=altT;altT=null;if(st.tool==="pick")st.tool=altGot&&["none","pick","erase","move"].includes(t)?"pen":t;syncUI()}
+addEventListener("keydown",e=>{if(e.key!=="Alt"||e.ctrlKey||e.metaKey)return;if(document.querySelector(".ov.on")||e.target.matches("input:not([type=range]):not([type=checkbox])"))return;e.preventDefault();if(altT||e.repeat||drag)return;altT=st.tool;altGot=false;st.tool="pick";syncUI()});
+addEventListener("keyup",e=>{if(e.key==="Alt"&&altT){e.preventDefault();altEnd()}});addEventListener("blur",altEnd);
+addEventListener("keydown",e=>{if(e.altKey||e.key==="Alt")return;if(e.target.matches("input,select"))return;const k=e.key.toLowerCase();if((e.ctrlKey||e.metaKey)&&k==="z"){e.preventDefault();e.shiftKey?doRedo():doUndo();return}if((e.ctrlKey||e.metaKey)&&k==="y"){e.preventDefault();doRedo();return}const map={b:"pen",e:"erase",g:"fill",i:"pick",r:"swap",m:"move"};if(map[k]&&!(k==="m"&&!src)){st.tool=map[k];syncUI()}if(k==="escape")closeDlg()});
 
 /* ---- carga ---- */
 function setSrc(s,sample){snap();st.zoom=1;st.ox=0;st.oy=0;if(s&&!sample){Object.assign(st,ADJ0,{samp:"avg",vz:1,ori:"sq",w:32,h:32});st.on=PAL.map(()=>true)}src=s;isSample=sample;edits=new Map();st.tool=s?"move":"pen";thumb();syncUI();build()}
