@@ -1,0 +1,6 @@
+{
+  "functions": {
+    "api/avisos.js": { "includeFiles": "{index.html,juegos/**/*.html,juegos/**/*.js}" }
+  },
+  "crons": [{ "path": "/api/avisos", "schedule": "0 21 * * *" }]
+}

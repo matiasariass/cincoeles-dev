@@ -114,3 +114,7 @@ module.exports = async function handler(req, res) {
     return bad(res, 500, e.message || 'Error', e.code || 'unavailable');
   }
 };
+
+// la usa también api/avisos.js
+module.exports.redis = redis;
+module.exports.conectado = () => !!(URL_ && TOKEN);

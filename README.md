@@ -25,3 +25,11 @@ Sin esa base conectada, los juegos funcionan igual y el ranking simplemente no a
   en Android, botón INSTALAR; en iPhone, cómo hacerlo con Compartir › Agregar a inicio.
 - No aparece en la compu ni dentro de la app ya instalada. Para verlo desde la compu: `/?instalar=1`.
 - Hace falta HTTPS (Vercel ya lo tiene).
+
+## Avisos de actualización
+
+- La app instalada ofrece activar las notificaciones (`app/avisos.js`). Quien acepta recibe un aviso cuando se publica una versión nueva, aunque la app esté cerrada.
+- `api/avisos.js` compara los juegos publicados con los anteriores, arma el texto ("Se actualizaron Zombitipeo y Ladrillito.") y manda el aviso una sola vez por versión.
+  Se dispara con la primera visita a la portada después del redeploy, o con el cron diario de `vercel.json` (18 hs de Argentina).
+- Usa el mismo Upstash que los rankings. Las claves se crean solas y quedan ahí. No borrar `avisos:claves`: habría que volver a activar los avisos.
+- Para ver el cartel desde la compu: `/?avisos=1`.
