@@ -30,7 +30,7 @@ h1 .lg{position:relative;display:inline-block}
 h1 .logo.cur{position:absolute;left:0;top:0;filter:none}
 h1 .logo.cur.off{visibility:hidden}
 .sub{font-family:"Silkscreen",monospace;color:var(--dim);font-size:clamp(10px,1.6vh,13px);letter-spacing:3px;margin-top:clamp(4px,1vh,8px)}
-.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:16px;width:min(1600px,100%,calc((100dvh - 340px) * 3.85));position:relative}
+.grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:14px;width:min(1800px,100%,calc((100dvh - 340px) * 4.4));position:relative}
 @media (max-width:900px){.grid{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));width:100%}}
 .game{display:flex;flex-direction:column;background:var(--card);box-shadow:0 0 0 3px #0a0614,0 0 0 6px var(--c),10px 10px 0 6px #0006;text-decoration:none;color:inherit;transition:transform .12s ease,box-shadow .12s ease}
 .game:hover,.game:focus-visible{transform:translate(-3px,-3px);box-shadow:0 0 0 3px #0a0614,0 0 0 6px var(--c),14px 14px 0 6px #0006;outline:none}
@@ -46,6 +46,7 @@ h1 .logo.cur.off{visibility:hidden}
 .game:hover .play{filter:brightness(1.12)}
 .game{position:relative;min-width:0}
 .game{container-type:inline-size}
+@container (max-width:200px){.game .ver{font-size:min(10px,5.4cqi);letter-spacing:0;padding-left:2px;padding-right:2px}}
 /* zona de hover fija: al levantarse 3px la carta, el mouse sigue adentro (evita el parpadeo en los bordes) */
 .game::after{content:'';position:absolute;top:0;left:0;right:-5px;bottom:-5px}
 .game .name{overflow:hidden;font-size:min(clamp(9px,1.5vh,12px),calc((100cqi - 36px) / 14))}
@@ -157,6 +158,16 @@ footer{margin-top:clamp(34px,9vh,90px);display:flex;align-items:center;justify-c
       <span class="play">☀ JUGAR</span>
     </div>
     <span class="ver"><b>v2.5</b> · 22/12/26</span>
+  </a>
+  <a class="game" style="--c:#ff2d6f" href="juegos/agarra-el-microfono/">
+    <div class="thumb"><img src="img/microfono.jpg" alt=""><video src="vid/microfono.mp4" muted loop playsinline preload="none"></video><span class="live"></span></div>
+    <div class="body">
+      <span class="name">AGARRÁ EL<br>MICRÓFONO</span>
+      <span class="tag">en ronda · para cantar</span>
+      <p class="desc">Sale una palabra y el que agarra el micrófono canta una canción que la tenga. Con pistas y anotador de puntos.</p>
+      <span class="play">♪ JUGAR</span>
+    </div>
+    <span class="ver">actualizado <b>19/12/26</b></span>
   </a>
 </main>
 

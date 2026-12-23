@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Agarrá el micrófono</title>
+<meta name="claude:search" content="Juego de cartas para celular para jugar en ronda: cada carta muestra una sola palabra al azar en español (en español o, a veces, en inglés) y quien agarra el micrófono tiene que cantar un pedazo de una canción que la contenga. Se toca la carta o el botón Siguiente para sacar otra; cada palabra trae una canción de pista y hay una lista buscable con todas. Incluye un anotador de puntos por equipos o personas que cuenta con palitos en cuadraditos de a cinco. Carta blanca gigante sobre fondo fucsia, estilo karaoke o juego de fiesta.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ff2d6f,#b0124a);--card:light-dark(#ffffff,#1b0b12);--ink:light-dark(#14060c,#fff3f7);--on:#fff;--acc:#ffd60a;--shadow:light-dark(#14060c,#000)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box!important;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--on);font:16px/1.5 Archivo,system-ui,sans-serif;overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+main{height:100dvh;display:grid;grid-template-rows:auto 1fr auto;gap:18px;padding:calc(env(safe-area-inset-top) + 16px) 18px calc(env(safe-area-inset-bottom) + 18px);max-width:560px;margin:0 auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{margin:0;font:400 clamp(15px,4.4vw,22px)/1.05 "Archivo Black",sans-serif;display:flex;align-items:center;gap:8px}
+h1 svg{width:28px;height:28px;flex:none}
+header .hr{display:flex;gap:6px;align-items:center;flex:none}#open,#openS{all:unset;cursor:pointer;font-weight:700;font-size:13px;background:#14060c;color:#ffd60a;padding:8px 10px;border-radius:99px}#open:focus-visible,#openS:focus-visible{outline:3px solid #fff}
+#count{white-space:nowrap}#count:not(:empty)::before{content:"· "}
+</style>
+<main>
+<header>
+  <h1><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="20" cy="11" r="8" fill="#ffd60a"/><path d="M20 3a8 8 0 0 1 0 16" fill="#e6bd00"/><path d="M14.5 15.5 4 27.5l2.5 2.5L18.5 19.5Z" fill="#14060c"/><g stroke="#14060c" stroke-width="1.2" opacity=".5"><path d="M14 8l12 6M15 13l8-9"/></g></svg>Agarrá el micrófono</h1>
+  <span class="hr"><button id="open">Canciones</button><button id="openS">Anotador</button></span>
+</header>
+
+<style>
+#stage{display:grid;place-items:center;perspective:1200px}
+#card{all:unset;cursor:pointer;width:100%;height:100%;max-height:560px;background:var(--card);color:var(--ink);border-radius:28px;box-shadow:0 10px 0 var(--shadow),0 24px 50px rgba(0,0,0,.25);display:grid;grid-template-rows:auto 1fr auto;padding:22px 20px;text-align:center;transform-origin:50% 100%}
+#card:focus-visible{outline:4px solid var(--acc);outline-offset:6px}
+#card .tag{font-weight:700;font-size:14px;opacity:.6}
+#word{align-self:center;font:400 clamp(40px,14vw,84px)/1.05 "Archivo Black",sans-serif;overflow-wrap:anywhere;hyphens:auto;letter-spacing:-.01em}
+#card .hint{font-size:14px;opacity:.55}
+#song{font-weight:700;font-size:16px;margin:0 auto 10px;max-width:30ch}#songT{display:block}
+#sp{display:inline-flex;align-items:center;gap:8px;margin-top:10px;background:#1db954;color:#0b0b0b;text-decoration:none;font-weight:700;font-size:15px;padding:10px 16px;border-radius:99px}
+#sp::before{content:'';width:0;height:0;border-left:11px solid #0b0b0b;border-top:7px solid transparent;border-bottom:7px solid transparent}
+#sp:focus-visible{outline:3px solid #ff2d6f;outline-offset:2px}
+#song[hidden],#hintb[hidden]{display:none}
+#hintb{display:inline-block;font-size:15px;font-weight:700;background:#ffd60a;color:#14060c;padding:10px 18px;border-radius:99px;margin-bottom:8px;cursor:pointer;box-shadow:0 3px 0 #14060c}
+#hintb:focus-visible{outline:3px solid #ff2d6f}
+#lang{display:inline-block;margin-bottom:10px;background:#14060c;color:#ffd60a;font-weight:700;font-size:14px;padding:6px 14px;border-radius:99px}#lang[hidden]{display:none}
+#card.in{animation:deal .38s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes deal{from{transform:translateY(40px) rotate(-6deg) scale(.92);opacity:0}to{transform:none;opacity:1}}
+.dots{display:flex;justify-content:center;gap:6px;margin-bottom:4px}
+.dots i{width:10px;height:10px;border-radius:50%;background:var(--bg)}
+.dots i:nth-child(2){background:var(--acc)}
+</style>
+<div id="stage">
+  <button id="card" aria-live="polite" aria-label="Carta. Tocá para la siguiente">
+    <div><div class="dots"><i></i><i></i><i></i></div><div class="tag">Canten algo con… <span id="count"></span></div></div>
+    <div id="word">¡Dale!</div>
+    <div><span id="lang" hidden>En inglés</span><div id="song" hidden><span id="songT"></span><a id="sp" target="_blank" rel="noopener">Escuchar en Spotify</a></div><span id="hintb" role="button" tabindex="0" hidden>Solicitar pista</span><div class="hint">Tocá la carta para pasar</div></div>
+  </button>
+</div>
+
+<style>
+#next{all:unset;cursor:pointer;display:block;text-align:center;background:var(--acc);color:#14060c;font:400 24px/1 "Archivo Black",sans-serif;padding:22px;border-radius:20px;box-shadow:0 6px 0 #14060c;transition:transform .08s,box-shadow .08s}
+#next:active{transform:translateY(5px);box-shadow:0 1px 0 #14060c}
+.bot{display:grid;gap:6px}
+#newDeck{all:unset;cursor:pointer;text-align:center;font-weight:700;font-size:15px;padding:12px;border-radius:14px;text-decoration:underline}
+#newDeck.sure{background:#14060c;color:#ffd60a;text-decoration:none}
+#newDeck:focus-visible{outline:3px solid #fff}
+#next:focus-visible{outline:4px solid #fff;outline-offset:4px}
+</style>
+<div class="bot"><button id="next">Siguiente</button><button id="newDeck">Empezar juego nuevo</button></div>
+</main>
+
+<style>
+#sheet{position:fixed;inset:0;background:var(--card);color:var(--ink);overflow-y:auto;padding:calc(env(safe-area-inset-top) + 16px) 18px calc(env(safe-area-inset-bottom) + 24px);z-index:5}
+#sheet[hidden]{display:none}
+#sheet .top{position:sticky;top:-16px;background:var(--card);display:flex;justify-content:space-between;align-items:center;padding:8px 0 12px;max-width:560px;margin:0 auto}
+#sheet h2{margin:0;font:400 26px/1.05 "Archivo Black",sans-serif}
+#close{all:unset;cursor:pointer;background:#ff2d6f;color:#fff;font-weight:700;padding:10px 16px;border-radius:99px}
+#close:focus-visible{outline:3px solid #ffd60a}
+#sheet p{max-width:560px;margin:0 auto 12px;opacity:.7;font-size:14px}
+.srch{position:sticky;top:44px;z-index:1;max-width:560px;margin:0 auto 10px;display:flex;align-items:center;gap:10px;background:color-mix(in srgb,var(--ink) 7%,var(--card));border-radius:14px;padding:0 14px}
+.srch svg{width:22px;height:22px;flex:none;opacity:.7}
+.srch input{all:unset;flex:1;font:500 16px/1 Archivo,sans-serif;padding:14px 0}
+.srch:focus-within{box-shadow:0 0 0 3px #ff2d6f}
+#none[hidden]{display:none}
+#list{list-style:none;margin:0 auto;padding:0;max-width:560px}
+#list li{padding:10px 0;border-bottom:1px solid color-mix(in srgb,var(--ink) 15%,transparent)}
+#list b{font-size:17px}#list em{font-style:normal;font-size:12px;font-weight:700;background:#ffd60a;color:#14060c;padding:2px 8px;border-radius:99px;margin-left:6px}
+#list span{display:block;font-size:14px;opacity:.75}
+#list li{position:relative;padding-right:92px}
+#list .lp{position:absolute;right:0;top:50%;transform:translateY(-50%);background:#1db954;color:#0b0b0b;font-weight:700;font-size:13px;text-decoration:none;padding:8px 12px;border-radius:99px}
+</style>
+
+<style>
+#score{position:fixed;inset:0;background:var(--bg);color:#fff;overflow-y:auto;padding:calc(env(safe-area-inset-top) + 16px) 18px calc(env(safe-area-inset-bottom) + 24px);z-index:6}
+#score[hidden],#setup[hidden],#board[hidden]{display:none}
+#score .top{display:flex;justify-content:space-between;align-items:center;max-width:560px;margin:0 auto 16px}
+#score h2{margin:0;font:400 26px/1.05 "Archivo Black",sans-serif}
+.pill{all:unset;cursor:pointer;background:#14060c;color:#ffd60a;font-weight:700;padding:10px 16px;border-radius:99px;text-align:center}
+.pill:focus-visible,.seg button:focus-visible,.st button:focus-visible{outline:3px solid #ffd60a;outline-offset:2px}
+#setup,#board{max-width:560px;margin:0 auto}
+#setup label{display:block;font-weight:700;margin:18px 0 8px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg button{all:unset;cursor:pointer;text-align:center;padding:14px;border-radius:14px;background:rgba(0,0,0,.22);font-weight:700}
+.seg button[aria-pressed=true]{background:#fff;color:#14060c}
+.num{display:flex;align-items:center;justify-content:center;gap:18px;background:rgba(0,0,0,.22);border-radius:14px;padding:8px}
+.num output{font:400 40px/1 "Archivo Black",sans-serif;min-width:2ch;text-align:center}
+.st button{all:unset;cursor:pointer;width:52px;height:52px;border-radius:50%;background:#fff;color:#14060c;font:400 28px/52px "Archivo Black",sans-serif;text-align:center}
+#go{display:block;margin-top:24px;background:#ffd60a;color:#14060c;font:400 22px/1 "Archivo Black",sans-serif;padding:20px;border-radius:18px;box-shadow:0 6px 0 #14060c}
+#rows{display:grid;gap:12px}
+.row{background:var(--card);color:var(--ink);border-radius:18px;padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 10px;align-items:center}
+.row input{all:unset;font:700 17px/1.3 Archivo,sans-serif;border-bottom:2px dashed color-mix(in srgb,var(--ink) 25%,transparent);padding:4px 0;font-size:17px}
+.row input:focus-visible{border-bottom-color:#ff2d6f}
+.row .pts{font:400 30px/1 "Archivo Black",sans-serif;text-align:end}
+.tally{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;min-height:36px;align-items:center}
+.tally svg{width:34px;height:34px;flex:none}
+.tally svg line{stroke:var(--ink);stroke-width:3.2;stroke-linecap:round}
+.tally svg line.d{stroke:#ff2d6f}
+.tally .z{font-size:14px;opacity:.5}
+.row .st{grid-column:1/-1;display:flex;gap:10px}
+.row .st button{flex:1;width:auto;height:48px;line-height:48px;border-radius:14px;font-size:24px;background:color-mix(in srgb,var(--ink) 10%,transparent);color:var(--ink)}
+.row .st button.plus{background:#ff2d6f;color:#fff;flex:2}
+.row.lead{box-shadow:0 0 0 4px #ffd60a}
+#board .act{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+#board .act .pill{flex:1}
+#ask{margin-top:12px;background:rgba(0,0,0,.22);border-radius:14px;padding:14px;text-align:center}
+#ask[hidden]{display:none}
+#ask div{display:flex;gap:10px;margin-top:10px}#ask .pill{flex:1}
+</style>
+<section id="score" hidden aria-label="Anotador">
+  <div class="top"><h2>Anotador</h2><button class="pill" id="closeS">Volver al juego</button></div>
+  <div id="setup">
+    <label>¿Cómo juegan?</label>
+    <div class="seg" id="mode"><button data-m="eq" aria-pressed="true">En equipos</button><button data-m="pe" aria-pressed="false">Cada uno solo</button></div>
+    <label id="nlab">¿Cuántos equipos?</label>
+    <div class="num st"><button id="minusN" aria-label="Menos">−</button><output id="nOut">2</output><button id="plusN" aria-label="Más">+</button></div>
+    <button class="pill" id="go">Empezar a anotar</button>
+  </div>
+  <div id="board" hidden>
+    <div id="rows"></div>
+    <div class="act"><button class="pill" id="zero">Poner en cero</button><button class="pill" id="newG">Cambiar equipos</button></div>
+    <div id="ask" hidden><span id="askT"></span><div><button class="pill" id="yes">Sí</button><button class="pill" id="no">No</button></div></div>
+  </div>
+</section>
+<section id="sheet" hidden aria-label="Lista de canciones">
+  <div class="top"><h2>Las canciones</h2><button id="close">Cerrar</button></div>
+  <p>Cada palabra sale en el estribillo de este tema. Si saben otro, también vale.</p>
+  <div class="srch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg><input id="q" type="search" placeholder="Buscá la palabra que te tocó" autocomplete="off" aria-label="Buscar palabra"></div>
+  <p id="none" hidden>No hay ninguna palabra así.</p>
+  <ul id="list"></ul>
+</section>
+
+<script>
+{
+const DATA=[["amor", "Amor eterno", "Rocío Dúrcal", 0], ["corazón", "Corazón partío", "Alejandro Sanz", 0], ["tiritas", "Corazón partío", "Alejandro Sanz", 0], ["amiga", "Amiga mía", "Alejandro Sanz", 0], ["soledad", "Mi soledad y yo", "Alejandro Sanz", 0], ["loca", "Loca", "Shakira", 0], ["suerte", "Suerte", "Shakira", 0], ["loba", "Loba", "Shakira", 0], ["ciega", "Ciega, sordomuda", "Shakira", 0], ["ojos", "Ojos así", "Shakira", 0], ["tortura", "La tortura", "Shakira", 0], ["felicito", "Te felicito", "Shakira", 0], ["waka", "Waka Waka", "Shakira", 0], ["bicicleta", "La bicicleta", "Carlos Vives y Shakira", 0], ["suave", "Suave", "Luis Miguel", 0], ["sol", "Cuando calienta el sol", "Luis Miguel", 0], ["playa", "Cuando calienta el sol", "Luis Miguel", 0], ["incondicional", "La incondicional", "Luis Miguel", 0], ["bikini", "La chica del bikini azul", "Luis Miguel", 0], ["culpable", "Culpable o no", "Luis Miguel", 0], ["marchar", "Ahora te puedes marchar", "Luis Miguel", 0], ["despacito", "Despacito", "Luis Fonsi y Daddy Yankee", 0], ["gasolina", "Gasolina", "Daddy Yankee", 0], ["calma", "Con calma", "Daddy Yankee", 0], ["tusa", "Tusa", "Karol G y Nicki Minaj", 0], ["bichota", "Bichota", "Karol G", 0], ["bonito", "Me porto bonito", "Bad Bunny", 0], ["gente", "Mi gente", "J Balvin", 0], ["kuduro", "Danza Kuduro", "Don Omar", 0], ["bailando", "Bailando", "Enrique Iglesias", 0], ["héroe", "Héroe", "Enrique Iglesias", 0], ["vivir", "Vivir mi vida", "Marc Anthony", 0], ["reír", "Vivir mi vida", "Marc Anthony", 0], ["vida", "La vida es un carnaval", "Celia Cruz", 0], ["carnaval", "La vida es un carnaval", "Celia Cruz", 0], ["María", "María", "Ricky Martin", 0], ["vuelve", "Vuelve", "Ricky Martin", 0], ["copa", "La copa de la vida", "Ricky Martin", 0], ["mordidita", "La mordidita", "Ricky Martin", 0], ["camisa", "La camisa negra", "Juanes", 0], ["Dios", "A Dios le pido", "Juanes", 0], ["labios", "Labios compartidos", "Maná", 0], ["bar", "Clavado en un bar", "Maná", 0], ["mariposa", "Mariposa traicionera", "Maná", 0], ["torero", "Torero", "Chayanne", 0], ["señora", "Señora de las cuatro décadas", "Ricardo Arjona", 0], ["entra", "Entra en mi vida", "Sin Bandera", 0], ["tierra", "Mi tierra", "Gloria Estefan", 0], ["pez", "Burbujas de amor", "Juan Luis Guerra", 0], ["bilirrubina", "La bilirrubina", "Juan Luis Guerra", 0], ["macarena", "Macarena", "Los del Río", 0], ["aserejé", "Aserejé", "Las Ketchup", 0], ["bomba", "La bomba", "King Africa", 0], ["bamba", "La bamba", "Ritchie Valens", 0], ["vuela", "Vuela, vuela", "Magneto", 0], ["fiesta", "Fiesta pagana", "Mägo de Oz", 0], ["olvidarte", "Me cuesta tanto olvidarte", "Mecano", 0], ["luna", "Hijo de la luna", "Mecano", 0], ["destino", "La fuerza del destino", "Mecano", 0], ["chica", "Devuélveme a mi chica", "Hombres G", 0], ["Venecia", "Venecia", "Hombres G", 0], ["perderte", "Me dediqué a perderte", "Alejandro Fernández", 0], ["querida", "Querida", "Juan Gabriel", 0], ["triste", "El triste", "José José", 0], ["morir", "Vivir así es morir de amor", "Camilo Sesto", 0], ["escándalo", "Escándalo", "Raphael", 0], ["libre", "Libre", "Nino Bravo", 0], ["amigos", "Un millón de amigos", "Roberto Carlos", 0], ["historia", "Historia de un amor", "clásico del bolero", 0], ["bésame", "Bésame mucho", "clásico del bolero", 0], ["sabor", "Sabor a mí", "clásico del bolero", 0], ["rey", "El rey", "Vicente Fernández", 0], ["cielito", "Cielito lindo", "clásico mexicano", 0], ["rosa", "Rosa, rosa", "Sandro", 0], ["fuego", "Dame fuego", "Sandro", 0], ["vuelta", "Olvídame y pega la vuelta", "Pimpinela", 0], ["persiana", "Persiana americana", "Soda Stereo", 0], ["música", "De música ligera", "Soda Stereo", 0], ["furia", "En la ciudad de la furia", "Soda Stereo", 0], ["luz", "Luz de día", "Los Enanitos Verdes", 0], ["borracho", "Lamento boliviano", "Los Enanitos Verdes", 0], ["flaca", "Flaca", "Andrés Calamaro", 0], ["crímenes", "Crímenes perfectos", "Andrés Calamaro", 0], ["hoteles", "Demoliendo hoteles", "Charly García", 0], ["dinosaurios", "Los dinosaurios", "Charly García", 0], ["alegría", "Dale alegría a mi corazón", "Fito Páez", 0], ["muchacha", "Muchacha ojos de papel", "Almendra (Spinetta)", 0], ["horas", "Mil horas", "Los Abuelos de la Nada", 0], ["wadu", "Wadu wadu", "Virus", 0], ["mujer", "Mujer amante", "Rata Blanca", 0], ["matador", "Matador", "Los Fabulosos Cadillacs", 0], ["vasos", "Vasos vacíos", "Los Fabulosos Cadillacs", 0], ["loco", "Loco (Tu forma de ser)", "Los Auténticos Decadentes", 0], ["irresponsables", "Irresponsables", "Babasónicos", 0], ["mágica", "Ciudad mágica", "Tan Biónica", 0], ["tren", "Tren al sur", "Los Prisioneros", 0], ["bombón", "Bombón asesino", "Los Palmeras", 0], ["mentirosa", "Mentirosa", "Ráfaga", 0], ["arrepiento", "No me arrepiento de este amor", "Gilda", 0], ["fuiste", "Fuiste", "Gilda", 0], ["cordobés", "Soy cordobés", "Rodrigo", 0], ["mano", "La mano de Dios", "Rodrigo", 0], ["muchachos", "Muchachos", "La Mosca", 0], ["esperanza", "Color esperanza", "Diego Torres", 0], ["miénteme", "Miénteme", "Tini y María Becerra", 0], ["noche", "Noche de paz", "villancico", 0], ["love", "All You Need Is Love", "The Beatles", 1], ["yesterday", "Yesterday", "The Beatles", 1], ["help", "Help!", "The Beatles", 1], ["imagine", "Imagine", "John Lennon", 1], ["satisfaction", "(I Can't Get No) Satisfaction", "The Rolling Stones", 1], ["thriller", "Thriller", "Michael Jackson", 1], ["beat", "Beat It", "Michael Jackson", 1], ["Billie", "Billie Jean", "Michael Jackson", 1], ["prayer", "Like a Prayer", "Madonna", 1], ["material", "Material Girl", "Madonna", 1], ["girls", "Girls Just Want to Have Fun", "Cyndi Lauper", 1], ["queen", "Dancing Queen", "ABBA", 1], ["money", "Money, Money, Money", "ABBA", 1], ["mamma", "Mamma Mia", "ABBA", 1], ["champions", "We Are the Champions", "Queen", 1], ["rock", "We Will Rock You", "Queen", 1], ["heart", "Total Eclipse of the Heart", "Bonnie Tyler", 1], ["young", "Forever Young", "Alphaville", 1], ["dreams", "Sweet Dreams", "Eurythmics", 1], ["Africa", "Africa", "Toto", 1], ["jump", "Jump", "Van Halen", 1], ["summer", "Summer of '69", "Bryan Adams", 1], ["rain", "November Rain", "Guns N' Roses", 1], ["sweet", "Sweet Child O' Mine", "Guns N' Roses", 1], ["California", "Hotel California", "Eagles", 1], ["stand", "Stand by Me", "Ben E. King", 1], ["believe", "Believe", "Cher", 1], ["lover", "Wannabe", "Spice Girls", 1], ["baby", "...Baby One More Time", "Britney Spears", 1], ["oops", "Oops!... I Did It Again", "Britney Spears", 1], ["toxic", "Toxic", "Britney Spears", 1], ["hips", "Hips Don't Lie", "Shakira", 1], ["whenever", "Whenever, Wherever", "Shakira", 1], ["wonderwall", "Wonderwall", "Oasis", 1], ["yellow", "Yellow", "Coldplay", 1], ["crazy", "Crazy in Love", "Beyoncé", 1], ["halo", "Halo", "Beyoncé", 1], ["single", "Single Ladies", "Beyoncé", 1], ["umbrella", "Umbrella", "Rihanna", 1], ["diamonds", "Diamonds", "Rihanna", 1], ["tonight", "I Gotta Feeling", "The Black Eyed Peas", 1], ["poker", "Poker Face", "Lady Gaga", 1], ["bad", "Bad Romance", "Lady Gaga", 1], ["firework", "Firework", "Katy Perry", 1], ["angels", "Angels", "Robbie Williams", 1], ["party", "Party Rock Anthem", "LMFAO", 1], ["moves", "Moves Like Jagger", "Maroon 5", 1], ["someone", "Someone Like You", "Adele", 1], ["hello", "Hello", "Adele", 1], ["rolling", "Rolling in the Deep", "Adele", 1], ["happy", "Happy", "Pharrell Williams", 1], ["sorry", "Sorry", "Justin Bieber", 1], ["shape", "Shape of You", "Ed Sheeran", 1], ["Havana", "Havana", "Camila Cabello", 1], ["blinding", "Blinding Lights", "The Weeknd", 1], ["flowers", "Flowers", "Miley Cyrus", 1], ["llorarás", "Llorarás más de diez veces", "Leo Mattioli", 0], ["frente", "Con la frente en alto", "Karina", 0], ["enteré", "Ya me enteré", "Karina", 0], ["mentiroso", "Corazón mentiroso", "Karina", 0], ["valiente", "Corazón valiente", "Gilda", 0], ["paisaje", "Paisaje", "Gilda", 0], ["cerveza", "Una cerveza", "Ráfaga", 0], ["vino", "Quién se tomó todo el vino", "La Mona Jiménez", 0], ["faltes", "Nunca me faltes", "Antonio Ríos", 0], ["tanga", "Se te ve la tanga", "Damas Gratis", 0], ["manos", "Alza las manos", "Damas Gratis", 0], ["paso", "Tirate un paso", "Los Wachiturros", 0], ["florcita", "Su florcita", "Agrupación Marilyn", 0], ["zamba", "Zamba de mi esperanza", "folclore", 0], ["salvaje", "Amor salvaje", "Chaqueño Palavecino", 0], ["gracias", "Gracias a la vida", "Mercedes Sosa", 0], ["cambia", "Todo cambia", "Mercedes Sosa", 0], ["Alfonsina", "Alfonsina y el mar", "Mercedes Sosa", 0], ["pido", "Sólo le pido a Dios", "León Gieco", 0], ["temblor", "Cuando pase el temblor", "Soda Stereo", 0], ["suavemente", "Trátame suavemente", "Soda Stereo", 0], ["rezo", "Rezo por vos", "Charly García y Spinetta", 0], ["tecknicolor", "Mariposa tecknicolor", "Fito Páez", 0], ["después", "El amor después del amor", "Fito Páez", 0], ["solo", "Tan solo", "Los Piojos", 0], ["Alí", "Como Alí", "Los Piojos", 0], ["farolito", "El farolito", "Los Piojos", 0], ["ruleta", "Ruleta", "Los Piojos", 0], ["francés", "Un poco de amor francés", "Patricio Rey y sus Redonditos de Ricota", 0], ["libertad", "Hablando de la libertad", "La Renga", 0], ["spaghetti", "Spaghetti del rock", "Divididos", 0], ["caramelo", "Mi caramelo", "Bersuit Vergarabat", 0], ["cobranza", "Señor Cobranza", "Bersuit Vergarabat", 0], ["arrancacorazones", "Arrancacorazones", "Attaque 77", 0], ["gato", "Rock del gato", "Ratones Paranoicos", 0], ["intoxicado", "Intoxicado", "Viejas Locas", 0], ["vela", "Una vela", "Intoxicados", 0], ["pupilas", "Pupilas lejanas", "Los Pericos", 0], ["piratas", "Los piratas", "Los Auténticos Decadentes", 0], ["bicho", "Mal bicho", "Los Fabulosos Cadillacs", 0], ["kilómetros", "Kilómetros", "Los Caligaris", 0], ["melodía", "La melodía de Dios", "Tan Biónica", 0], ["diré", "Yo te diré", "Miranda!", 0], ["nueve", "A las nueve", "No Te Va Gustar", 0], ["chau", "Chau", "No Te Va Gustar", 0], ["olvides", "Hasta que me olvides", "Luis Miguel", 1], ["mesa", "Por debajo de la mesa", "Luis Miguel", 0], ["contigo", "Contigo en la distancia", "Luis Miguel", 0], ["distancia", "Contigo en la distancia", "Luis Miguel", 0], ["día", "El día que me quieras", "Luis Miguel", 0], ["quieras", "El día que me quieras", "Luis Miguel", 0], ["inolvidable", "Inolvidable", "Luis Miguel", 0], ["fría", "Fría como el viento", "Luis Miguel", 0], ["viento", "Fría como el viento", "Luis Miguel", 0], ["entrégate", "Entrégate", "Luis Miguel", 0], ["dormir", "Dormir contigo", "Luis Miguel", 0], ["decídete", "Decídete", "Luis Miguel", 0], ["amas", "Será que no me amas", "Luis Miguel", 0], ["quisiera", "Quisiera ser", "Alejandro Sanz", 0], ["nadie", "Cuando nadie me ve", "Alejandro Sanz", 1], ["viviendo", "Viviendo deprisa", "Alejandro Sanz", 0], ["deprisa", "Viviendo deprisa", "Alejandro Sanz", 0], ["persona", "Mi persona favorita", "Alejandro Sanz", 0], ["favorita", "Mi persona favorita", "Alejandro Sanz", 0], ["alma", "El alma al aire", "Alejandro Sanz", 0], ["aire", "El alma al aire", "Alejandro Sanz", 0], ["aprendiz", "Aprendiz", "Alejandro Sanz", 0], ["estoy", "Estoy aquí", "Shakira", 0], ["inevitable", "Inevitable", "Shakira", 0], ["moscas", "Moscas en la casa", "Shakira", 0], ["casa", "Moscas en la casa", "Shakira", 0], ["Madrid", "Te dejo Madrid", "Shakira", 0], ["rabiosa", "Rabiosa", "Shakira", 0], ["chantaje", "Chantaje", "Shakira y Maluma", 0], ["enamoré", "Me enamoré", "Shakira", 0], ["clandestino", "Clandestino", "Shakira y Maluma", 0], ["monotonía", "Monotonía", "Shakira y Ozuna", 0], ["pies", "Pies descalzos, sueños blancos", "Shakira", 0], ["descalzos", "Pies descalzos, sueños blancos", "Shakira", 0], ["sueños", "Pies descalzos, sueños blancos", "Shakira", 0], ["blancos", "Pies descalzos, sueños blancos", "Shakira", 0], ["antes", "Antes de las seis", "Shakira", 0], ["seis", "Antes de las seis", "Shakira", 0], ["extraño", "Te extraño, te olvido, te amo", "Ricky Martin", 0], ["olvido", "Te extraño, te olvido, te amo", "Ricky Martin", 0], ["amo", "Te extraño, te olvido, te amo", "Ricky Martin", 0], ["pégate", "Pégate", "Ricky Martin", 0], ["vente", "Vente pa' ca", "Ricky Martin y Maluma", 0], ["experiencia", "Experiencia religiosa", "Enrique Iglesias", 0], ["religiosa", "Experiencia religiosa", "Enrique Iglesias", 0], ["nunca", "Nunca te olvidaré", "Enrique Iglesias", 0], ["olvidaré", "Nunca te olvidaré", "Enrique Iglesias", 0], ["amarte", "Por amarte", "Enrique Iglesias", 0], ["enamorado", "Enamorado por primera vez", "Enrique Iglesias", 0], ["primera", "Enamorado por primera vez", "Enrique Iglesias", 0], ["lloraré", "Lloraré las penas", "David Bisbal", 0], ["penas", "Lloraré las penas", "David Bisbal", 0], ["ave", "Ave María", "David Bisbal", 0], ["bulería", "Bulería", "David Bisbal", 0], ["Salomé", "Salomé", "Chayanne", 0], ["tiempo", "Tiempo de vals", "Chayanne", 0], ["vals", "Tiempo de vals", "Chayanne", 0], ["dejaría", "Dejaría todo", "Chayanne", 0], ["siglo", "Un siglo sin ti", "Chayanne", 0], ["provócame", "Provócame", "Chayanne", 0], ["atado", "Atado a tu amor", "Chayanne", 1], ["rayando", "Rayando el sol", "Maná", 0], ["muelle", "En el muelle de San Blas", "Maná", 0], ["Blas", "En el muelle de San Blas", "Maná", 0], ["oye", "Oye mi amor", "Maná", 0], ["lloré", "Te lloré un río", "Maná", 0], ["río", "Te lloré un río", "Maná", 0], ["espinado", "Corazón espinado", "Santana y Maná", 0], ["volverte", "Volverte a ver", "Juanes", 1], ["fotografía", "Fotografía", "Juanes y Nelly Furtado", 0], ["enamora", "Me enamora", "Juanes", 1], ["mexicana", "Amor a la mexicana", "Thalía", 0], ["piel", "Piel morena", "Thalía", 0], ["morena", "Piel morena", "Thalía", 0], ["arrasando", "Arrasando", "Thalía", 0], ["importa", "A quién le importa", "Thalía", 0], ["abriendo", "Abriendo puertas", "Gloria Estefan", 0], ["puertas", "Abriendo puertas", "Gloria Estefan", 0], ["ojalá", "Ojalá que llueva café", "Juan Luis Guerra", 0], ["llueva", "Ojalá que llueva café", "Juan Luis Guerra", 0], ["café", "Ojalá que llueva café", "Juan Luis Guerra", 0], ["bachata", "Bachata rosa", "Juan Luis Guerra", 0], ["visa", "Visa para un sueño", "Juan Luis Guerra", 0], ["sueño", "Visa para un sueño", "Juan Luis Guerra", 0], ["pedir", "A pedir su mano", "Juan Luis Guerra", 1], ["gota", "La gota fría", "Carlos Vives", 0], ["volví", "Volví a nacer", "Carlos Vives", 0], ["nacer", "Volví a nacer", "Carlos Vives", 0], ["fruta", "Fruta fresca", "Carlos Vives", 0], ["fresca", "Fruta fresca", "Carlos Vives", 0], ["valió", "Valió la pena", "Marc Anthony", 0], ["pena", "Valió la pena", "Marc Anthony", 0], ["negra", "La negra tiene tumbao", "Celia Cruz", 0], ["tumbao", "La negra tiene tumbao", "Celia Cruz", 0], ["quimbara", "Quimbara", "Celia Cruz", 0], ["provenza", "Provenza", "Karol G", 0], ["tití", "Tití me preguntó", "Bad Bunny", 0], ["preguntó", "Tití me preguntó", "Bad Bunny", 0], ["callaíta", "Callaíta", "Bad Bunny", 0], ["perreo", "Yo perreo sola", "Bad Bunny", 0], ["sola", "Yo perreo sola", "Bad Bunny", 0], ["dákiti", "Dákiti", "Bad Bunny y Jhay Cortez", 0], ["Hawái", "Hawái", "Maluma", 0], ["felices", "Felices los 4", "Maluma", 0], ["taki", "Taki Taki", "DJ Snake, Selena Gomez, Ozuna y Cardi B", 0], ["pepas", "Pepas", "Farruko", 0], ["rakata", "Rakata", "Wisin y Yandel", 0], ["travesuras", "Travesuras", "Nicky Jam", 0], ["ginza", "Ginza", "J Balvin", 0], ["robarte", "Robarte un beso", "Carlos Vives y Sebastián Yatra", 0], ["beso", "Robarte un beso", "Carlos Vives y Sebastián Yatra", 0], ["criminal", "Criminal", "Natti Natasha y Ozuna", 0], ["échame", "Échame la culpa", "Luis Fonsi y Demi Lovato", 0], ["culpa", "Échame la culpa", "Luis Fonsi y Demi Lovato", 0], ["súbeme", "Súbeme la radio", "Enrique Iglesias", 0], ["radio", "Súbeme la radio", "Enrique Iglesias", 0], ["amanecer", "Hasta el amanecer", "Nicky Jam", 0], ["perdón", "El perdón", "Nicky Jam y Enrique Iglesias", 0], ["sobredosis", "Sobredosis", "Romeo Santos y Ozuna", 0], ["propuesta", "Propuesta indecente", "Romeo Santos", 0], ["indecente", "Propuesta indecente", "Romeo Santos", 0], ["obsesión", "Obsesión", "Aventura", 0], ["dile", "Dile", "Don Omar", 0], ["salió", "Salió el sol", "Don Omar", 0], ["atrévete", "Atrévete-te-te", "Calle 13", 0], ["rico", "Vida de rico", "Camilo", 0], ["tutu", "Tutu", "Camilo y Pedro Capó", 0], ["traicionera", "Traicionera", "Sebastián Yatra", 0], ["atreves", "Cómo te atreves", "Morat", 0], ["darte", "Darte un beso", "Prince Royce", 0], ["quédate", "Quédate", "Quevedo y Bizarrap", 0], ["cupido", "Cupido", "Tini", 0], ["disciplina", "Disciplina", "Lali", 0], ["Adán", "Adán y Eva", "Paulo Londra", 0], ["Eva", "Adán y Eva", "Paulo Londra", 0], ["nena", "Nena maldición", "Paulo Londra", 0], ["maldición", "Nena maldición", "Paulo Londra", 0], ["morocha", "La morocha", "Luck Ra y BM", 0], ["goteo", "Goteo", "Duki", 0], ["nosotros", "Entre nosotros", "Tiago PZK y Lit Killah", 0], ["perdido", "Se me ha perdido un corazón", "Gilda", 0], ["ocho", "Ocho cuarenta", "Rodrigo", 0], ["cuarenta", "Ocho cuarenta", "Rodrigo", 0], ["besos", "Fueron tus besos", "Rodrigo", 0], ["olvidarla", "Cómo olvidarla", "Rodrigo", 0], ["clasificado", "Amor clasificado", "Rodrigo", 0], ["voló", "Y voló voló", "Rodrigo", 0], ["suavecita", "La suavecita", "Los Palmeras", 0], ["pobre", "Pobre corazón", "Ke Personajes", 0], ["penumbras", "Penumbras", "Sandro", 0], ["quiero", "Quiero llenarme de ti", "Sandro", 0], ["llenarme", "Quiero llenarme de ti", "Sandro", 0], ["trigal", "Trigal", "Sandro", 0], ["olvidó", "Ella ya me olvidó", "Leonardo Favio", 0], ["mía", "Fuiste mía un verano", "Leonardo Favio", 0], ["verano", "Fuiste mía un verano", "Leonardo Favio", 0], ["felicidad", "La felicidad", "Palito Ortega", 0], ["tucumana", "Luna tucumana", "Atahualpa Yupanqui", 0], ["Catamarca", "Paisaje de Catamarca", "folclore", 0], ["kilómetro", "Kilómetro 11", "folclore", 0], ["merceditas", "Merceditas", "Ramona Galarza", 0], ["volver", "Volver", "Carlos Gardel", 0], ["cabeza", "Por una cabeza", "Carlos Gardel", 0], ["caminito", "Caminito", "tango", 0], ["Buenos", "Mi Buenos Aires querido", "Carlos Gardel", 0], ["Aires", "Mi Buenos Aires querido", "Carlos Gardel", 0], ["querido", "Mi Buenos Aires querido", "Carlos Gardel", 0], ["naranjo", "Naranjo en flor", "tango", 0], ["flor", "Naranjo en flor", "tango", 0], ["prófugos", "Prófugos", "Soda Stereo", 0], ["signos", "Signos", "Soda Stereo", 0], ["tres", "Té para tres", "Soda Stereo", 0], ["personal", "Nada personal", "Soda Stereo", 0], ["revólver", "Ella usó mi cabeza como un revólver", "Soda Stereo", 0], ["caníbales", "Entre caníbales", "Soda Stereo", 0], ["puente", "Puente", "Gustavo Cerati", 0], ["adiós", "Adiós", "Gustavo Cerati", 0], ["yendo", "Yendo de la cama al living", "Charly García", 0], ["cama", "Yendo de la cama al living", "Charly García", 0], ["living", "Yendo de la cama al living", "Charly García", 0], ["pegando", "Nos siguen pegando abajo", "Charly García", 0], ["revolución", "Cerca de la revolución", "Charly García", 0], ["inconsciente", "Inconsciente colectivo", "Charly García", 0], ["colectivo", "Inconsciente colectivo", "Charly García", 0], ["circo", "Circo beat", "Fito Páez", 0], ["vestido", "Un vestido y un amor", "Fito Páez", 0], ["rodar", "A rodar mi vida", "Fito Páez", 0], ["costumbres", "Costumbres argentinas", "Los Abuelos de la Nada", 0], ["argentinas", "Costumbres argentinas", "Los Abuelos de la Nada", 0], ["miel", "Una luna de miel en la mano", "Virus", 0], ["entrega", "Pronta entrega", "Virus", 0], ["muralla", "La muralla verde", "Los Enanitos Verdes", 0], ["verde", "La muralla verde", "Los Enanitos Verdes", 0], ["viejas", "Tus viejas cartas", "Los Enanitos Verdes", 0], ["cartas", "Tus viejas cartas", "Los Enanitos Verdes", 0], ["paloma", "Paloma", "Andrés Calamaro", 0], ["Verónica", "Media Verónica", "Andrés Calamaro", 0], ["enfermedad", "Mi enfermedad", "Andrés Calamaro", 0], ["documentos", "Sin documentos", "Los Rodríguez", 0], ["juguetes", "Juguetes perdidos", "Patricio Rey y sus Redonditos de Ricota", 0], ["perdidos", "Juguetes perdidos", "Patricio Rey y sus Redonditos de Ricota", 0], ["sencillamente", "Sencillamente", "Bersuit Vergarabat", 0], ["pacto", "Un pacto", "Bersuit Vergarabat", 0], ["argentinidad", "La argentinidad al palo", "Bersuit Vergarabat", 0], ["palo", "La argentinidad al palo", "Bersuit Vergarabat", 0], ["atardecer", "Al atardecer", "Los Piojos", 0], ["muévelo", "Muévelo", "Los Piojos", 0], ["sentaría", "Yo no me sentaría en tu mesa", "Los Fabulosos Cadillacs", 0], ["Carmela", "Carmela", "Los Fabulosos Cadillacs", 0], ["hacelo", "Hacelo por mí", "Attaque 77", 0], ["águilas", "Donde las águilas se atreven", "Attaque 77", 0], ["gustas", "Me gustas mucho", "Viejas Locas", 1], ["quise", "Nunca quise", "Intoxicados", 0], ["párate", "Párate y mira", "Los Pericos", 0], ["pijamas", "Pijamas", "Babasónicos", 0], ["calientes", "Los calientes", "Babasónicos", 0], ["prisionero", "Prisionero", "Miranda!", 0], ["misterioso", "Tu misterioso alguien", "Miranda!", 0], ["enamorada", "Enamorada", "Miranda!", 0], ["arruinarse", "Arruinarse", "Tan Biónica", 0], ["noches", "Por mil noches", "Airbag", 0], ["Damián", "Yendo a la casa de Damián", "El Cuarteto de Nos", 0], ["pasos", "Pasos al costado", "Turf", 0], ["costado", "Pasos al costado", "Turf", 0], ["casanova", "Casanova", "Turf", 0], ["mono", "El mono relojero", "Kapanga", 0], ["relojero", "El mono relojero", "Kapanga", 0], ["guapas", "Guapas", "Bandana", 0], ["hey", "Hey Jude", "The Beatles", 1], ["Jude", "Hey Jude", "The Beatles", 1], ["twist", "Twist and Shout", "The Beatles", 1], ["shout", "Twist and Shout", "The Beatles", 1], ["livin", "Livin' on a Prayer", "Bon Jovi", 1], ["wake", "Wake Me Up", "Avicii", 1], ["stop", "Don't Stop Believin'", "Journey", 1], ["believin", "Don't Stop Believin'", "Journey", 1], ["survive", "I Will Survive", "Gloria Gaynor", 1], ["YMCA", "YMCA", "Village People", 1], ["gangnam", "Gangnam Style", "PSY", 1], ["style", "Gangnam Style", "PSY", 1], ["Barbie", "Barbie Girl", "Aqua", 1], ["girl", "Barbie Girl", "Aqua", 1], ["zombie", "Zombie", "The Cranberries", 1], ["losing", "Losing My Religion", "R.E.M.", 1], ["religion", "Losing My Religion", "R.E.M.", 1], ["breath", "Every Breath You Take", "The Police", 1], ["speak", "Don't Speak", "No Doubt", 1], ["torn", "Torn", "Natalie Imbruglia", 1], ["complicated", "Complicated", "Avril Lavigne", 1], ["viva", "Viva la Vida", "Coldplay", 1], ["fix", "Fix You", "Coldplay", 1], ["somebody", "Somebody That I Used to Know", "Gotye", 1], ["shallow", "Shallow", "Lady Gaga y Bradley Cooper", 1], ["dance", "Dance Monkey", "Tones and I", 1], ["monkey", "Dance Monkey", "Tones and I", 1], ["levitating", "Levitating", "Dua Lipa", 1], ["uptown", "Uptown Funk", "Mark Ronson y Bruno Mars", 1], ["funk", "Uptown Funk", "Mark Ronson y Bruno Mars", 1], ["cheap", "Cheap Thrills", "Sia", 1], ["thrills", "Cheap Thrills", "Sia", 1], ["loud", "Thinking Out Loud", "Ed Sheeran", 1], ["perfect", "Perfect", "Ed Sheeran", 1], ["radioactive", "Radioactive", "Imagine Dragons", 1], ["believer", "Believer", "Imagine Dragons", 1], ["counting", "Counting Stars", "OneRepublic", 1], ["stars", "Counting Stars", "OneRepublic", 1], ["roar", "Roar", "Katy Perry", 1], ["wrecking", "Wrecking Ball", "Miley Cyrus", 1], ["ball", "Wrecking Ball", "Miley Cyrus", 1], ["call", "Call Me Maybe", "Carly Rae Jepsen", 1], ["maybe", "Call Me Maybe", "Carly Rae Jepsen", 1], ["Waterloo", "Waterloo", "ABBA", 1], ["gimme", "Gimme! Gimme! Gimme!", "ABBA", 1], ["Fernando", "Fernando", "ABBA", 1], ["bites", "Another One Bites the Dust", "Queen", 1], ["dust", "Another One Bites the Dust", "Queen", 1], ["break", "I Want to Break Free", "Queen", 1], ["free", "I Want to Break Free", "Queen", 1], ["highway", "Highway to Hell", "AC/DC", 1], ["hell", "Highway to Hell", "AC/DC", 1], ["final", "The Final Countdown", "Europe", 1], ["countdown", "The Final Countdown", "Europe", 1], ["eye", "Eye of the Tiger", "Survivor", 1], ["tiger", "Eye of the Tiger", "Survivor", 1], ["footloose", "Footloose", "Kenny Loggins", 1], ["virgin", "Like a Virgin", "Madonna", 1], ["rhythm", "Rhythm Is a Dancer", "Snap!", 1], ["dancer", "Rhythm Is a Dancer", "Snap!", 1], ["blue", "Blue (Da Ba Dee)", "Eiffel 65", 1], ["saturday", "Saturday Night", "Whigfield", 1], ["night", "Saturday Night", "Whigfield", 1], ["coco", "Coco Jamboo", "Mr. President", 1], ["jamboo", "Coco Jamboo", "Mr. President", 1], ["scrubs", "No Scrubs", "TLC", 1], ["always", "I Will Always Love You", "Whitney Houston", 1], ["everybody", "Everybody (Backstreet's Back)", "Backstreet Boys", 1], ["backstreet", "Everybody (Backstreet's Back)", "Backstreet Boys", 1], ["bye", "Bye Bye Bye", "NSYNC", 1], ["genie", "Genie in a Bottle", "Christina Aguilera", 1], ["bottle", "Genie in a Bottle", "Christina Aguilera", 1], ["lady", "Lady Marmalade", "Christina Aguilera y otras", 1], ["marmalade", "Lady Marmalade", "Christina Aguilera y otras", 1], ["soul", "Hey, Soul Sister", "Train", 1], ["sister", "Hey, Soul Sister", "Train", 1], ["telephone", "Telephone", "Lady Gaga y Beyoncé", 1], ["paparazzi", "Paparazzi", "Lady Gaga", 1], ["Alejandro", "Alejandro", "Lady Gaga", 1], ["stay", "Stay with Me", "Sam Smith", 1], ["chandelier", "Chandelier", "Sia", 1], ["titanium", "Titanium", "David Guetta y Sia", 1], ["shake", "Shake It Off", "Taylor Swift", 1], ["story", "Love Story", "Taylor Swift", 1], ["grenade", "Grenade", "Bruno Mars", 1], ["smooth", "Smooth Criminal", "Michael Jackson", 1], ["black", "Black or White", "Michael Jackson", 1], ["white", "Black or White", "Michael Jackson", 1], ["isla", "La Isla Bonita", "Madonna", 0], ["bonita", "La Isla Bonita", "Madonna", 0], ["Caroline", "Sweet Caroline", "Neil Diamond", 1], ["born", "Born to Be Wild", "Steppenwolf", 1], ["wild", "Born to Be Wild", "Steppenwolf", 1], ["Jack", "Hit the Road Jack", "Ray Charles", 1], ["smoke", "Smoke on the Water", "Deep Purple", 1], ["water", "Smoke on the Water", "Deep Purple", 1], ["sunday", "Sunday Bloody Sunday", "U2", 1], ["bloody", "Sunday Bloody Sunday", "U2", 1], ["beautiful", "Beautiful Day", "U2", 1], ["day", "Beautiful Day", "U2", 1], ["bailamos", "Bailamos", "Enrique Iglesias", 0], ["llorar", "La vida es un carnaval", "Celia Cruz", 0], ["bailar", "Vivir mi vida", "Marc Anthony", 0], ["bamboléo", "Bamboléo", "Gipsy Kings", 0], ["guantanamera", "Guantanamera", "clásico cubano", 0], ["malamente", "Malamente", "Rosalía", 0], ["despechá", "Despechá", "Rosalía", 0], ["tequila", "Tequila", "The Champs", 0], ["Jolene", "Jolene", "Dolly Parton", 1], ["Roxanne", "Roxanne", "The Police", 1], ["Gloria", "Gloria", "Laura Branigan", 1], ["respect", "Respect", "Aretha Franklin", 1], ["hallelujah", "Hallelujah", "Leonard Cohen", 1], ["Valerie", "Valerie", "Amy Winehouse", 1], ["rehab", "Rehab", "Amy Winehouse", 1], ["chiquitita", "Chiquitita", "ABBA", 0], ["volare", "Volare", "Gipsy Kings", 0], ["ella", "Ella y yo", "Aventura y Don Omar", 0], ["yo", "Ella y yo", "Aventura y Don Omar", 0], ["amigo", "Ella y yo", "Aventura y Don Omar", 0], ["diabla", "Pobre diabla", "Don Omar", 0], ["angelito", "Angelito", "Don Omar", 0], ["taboo", "Taboo", "Don Omar", 0], ["diva", "Virtual Diva", "Don Omar", 0], ["bandoleros", "Bandoleros", "Don Omar y Tego Calderón", 0], ["conteo", "Conteo", "Don Omar", 0], ["modas", "Ella no sigue modas", "Don Omar y Juan Magán", 0], ["zumba", "Zumba", "Don Omar", 0], ["pasó", "Lo que pasó, pasó", "Daddy Yankee", 0], ["rompe", "Rompe", "Daddy Yankee", 0], ["limbo", "Limbo", "Daddy Yankee", 0], ["emergencia", "Llamado de emergencia", "Daddy Yankee", 0], ["shaky", "Shaky Shaky", "Daddy Yankee", 0], ["dura", "Dura", "Daddy Yankee", 0], ["impacto", "Impacto", "Daddy Yankee", 0], ["pose", "Pose", "Daddy Yankee", 0], ["despedida", "La despedida", "Daddy Yankee", 0], ["machucando", "Machucando", "Daddy Yankee", 0], ["mayor", "Mayor que yo", "Daddy Yankee, Don Omar, Wisin y Yandel", 0], ["algo", "Algo me gusta de ti", "Wisin y Yandel", 0], ["abusadora", "Abusadora", "Wisin y Yandel", 0], ["pam", "Pam pam", "Wisin y Yandel", 0], ["movimiento", "Sexy movimiento", "Wisin y Yandel", 0], ["mírala", "Mírala bien", "Wisin y Yandel", 0], ["llamé", "Llamé pa' verte", "Wisin y Yandel", 0], ["tentando", "Me estás tentando", "Wisin y Yandel", 0], ["síguelo", "Síguelo", "Wisin y Yandel", 0], ["candy", "Candy", "Plan B", 0]];
+const $=id=>document.getElementById(id);
+const card=$('card'),word=$('word'),count=$('count'),lang=$('lang'),song=$('song'),hintb=$('hintb'),sheet=$('sheet');
+let st={deck:[],i:-1};
+function shuffle(n){const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function spUrl(d){return 'https://open.spotify.com/search/'+encodeURIComponent(d[1]+' '+(/^(clásico|folclore|tango|villancico)/.test(d[2])?'':d[2]))}
+function cap(w){return w.charAt(0).toUpperCase()+w.slice(1)}
+function render(anim){
+  song.hidden=true;hintb.textContent='Solicitar pista';
+  if(st.i<0){lang.hidden=true;hintb.hidden=true;word.textContent='¡Dale!';count.textContent='';return}
+  const d=DATA[st.deck[st.i]];
+  word.textContent=cap(d[0]);lang.hidden=!d[3];hintb.hidden=false;
+  $('songT').textContent=d[1]+' · '+d[2];$('sp').href=spUrl(d);
+  count.textContent=(st.i+1)+' / '+st.deck.length;
+  if(anim){card.classList.remove('in');void card.offsetWidth;card.classList.add('in')}
+}
+function next(){
+  st.i++;
+  if(st.i>=st.deck.length){st.deck=shuffle(DATA.length);st.i=0}
+  render(true);save();
+  try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}
+}
+function save(){try{localStorage.setItem('mic-st2',JSON.stringify(st))}catch(e){}}
+function start(d){
+  let s=d&&d.deck?d:null;
+  if(!s){try{s=JSON.parse(localStorage.getItem('mic-st2')||'null')}catch(e){}}
+  if(s&&Array.isArray(s.deck)&&s.deck.length===DATA.length)st=s;else st={deck:shuffle(DATA.length),i:-1,score:s&&s.score||null};
+  if(st.score&&!Array.isArray(st.score.p))st.score=null;
+  render(false);
+}
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const esc0=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ORD=DATA.map((d,i)=>i).sort((a,b)=>norm(DATA[a][0]).localeCompare(norm(DATA[b][0])));
+function drawList(){const q=norm($('q').value.trim());const ix=ORD.filter(i=>!q||norm(DATA[i][0]).includes(q));$('none').hidden=ix.length>0;$('list').innerHTML=ix.map(i=>{const d=DATA[i];return '<li><b>'+esc0(cap(d[0]))+'</b>'+(d[3]?' <em>en inglés</em>':'')+'<span>'+esc0(d[1])+' · '+esc0(d[2])+'</span><a class="lp" target="_blank" rel="noopener" href="'+esc0(spUrl(d))+'" aria-label="Escuchar en Spotify">Spotify</a></li>'}).join('')}
+$('q').addEventListener('input',drawList);drawList();
+window.claude?.hot?.snapshot?.(()=>st);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+card.addEventListener('click',next);
+$('next').addEventListener('click',next);
+const tog=e=>{e.stopPropagation();song.hidden=!song.hidden;hintb.textContent=song.hidden?'Solicitar pista':'Ocultar pista'};hintb.addEventListener('click',tog);$('sp').addEventListener('click',e=>e.stopPropagation());hintb.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tog(e)}});
+$('open').addEventListener('click',()=>{sheet.hidden=false;$('q').value='';drawList();$('q').focus()});
+$('close').addEventListener('click',()=>{sheet.hidden=true});
+addEventListener('keydown',e=>{if(e.key==='Escape'){sheet.hidden=true;sc.hidden=true}});
+const sc=$('score'),rowsEl=$('rows');
+let draft={m:'eq',n:2};
+function tally(p){
+  if(!p)return '<span class="z">Sin puntos todavía</span>';
+  const L=[[4,4,4,30],[4,4,30,4],[30,4,30,30],[4,30,30,30],[4,30,30,4]];let h='';
+  for(let g=0;g<Math.ceil(p/5);g++){const k=Math.min(5,p-g*5);h+='<svg viewBox="0 0 34 34" aria-hidden="true">'+L.slice(0,k).map((l,i)=>'<line'+(i===4?' class="d"':'')+' x1="'+l[0]+'" y1="'+l[1]+'" x2="'+l[2]+'" y2="'+l[3]+'"/>').join('')+'</svg>'}
+  return h;
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function drawSetup(){
+  $('mode').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===draft.m));
+  $('nlab').textContent=draft.m==='eq'?'¿Cuántos equipos?':'¿Cuántas personas?';
+  $('nOut').textContent=draft.n;
+}
+function drawBoard(){
+  const S=st.score;const max=Math.max(...S.p.map(x=>x.pts));
+  rowsEl.innerHTML=S.p.map((x,i)=>'<div class="row'+(max>0&&x.pts===max?' lead':'')+'"><input id="nm'+i+'" data-i="'+i+'" value="'+esc(x.name)+'" aria-label="Nombre"><div class="pts" id="pt'+i+'">'+x.pts+'</div><div class="tally" id="ta'+i+'">'+tally(x.pts)+'</div><div class="st"><button data-i="'+i+'" data-d="-1" aria-label="Restar un punto">−1</button><button class="plus" data-i="'+i+'" data-d="1" aria-label="Sumar un punto">+1</button></div></div>').join('');
+}
+function showScore(){$('setup').hidden=!!st.score;$('board').hidden=!st.score;$('ask').hidden=true;if(st.score)drawBoard();else drawSetup()}
+$('openS').addEventListener('click',()=>{sc.hidden=false;showScore()});
+$('closeS').addEventListener('click',()=>{sc.hidden=true});
+$('mode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;draft.m=b.dataset.m;if(draft.m==='pe'&&draft.n<2)draft.n=2;drawSetup()});
+$('minusN').addEventListener('click',()=>{draft.n=Math.max(2,draft.n-1);drawSetup()});
+$('plusN').addEventListener('click',()=>{draft.n=Math.min(20,draft.n+1);drawSetup()});
+$('go').addEventListener('click',()=>{const w=draft.m==='eq'?'Equipo ':'Jugador ';st.score={m:draft.m,p:Array.from({length:draft.n},(_,i)=>({name:w+(i+1),pts:0}))};save();showScore()});
+rowsEl.addEventListener('click',e=>{const b=e.target.closest('button[data-d]');if(!b)return;const x=st.score.p[+b.dataset.i];x.pts=Math.max(0,x.pts+(+b.dataset.d));save();drawBoard();try{navigator.vibrate&&navigator.vibrate(10)}catch(_){}});
+rowsEl.addEventListener('input',e=>{const i=e.target.dataset.i;if(i==null)return;st.score.p[+i].name=e.target.value.slice(0,30);save()});
+let pend=null;
+let sureT=0;const nd=$('newDeck');
+nd.addEventListener('click',()=>{
+  if(!nd.classList.contains('sure')){nd.classList.add('sure');nd.textContent='¿Seguro? Tocá de nuevo para mezclar';clearTimeout(sureT);sureT=setTimeout(()=>{nd.classList.remove('sure');nd.textContent='Empezar juego nuevo'},3500);return}
+  clearTimeout(sureT);nd.classList.remove('sure');nd.textContent='Empezar juego nuevo';
+  st.deck=shuffle(DATA.length);st.i=-1;render(false);save();
+  word.textContent='¡Mezclado!';
+});
+function ask(txt,fn){pend=fn;$('askT').textContent=txt;$('ask').hidden=false}
+$('zero').addEventListener('click',()=>ask('¿Ponemos todos los puntos en cero?',()=>{st.score.p.forEach(x=>x.pts=0)}));
+$('newG').addEventListener('click',()=>ask('¿Armamos equipos nuevos? Se borran los puntos.',()=>{draft={m:st.score.m,n:st.score.p.length};st.score=null}));
+$('yes').addEventListener('click',()=>{pend&&pend();pend=null;save();showScore()});
+$('no').addEventListener('click',()=>{pend=null;$('ask').hidden=true});
+
+}
+</script>
+</body>
+</html>
