@@ -645,7 +645,7 @@ const endDrag=()=>{drag=null};cv.addEventListener("pointerup",endDrag);cv.addEve
 addEventListener("keydown",e=>{if(e.target.matches("input,select"))return;const k=e.key.toLowerCase();if((e.ctrlKey||e.metaKey)&&k==="z"){e.preventDefault();e.shiftKey?doRedo():doUndo();return}if((e.ctrlKey||e.metaKey)&&k==="y"){e.preventDefault();doRedo();return}const map={b:"pen",e:"erase",g:"fill",i:"pick",r:"swap",m:"move"};if(map[k]&&!(k==="m"&&!src)){st.tool=map[k];syncUI()}if(k==="escape")closeDlg()});
 
 /* ---- carga ---- */
-function setSrc(s,sample){snap();st.zoom=1;st.ox=0;st.oy=0;if(s&&!sample){Object.assign(st,ADJ0,{samp:"avg",vz:1});st.on=PAL.map(()=>true)}src=s;isSample=sample;edits=new Map();st.tool=s?"move":"pen";thumb();syncUI();build()}
+function setSrc(s,sample){snap();st.zoom=1;st.ox=0;st.oy=0;if(s&&!sample){Object.assign(st,ADJ0,{samp:"avg",vz:1,ori:"sq",w:32,h:32});st.on=PAL.map(()=>true)}src=s;isSample=sample;edits=new Map();st.tool=s?"move":"pen";thumb();syncUI();build()}
 function loadFile(f){if(!f)return;if(!/^image\//.test(f.type)){msg("Ese archivo no es una imagen.");return}const url=URL.createObjectURL(f),im=new Image();im.onload=()=>{URL.revokeObjectURL(url);setSrc(prescale(im),false)};im.onerror=()=>{URL.revokeObjectURL(url);$("srcNote").textContent="No pude leer esa imagen. Probá con JPG, PNG o WebP."};im.src=url}
 $("file").addEventListener("change",e=>{loadFile(e.target.files[0]);e.target.value=""});
 $("cBlank").addEventListener("click",()=>setSrc(null,false));
@@ -782,7 +782,7 @@ function idDraw(){const G=$("idG");G.textContent="";if(!ideas.length){const d=do
   pic.addEventListener("click",open);row.children[0].addEventListener("click",open);
   const del=row.children[1];del.addEventListener("click",()=>{if(!del._s){del._s=1;del.textContent="¿Seguro?";setTimeout(()=>{del._s=0;del.textContent="Borrar"},2500);return}ideas=ideas.filter(x=>x!==it);idSave();idDraw();idMsg("Idea borrada.")});G.append(a)}}
 const idImg=u=>new Promise((ok,no)=>{const m=new Image();m.onload=()=>ok(m);m.onerror=no;m.src=u});
-async function idPhoto(u){const m=await idImg(u);snap();Object.assign(st,ADJ0,{zoom:1,ox:0,oy:0,samp:"avg",tool:"none"});src=prescale(m);isSample=false;edits=new Map();thumb();syncUI();build()}
+async function idPhoto(u){const m=await idImg(u);snap();Object.assign(st,ADJ0,{zoom:1,ox:0,oy:0,samp:"avg",tool:"move",ori:"sq",w:32,h:32});src=prescale(m);isSample=false;edits=new Map();thumb();syncUI();build()}
 /* lee un PNG descargado de Ladrillito y recupera el mosaico ficha por ficha */
 async function idRead(file){const u=URL.createObjectURL(file);try{const m=await idImg(u),iw=m.naturalWidth,ih=m.naturalHeight,c=mk(iw,ih),g=c.getContext("2d",{willReadFrequently:true});g.drawImage(m,0,0);
   const near=(d,i,r,q,b)=>Math.abs(d[i]-r)+Math.abs(d[i+1]-q)+Math.abs(d[i+2]-b)<24;
