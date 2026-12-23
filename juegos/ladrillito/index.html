@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ladrillito · Foto a bloques</title>
-<meta name="claude:search" content="Editor en español para convertir una foto en un mosaico de bloques estilo pixel art o dibujar uno propio como en un paint. Se elige la resolución en pestañas cuadrado, vertical u horizontal (de 32×32 a 128×128), placa común o con marco, filtros, efectos y paleta de colores. Herramientas de lápiz, borrador, balde, gotero y simetría. Descarga instrucciones PDF para imprimir con un número en cada bloque, plano numerado PNG y láminas para colorear, y genera un código para reabrir el mosaico. Cabecera amarilla, mosaico sobre una placa con tachos y vista previa en cada filtro.">
+<meta name="claude:search" content="Editor en español para convertir una foto en un mosaico de bloques estilo pixel art o dibujar uno propio como en un paint. Se elige la resolución en pestañas cuadrado, vertical u horizontal (de 32×32 a 128×128), placa común o con marco, filtros, efectos y paleta de colores. Herramientas de lápiz, borrador, balde, gotero y simetría. Descarga instrucciones PDF para imprimir con un número en cada bloque, plano numerado PNG y láminas para colorear, y genera un código para reabrir el mosaico. Tiene una galería de próximas ideas para guardar y reabrir diseños. Mosaico sobre una placa con tachos y vista previa en cada filtro.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400..900&family=Archivo+Black&family=Archivo:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: taller de armado, preciso y juguetón
    IDEA: la mesa donde se arma un kit de bloques
    PICTURE: el mosaico apoyado sobre una placa base con tachos
-   COLOUR and TYPE: amarillo de cabecera y selección, rojo para la acción principal; Rubik
+   COLOUR and TYPE: amarillo para lo elegido, rojo para la acción principal; Rubik
    LAYOUT: pasos al costado, herramientas en riel, mosaico al centro, datos abajo */
 :root{color-scheme:light dark;--bg:light-dark(#d5d9db,#15171a);--stud:light-dark(#e2e5e7,#1f2226);--studsh:light-dark(#b9bfc3,#0b0c0e);--ink:light-dark(#17181a,#f3f3f1);--mut:light-dark(#565b61,#a9afb6);--pan:light-dark(#fff,#212428);--chip:light-dark(#eff1f2,#2e3238);--line:light-dark(#d9dde0,#3d4249);--edge:light-dark(#c3c9cd,#16181b);--red:#d7262b;--redd:#9c1317;--yel:#ffcb05;--yeld:#cc9f00;--yi:#17181a;--foc:light-dark(#0055bf,#8cc0ff)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -23,17 +23,30 @@ button,select,input{font:inherit;color:inherit}
 button{-webkit-tap-highlight-color:transparent}
 :focus-visible{outline:3px solid var(--foc);outline-offset:2px}
 
-/* cabecera */
-.hd{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:12px max(20px,env(safe-area-inset-left,0px));background:var(--yel);color:var(--yi);box-shadow:inset 0 -5px 0 var(--yeld)}
-.hd>svg{width:46px;height:46px;flex:none}.hd h1{font-size:30px;font-weight:900;letter-spacing:-.025em}.hd p{margin:1px 0 0;font-size:14px;line-height:1.3;color:#3d3200}
-.codebar{margin:0 0 5px auto;display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
-.codebar input{width:270px;min-height:44px;padding:0 14px;border:0;border-radius:10px;background:#fff;color:#17181a;font-size:16px}
-.codebar input::placeholder{color:#666}.codebar .b{background:#17181a;color:#fff;box-shadow:0 3px 0 #6b5400;font-weight:700;min-height:44px;padding:0 18px}
-.codebar span{font-size:13px;font-weight:600;flex-basis:100%;text-align:right}.codebar span:empty{display:none}
+/* marca, arriba del panel */
+.brand{display:grid;grid-template-columns:52px minmax(0,1fr);gap:4px 13px;align-items:center;padding:18px 0 20px;border-bottom:1px solid var(--line)}
+.brand>svg{width:52px;height:52px}.brand h1{font-size:31px;font-weight:900;letter-spacing:-.025em}.brand p{margin:2px 0 0;font-size:13px;line-height:1.35;color:var(--mut)}
+#ideasB{grid-column:1/-1;margin-top:14px;min-height:48px;display:flex;align-items:center;justify-content:center;gap:9px;font-size:15px;font-weight:700}
+#ideasB svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#ideasB b{min-width:26px;padding:2px 7px;border-radius:13px;background:var(--red);color:#fff;font-size:13px;text-align:center}#ideasB b:empty{display:none}
+.codebar{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px}
+.codebar input{flex:1;width:0;min-height:44px;padding:0 13px;border:0;border-radius:9px;background:var(--chip);box-shadow:inset 0 0 0 1px var(--line);font-size:16px;text-overflow:ellipsis}
+.codebar input::placeholder{color:var(--mut);font-size:14px;opacity:1}.codebar span{font-size:13px;font-weight:600;flex-basis:100%}.codebar span:empty{display:none}
 
-@media(min-width:901px){.hd{transition:margin-top .22s ease,visibility 0s}.nohd .hd{margin-top:calc(-1*var(--hh,78px));visibility:hidden;transition:margin-top .22s ease,visibility 0s .22s}.nohd .app{height:clamp(640px,100vh,1180px)}}
+/* próximas ideas */
+.iact{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}.iact .b{min-height:46px;padding:0 18px;font-weight:700}.iact .go{width:auto;min-height:46px;font-size:15px;padding:0 20px;box-shadow:0 3px 0 var(--redd)}.iact .go::before{display:none}
+#idMsg{font-size:14px;color:var(--mut);margin:12px 0 0;min-height:1.4em}
+#idG{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:26px 22px;margin-top:10px}
+.idea{display:flex;flex-direction:column;gap:9px}
+.idea .pic{border:0;padding:12px;border-radius:12px;cursor:pointer;aspect-ratio:1;display:grid;place-items:center;background:var(--bg);background-image:radial-gradient(circle at 50% 46%,var(--stud) 0 5px,#0000 6px),radial-gradient(circle at 53% 58%,var(--studsh) 0 6px,#0000 7px);background-size:20px 20px}
+.idea canvas,.idea img{max-width:100%;max-height:100%;min-height:0;display:block;border-radius:2px;box-shadow:0 6px 14px #0007;transition:transform .15s}@media(hover:hover){.idea .pic:hover canvas,.idea .pic:hover img{transform:scale(1.03)}}
+.idea input{border:0;background:transparent;font-weight:700;font-size:16px;padding:4px 0;border-bottom:2px solid transparent}.idea input:hover,.idea input:focus{border-color:var(--line)}
+.idea small{color:var(--mut);font-size:13px;margin-top:-8px}.idea div{display:flex;gap:8px}.idea div .b:first-child{flex:1;font-weight:700}
+.iempty{grid-column:1/-1;border:2px dashed var(--edge);border-radius:14px;padding:44px 20px;text-align:center;color:var(--mut)}.iempty b{display:block;color:var(--ink);font-size:19px;margin-bottom:6px}
+.dlg.over{outline:4px dashed var(--yel);outline-offset:-10px}
+
 /* estructura */
-.app{display:grid;grid-template-columns:352px minmax(0,1fr);height:clamp(640px,calc(100vh - 78px),1100px)}
+.app{display:grid;grid-template-columns:352px minmax(0,1fr);height:clamp(640px,calc(100vh - 56px),1180px)}
 .side{display:grid;grid-template-rows:minmax(0,1fr) auto;border-right:1px solid var(--line);background:var(--pan);min-height:0}
 .scrollp{overflow-y:auto;padding:4px 20px 20px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
 .sec{padding:20px 0;border-bottom:1px solid var(--line)}.sec:last-child{border:0}
@@ -147,7 +160,7 @@ input[type=range]{width:100%;accent-color:var(--red);height:28px;cursor:pointer}
 .dprev canvas{max-width:100%;max-height:200px;box-shadow:0 8px 18px #0007;border-radius:2px}
 .dlg h2{font-size:clamp(28px,4vw,40px);font-weight:900;letter-spacing:-.025em;padding-right:60px}
 .dlg h3{font-size:20px;margin:28px 0 4px}
-#close{position:absolute;right:20px;top:20px;z-index:1}
+#close,.xx{position:absolute;right:20px;top:20px;z-index:1}
 .sum{color:var(--mut);margin:10px 0 20px}
 .dlb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}.dlb.two{grid-template-columns:repeat(2,minmax(0,1fr))}
 .dlb button{display:grid;grid-template-columns:34px minmax(0,1fr);gap:3px 12px;align-items:center;text-align:left;min-height:76px;padding:12px 14px;border:0;border-radius:11px;background:var(--chip);box-shadow:0 3px 0 var(--edge);font-size:15px;font-weight:700;line-height:1.25;cursor:pointer;transition:transform .08s}
@@ -176,7 +189,7 @@ input[type=range]{width:100%;accent-color:var(--red);height:28px;cursor:pointer}
 footer{text-align:center;color:var(--mut);font-size:14px;padding:16px;border-top:1px solid var(--line)}
 
 @media(max-width:900px){
- .app{grid-template-columns:minmax(0,1fr);height:auto}.side{order:2;border-right:0;display:block}.scrollp{overflow:visible}
+ .app{display:flex;flex-direction:column;height:auto}.side,.scrollp{display:contents}.brand{order:0;padding:14px 16px;grid-template-columns:46px minmax(0,1fr) auto}.brand>svg{width:46px;height:46px}#ideasB{grid-column:auto;margin:0}.main{order:1}.sec{order:2;margin:0 20px}.foot{order:3}
  .main{grid-template:"rail" auto "view" min(100vw,64vh) "tools" auto "bar" auto / minmax(0,1fr)}
  .rail{flex-direction:row;justify-content:center;border-right:0;border-bottom:1px solid var(--line);padding:7px 10px 9px;gap:6px}.rail>div{display:flex;gap:2px;flex:0 1 auto}.rail>div+div{border-top:0;border-left:1px solid var(--line);padding:0 0 0 6px;margin:0}.rail .t{flex:0 1 44px}
  .tools{border-bottom:0}.tools .sep{display:none}#tipsB{margin-left:0}
@@ -184,11 +197,10 @@ footer{text-align:center;color:var(--mut);font-size:14px;padding:16px;border-top
  .pal{grid-template-columns:repeat(auto-fill,minmax(38px,1fr))}.fx{grid-template-columns:repeat(auto-fill,minmax(94px,1fr))}
 }
 @media(max-width:600px){
- .hd{padding:12px 16px 16px}.hd>svg{width:42px;height:42px}.hd h1{font-size:27px}.codebar{width:100%;margin:0;flex-wrap:wrap}.codebar input{flex:1;width:0}.codebar span{text-align:left}
- .hd>div:first-of-type{flex:1}
+ .brand{grid-template-columns:42px minmax(0,1fr)}.brand>svg{width:42px;height:42px}.brand h1{font-size:27px}#ideasB{grid-column:1/-1;margin-top:8px}#idG{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 14px}.idea .pic{padding:8px}.idea div{flex-wrap:wrap}.iact>*{flex:1 1 100%}
  .pk,.fpk{position:fixed;left:12px;right:12px;bottom:12px;width:auto;margin:0;max-height:76vh}
  .bar{padding:12px 16px;display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:10px 14px}.zm{grid-column:1/-1;margin:0;justify-content:space-between}.zm .b{flex:1}
- .dtop{grid-template-columns:minmax(0,1fr);gap:18px}.dprev{height:210px}.dprev canvas{max-height:174px}#close{right:14px;top:14px}
+ .dtop{grid-template-columns:minmax(0,1fr);gap:18px}.dprev{height:210px}.dprev canvas{max-height:174px}#close,.xx{right:14px;top:14px}
  .dlb,.dlb.two{grid-template-columns:minmax(0,1fr)}.dlb button{min-height:64px}
  .codebox{grid-template-columns:auto minmax(0,1fr)}.cbB{grid-column:1/-1;justify-content:center}
 }
@@ -197,14 +209,11 @@ footer{text-align:center;color:var(--mut);font-size:14px;padding:16px;border-top
 </head>
 <body>
 
-<header class="hd">
-  <svg viewBox="0 0 54 54" aria-hidden="true"><rect y="3" width="54" height="51" rx="9" fill="#9c1317"/><rect width="54" height="49" rx="9" fill="#d7262b"/><g fill="#9c1317"><circle cx="16" cy="16.5" r="9"/><circle cx="38" cy="16.5" r="9"/><circle cx="16" cy="36.5" r="9"/><circle cx="38" cy="36.5" r="9"/></g><g fill="#f04a4e"><circle cx="16" cy="14" r="9"/><circle cx="38" cy="14" r="9"/><circle cx="16" cy="34" r="9"/><circle cx="38" cy="34" r="9"/></g></svg>
-  <div><h1>Ladrillito</h1><p>Tu foto o tu dibujo, convertidos en un mosaico de bloques para armar</p></div>
-  <div class="codebar"><input id="codeIn" placeholder="¿Tenés un código? Pegalo acá" aria-label="Código de mosaico" autocomplete="off" spellcheck="false"><button class="b" id="codeGo">Cargar</button><span id="codeMsg" aria-live="polite"></span></div>
-</header>
 <div class="app">
 <aside class="side">
  <div class="scrollp">
+  <header class="brand"><svg viewBox="0 0 54 54" aria-hidden="true"><rect y="3" width="54" height="51" rx="9" fill="#9c1317"/><rect width="54" height="49" rx="9" fill="#d7262b"/><g fill="#9c1317"><circle cx="16" cy="16.5" r="9"/><circle cx="38" cy="16.5" r="9"/><circle cx="16" cy="36.5" r="9"/><circle cx="38" cy="36.5" r="9"/></g><g fill="#f04a4e"><circle cx="16" cy="14" r="9"/><circle cx="38" cy="14" r="9"/><circle cx="16" cy="34" r="9"/><circle cx="38" cy="34" r="9"/></g></svg><div><h1>Ladrillito</h1><p>Tu foto o tu dibujo, convertidos en un mosaico de bloques para armar</p></div>
+   <button class="b" id="ideasB"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.5 10.9c.5.4.5 1 .5 1.6h6c0-.6 0-1.2.5-1.6A6 6 0 0012 3z"/></svg>Próximas ideas<b id="ideasN"></b></button></header>
   <div class="sec">
    <h2><i>1</i>Imagen</h2>
    <div class="src">
@@ -213,6 +222,7 @@ footer{text-align:center;color:var(--mut);font-size:14px;padding:16px;border-top
    </div>
    <input id="file" type="file" accept="image/*" hidden>
    <p class="note" id="srcNote">Imagen de ejemplo. Subí la tuya o arrastrala sobre el lienzo. No sale de tu navegador.</p>
+   <div class="codebar"><input id="codeIn" placeholder="¿Tenés un código? Pegalo acá" aria-label="Código de mosaico" autocomplete="off" spellcheck="false"><button class="b" id="codeGo">Cargar</button><span id="codeMsg" aria-live="polite"></span></div>
   </div>
 
   <div class="sec">
@@ -332,6 +342,17 @@ footer{text-align:center;color:var(--mut);font-size:14px;padding:16px;border-top
   <p id="frameLine"></p>
   <p class="note">Cada color lleva un número; el mismo número está en cada bloque del plano y del PDF. Sumá un 5 % extra de cada color.</p>
   <ul id="plist"></ul>
+ </div>
+</div>
+<div class="ov" id="idOv" role="dialog" aria-modal="true" aria-labelledby="idT">
+ <div class="dlg" id="idD">
+  <button class="b xx" id="idX">Cerrar</button>
+  <h2 id="idT">Próximas ideas</h2>
+  <p class="sum" style="margin-bottom:0">Los diseños que te gustaron, listos para volver a abrir. Se guardan en este navegador.</p>
+  <div class="iact"><button class="go" id="idAdd">Guardar el mosaico actual</button><button class="b" id="idUp">Agregar imágenes</button><button class="b" id="idBk">Descargar copia</button></div>
+  <input id="idFile" type="file" accept="image/*,.json,application/json" multiple hidden>
+  <p id="idMsg" aria-live="polite"></p>
+  <div id="idG"></div>
  </div>
 </div>
 <footer>Hecho por <b>cincoELES.dev</b></footer>
@@ -566,10 +587,6 @@ $("toolset").addEventListener("click",e=>{const b=e.target.closest("button");if(
 $("mirror").addEventListener("click",()=>{st.mirror=!st.mirror;syncUI()});
 $("brush").addEventListener("input",e=>{st.brush=+e.target.value;syncUI()});
 $("izoom").addEventListener("input",e=>{st.zoom=+e.target.value;if(st.zoom>1&&st.tool==="none")st.tool="move";syncUI();schedule()});
-/* la cabecera se esconde al bajar por el panel y vuelve al subir */
-{const sp=document.querySelector(".scrollp"),hd=document.querySelector(".hd"),R=document.documentElement;let last=0,acc=0,until=0;
- sp.addEventListener("scroll",()=>{const y=sp.scrollTop,d=y-last;last=y;if(performance.now()<until)return;acc=d>0===acc>0?acc+d:d;const off=R.classList.contains("nohd");
-  if(!off&&acc>24&&y>24){R.style.setProperty("--hh",hd.offsetHeight+"px");R.classList.add("nohd")}else if(off&&(acc<-40||y<=4))R.classList.remove("nohd");else return;acc=0;until=performance.now()+350},{passive:true})}
 /* ruedita: sobre la imagen agranda la foto de a 1 %; afuera mueve el zoom de la vista */
 function wheelZoom(e){if(!src)return;e.preventDefault();const steps=Math.max(1,Math.min(10,Math.round(Math.abs(e.deltaY)/100)||1)),d=(e.deltaY<0?1:-1)*0.01*steps;
  const z=Math.min(4,Math.max(1,Math.round(((st.zoom||1)+d)*100)/100));if(z===(st.zoom||1))return;st.zoom=z;if(z>1&&st.tool==="none")st.tool="move";syncUI();schedule()}
@@ -715,16 +732,18 @@ const b64e=u=>{let s="";for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode(..
 const b64d=t=>{t=t.replace(/-/g,"+").replace(/_/g,"/");const s=atob(t+"===".slice((t.length+3)%4));return Uint8Array.from(s,c=>c.charCodeAt(0))};
 async function zip(u,mode){const cs=mode?new DecompressionStream("deflate-raw"):new CompressionStream("deflate-raw");return new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(cs)).arrayBuffer())}
 const hx2=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),rgbH=(r,g,b)=>"#"+[r,g,b].map(v=>v.toString(16).padStart(2,"0")).join("").toUpperCase();
-async function makeCode(){const w=W(),h=H(),ids=[...new Set(grid)],loc=new Map(ids.map((v,k)=>[v,k]));
- const out=[1,w,h,st.framed?1:0,...hx2(PAL[st.fcol].h),ids.length-1];for(const i of ids)out.push(...hx2(PAL[i].h));
- for(let i=0;i<grid.length;){const v=grid[i];let n=1;while(i+n<grid.length&&grid[i+n]===v&&n<256)n++;out.push(n-1,loc.get(v));i+=n}
+async function packCode(w,h,fr,fc,cols,cells){const out=[1,w,h,fr?1:0,...hx2(fc),cols.length-1];for(const c of cols)out.push(...hx2(c));
+ for(let i=0;i<cells.length;){const v=cells[i];let n=1;while(i+n<cells.length&&cells[i+n]===v&&n<256)n++;out.push(n-1,v);i+=n}
  const raw=Uint8Array.from(out);try{if(window.CompressionStream){const z=await Promise.race([zip(raw,0),new Promise(r=>setTimeout(()=>r(null),1500))]);if(z)return"LDR1z"+b64e(z)}}catch(e){}return"LDR1r"+b64e(raw)}
+function makeCode(){const ids=[...new Set(grid)],loc=new Map(ids.map((v,k)=>[v,k]));return packCode(W(),H(),st.framed,PAL[st.fcol].h,ids.map(i=>PAL[i].h),Array.from(grid,v=>loc.get(v)))}
 const palOf=hex=>{let i=PAL.findIndex(p=>p.h.toUpperCase()===hex);if(i<0){PAL.push(mkP("Color "+hex,hex));i=PAL.length-1;st.on[i]=true;st.custom.push(hex);fillFcol()}return i};
-async function loadCode(txt,keep){const t=(txt||"").replace(/\s+/g,"");if(!/^LDR1[zr][A-Za-z0-9_-]+$/.test(t))throw 0;
+async function readCode(txt){const t=(txt||"").replace(/\s+/g,"");if(!/^LDR1[zr][A-Za-z0-9_-]+$/.test(t))throw 0;
  let u=b64d(t.slice(5));if(t[4]==="z")u=await zip(u,1);let p=0;const rd=()=>{if(p>=u.length)throw 0;return u[p++]};
  if(rd()!==1)throw 0;const w=rd(),h=rd(),fr=rd()&1,fc=rgbH(rd(),rd(),rd()),n=rd()+1,cols=[];if(w<4||h<4)throw 0;
  for(let k=0;k<n;k++)cols.push(rgbH(rd(),rd(),rd()));const cells=new Uint8Array(w*h);
  for(let i=0;i<w*h;){const len=rd()+1,c=rd();if(c>=n||i+len>w*h)throw 0;cells.fill(c,i,i+len);i+=len}
+ return{t,w,h,fr,fc,cols,cells}}
+async function loadCode(txt,keep){const{t,w,h,fr,fc,cols,cells}=await readCode(txt);
  const map=cols.map(palOf),Z=20,cv=mk(w*Z,h*Z),g=cv.getContext("2d");
  for(let y=0;y<h;y++)for(let x=0;x<w;x++){g.fillStyle=PAL[map[cells[y*w+x]]].h;g.fillRect(x*Z,y*Z,Z,Z)}cv._code=t;
  if(!keep)snap();
@@ -745,6 +764,48 @@ const copyCode=async()=>{if(!curCode)return;let ok=false;try{await navigator.cli
  B.classList.toggle("ok",ok);B.querySelector("span").textContent=ok?"¡Copiado!":"Copiar código";clearTimeout(B._t);if(ok)B._t=setTimeout(()=>{B.classList.remove("ok");B.querySelector("span").textContent="Copiar código"},2200);
  $("codeCp").textContent=ok?"✓ Código copiado al portapapeles":"Quedó seleccionado: copialo con Ctrl+C o mantené apretado.";$("codeCp").classList.toggle("ok",ok);};
 $("codeOut").addEventListener("click",copyCode);$("codeCopy").addEventListener("click",copyCode);
+
+/* ---- Próximas ideas ---- */
+const IK="ladrillito-ideas",MERGED={"#C2AC6A":"#C79B6F","#D63627":"#D4000A","#9A0A12":"#D4000A","#D5AB21":"#CF9B00"};
+let ideas=[];try{ideas=JSON.parse(localStorage.getItem(IK)||"[]").filter(x=>x&&(x.code||x.img))}catch(e){}
+const okSize=(w,h)=>Object.values(SIZES).some(a=>a.some(([p,q])=>p===w&&q===h)),idMsg=t=>{$("idMsg").textContent=t};
+function idSave(){$("ideasN").textContent=ideas.length||"";try{localStorage.setItem(IK,JSON.stringify(ideas));return true}catch(e){return false}}
+const idNew=(o,name)=>({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:(name||"").slice(0,60)||`Idea ${ideas.length+1}`,...o});
+async function idThumb(cv,code){const{w,h,fr,fc,cols,cells}=await readCode(code),F=fr?2:0,k=Math.max(3,Math.floor(384/(Math.max(w,h)+2*F))),g=cv.getContext("2d");cv.width=(w+2*F)*k;cv.height=(h+2*F)*k;g.fillStyle=fc;g.fillRect(0,0,cv.width,cv.height);
+ const box=(x,y,c)=>{g.fillStyle=c;g.fillRect(x*k,y*k,k,k);if(k>5){g.fillStyle="#0000002e";g.fillRect(x*k+k-1,y*k,1,k);g.fillRect(x*k,y*k+k-1,k,1);g.strokeStyle="#ffffff2e";g.lineWidth=1;g.beginPath();g.arc((x+.5)*k,(y+.5)*k,k*.28,3.4,5.2);g.stroke()}};
+ if(F)for(let y=0;y<h+4;y++)for(let x=0;x<w+4;x++)box(x,y,fc);cells.forEach((v,i)=>box(i%w+F,(i/w|0)+F,cols[v]));return{w:w+2*F,h:h+2*F,n:cols.length,fr}}
+function idDraw(){const G=$("idG");G.textContent="";if(!ideas.length){const d=document.createElement("div");d.className="iempty";d.innerHTML="<b>Todavía no hay ideas guardadas</b>Guardá el mosaico que tenés abierto, o arrastrá acá todas las imágenes de mosaicos que ya descargaste.";G.append(d);return}
+ for(const it of ideas){const a=document.createElement("article");a.className="idea";a.innerHTML='<button class="pic"></button><input maxlength="60" aria-label="Nombre de la idea"><small></small><div><button class="b">Abrir</button><button class="b">Borrar</button></div>';
+  const[pic,inp,sm,row]=a.children;pic.setAttribute("aria-label","Abrir "+it.name);inp.value=it.name;inp.addEventListener("change",()=>{it.name=inp.value.trim()||"Idea";inp.value=it.name;idSave()});
+  if(it.code){const c=document.createElement("canvas");pic.append(c);idThumb(c,it.code).then(r=>sm.textContent=`${r.w}×${r.h}${r.fr?" con marco":""} · ${r.n} colores`).catch(()=>sm.textContent="No se pudo leer")}else{const m=new Image();m.alt="";m.src=it.img;pic.append(m);sm.textContent="Foto"}
+  const open=async()=>{try{if(it.code)await loadCode(it.code);else await idPhoto(it.img);$("idOv").classList.remove("on");save()}catch(e){idMsg("No se pudo abrir esa idea.")}};
+  pic.addEventListener("click",open);row.children[0].addEventListener("click",open);
+  const del=row.children[1];del.addEventListener("click",()=>{if(!del._s){del._s=1;del.textContent="¿Seguro?";setTimeout(()=>{del._s=0;del.textContent="Borrar"},2500);return}ideas=ideas.filter(x=>x!==it);idSave();idDraw();idMsg("Idea borrada.")});G.append(a)}}
+const idImg=u=>new Promise((ok,no)=>{const m=new Image();m.onload=()=>ok(m);m.onerror=no;m.src=u});
+async function idPhoto(u){const m=await idImg(u);snap();Object.assign(st,ADJ0,{zoom:1,ox:0,oy:0,samp:"avg",tool:"none"});src=prescale(m);isSample=false;edits=new Map();thumb();syncUI();build()}
+/* lee un PNG descargado de Ladrillito y recupera el mosaico ficha por ficha */
+async function idRead(file){const u=URL.createObjectURL(file);try{const m=await idImg(u),iw=m.naturalWidth,ih=m.naturalHeight,c=mk(iw,ih),g=c.getContext("2d",{willReadFrequently:true});g.drawImage(m,0,0);
+  const near=(d,i,r,q,b)=>Math.abs(d[i]-r)+Math.abs(d[i+1]-q)+Math.abs(d[i+2]-b)<24;
+  for(const k of[24,16]){const w=iw/k,h=ih/k;if(w%1||h%1)continue;const plain=okSize(w,h),fr=!plain&&okSize(w+4,h+4);if(!plain&&!fr)continue;
+   const d=g.getImageData(0,0,iw,ih).data,cols=[],cells=[];let dark=0,pal=0;
+   for(let y=0;y<h;y++)for(let x=0;x<w;x++){const e=(y*k*iw+x*k)*4;if(d[e]+d[e+1]+d[e+2]<150)dark++;
+    const o=k>20?4:3,i=((y*k+o)*iw+x*k+o)*4,l=lab(d[i],d[i+1],d[i+2]);let b=0,bd=1e9;for(const h of IDP){const t=(h.lab[0]-l[0])**2+(h.lab[1]-l[1])**2+(h.lab[2]-l[2])**2;if(t<bd){bd=t;b=h.to}}if(bd<25)pal++;else b=rgbH(d[i],d[i+1],d[i+2]);
+    let q=cols.indexOf(b);if(q<0)q=cols.push(b)-1;cells.push(q)}
+   if(dark>w*h*.95&&pal>w*h*.8&&cols.length<200)return{code:await packCode(w,h,fr,PAL[BASE+FIS.findIndex(f=>f[0].startsWith("Negro ("))].h,cols,cells)}}
+  const p=g.getImageData(4,4,1,1).data;if(near(p,0,248,243,238)&&iw>ih*1.1)return{plan:1};
+  const s=Math.min(1,720/Math.max(iw,ih)),t=mk(Math.round(iw*s),Math.round(ih*s)),q=t.getContext("2d");q.fillStyle="#fff";q.fillRect(0,0,t.width,t.height);q.drawImage(m,0,0,t.width,t.height);return{img:t.toDataURL("image/jpeg",.82)}}finally{URL.revokeObjectURL(u)}}
+const IDP=[...FIS.map(f=>f[1]),...RAW.map(r=>r[1]),...Object.keys(MERGED),"#695520"].map(h=>({lab:mkP("",h).lab,to:h==="#695520"?"#4E3920":MERGED[h]||h}));
+async function idFiles(fs){let ok=0,pl=0,bad=0,dup=0;idMsg("Leyendo…");for(const f of fs){try{if(/json$/i.test(f.type)||/\.json$/i.test(f.name)){const a=JSON.parse(await f.text());for(const x of a.ideas||[]){if(typeof x.code==="string"?!/^LDR1[zr][\w-]+$/.test(x.code):!/^data:image\/(jpeg|png);base64,/.test(x.img||"")){bad++;continue}if(ideas.some(y=>x.code?y.code===x.code:y.img===x.img)){dup++;continue}ideas.push(idNew(x.code?{code:x.code}:{img:x.img},String(x.name||"")));ok++}continue}
+   const r=await idRead(f);if(r.plan){pl++;continue}if(ideas.some(y=>r.code?y.code===r.code:y.img===r.img)){dup++;continue}ideas.push(idNew(r,""));ok++}catch(e){bad++}}
+ const full=!idSave();idDraw();idMsg([ok?`${ok} ${ok===1?"idea agregada":"ideas agregadas"}.`:"No se agregó ninguna idea.",pl?`${pl} ${pl===1?"plano salteado":"planos salteados"}: la página los arma sola desde el mosaico.`:"",dup?`${dup} ya ${dup===1?"estaba":"estaban"}.`:"",bad?`${bad} no se ${bad===1?"pudo":"pudieron"} leer.`:"",full?"No queda lugar en el navegador: borrá alguna o descargá una copia.":""].filter(Boolean).join(" "))}
+$("ideasB").addEventListener("click",()=>{idMsg("");idDraw();$("idOv").classList.add("on");$("idX").focus()});
+$("idX").addEventListener("click",()=>$("idOv").classList.remove("on"));$("idOv").addEventListener("click",e=>{if(e.target===$("idOv"))$("idOv").classList.remove("on")});
+addEventListener("keydown",e=>{if(e.key==="Escape"){$("idOv").classList.remove("on");closeDlg()}});
+$("idAdd").addEventListener("click",async()=>{const code=await makeCode();if(ideas.some(x=>x.code===code)){idMsg("Este mosaico ya está guardado.");return}ideas.push(idNew({code},""));const ok=idSave();idDraw();idMsg(ok?"Guardado. Tocá el nombre para cambiarlo.":"No queda lugar en el navegador: borrá alguna idea.")});
+$("idUp").addEventListener("click",()=>$("idFile").click());$("idFile").addEventListener("change",e=>{const f=[...e.target.files];e.target.value="";if(f.length)idFiles(f)});
+$("idBk").addEventListener("click",async()=>{if(!ideas.length){idMsg("Todavía no hay ideas para copiar.");return}try{await DL.save({filename:"ladrillito-ideas.json",data:new Blob([JSON.stringify({ideas})],{type:"application/json"})});idMsg("Copia descargada. Para usarla en otro dispositivo, agregala con «Agregar imágenes».")}catch(e){idMsg("No se pudo descargar la copia.")}});
+for(const t of["dragover","dragleave","drop"])$("idOv").addEventListener(t,e=>{e.preventDefault();e.stopPropagation();$("idD").classList.toggle("over",t==="dragover");if(t==="drop"&&e.dataTransfer.files.length)idFiles([...e.dataTransfer.files])});
+$("ideasN").textContent=ideas.length||"";
 }
 </script>
 </body>
