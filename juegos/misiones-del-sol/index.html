@@ -203,7 +203,7 @@ main.wrap{padding:6px 18px calc(118px + env(safe-area-inset-bottom))}
     <div class="rhw"><h2 class="rh">Tu recorrido</h2><button class="buzon" id="buzon" aria-label="Tus cartitas"><svg viewBox="0 0 64 52"><path d="M6 14h52v32H6z" fill="#f6e7c8" stroke="#3b2a20" stroke-width="2.6" stroke-linejoin="round"/><path d="m6 14 26 20 26-20" fill="#efd9b0" stroke="#3b2a20" stroke-width="2.6" stroke-linejoin="round"/><path d="m6 46 19-15M58 46 39 31" stroke="#3b2a20" stroke-width="2.2"/><path d="M32 28c-3-2-6-4-6-7a3 3 0 0 1 6-1 3 3 0 0 1 6 1c0 3-3 5-6 7z" fill="#e86a8a" stroke="#3b2a20" stroke-width="1.6"/><path d="M12 6c-1.5-1-3-2-3-3.5a1.5 1.5 0 0 1 3-.5 1.5 1.5 0 0 1 3 .5c0 1.5-1.5 2.5-3 3.5zM52 9c-1.5-1-3-2-3-3.5a1.5 1.5 0 0 1 3-.5 1.5 1.5 0 0 1 3 .5c0 1.5-1.5 2.5-3 3.5z" fill="#ff9fb8" stroke="#3b2a20" stroke-width="1.1"/><path d="m31 2 1.3 2.7L35 6l-2.7 1.3L31 10l-1.3-2.7L27 6l2.7-1.3zM60 20l1 2 2 1-2 1-1 2-1-2-2-1 2-1zM3 26l1 2 2 1-2 1-1 2-1-2-2-1 2-1z" fill="#f3c34a"/></svg><span id="bzN">0/32</span></button></div>
     <div class="calh"><button id="cyP" aria-label="Mes anterior">‹</button><b id="cyT">diciembre</b><button class="hoyb" id="cyHoy">hoy</button><button id="cyN" aria-label="Mes siguiente">›</button></div>
     <div class="months" id="months"></div>
-    <div class="legend"><span>● completo</span><span>✶ especial</span><span>🔥 racha</span><span>✦ cada 5 días</span><span>☾ martes y jueves libres</span><span>💌 cartita</span><span>tocá un día pasado para verlo</span></div>
+    <div class="legend"><span>● completo</span><span>✶ especial</span><span>🔥 racha</span><span>✦ cada 5 días</span><span>☾ martes y jueves libres</span><span>🎁 flor de regalo</span><span>💌 cartita</span><span>tocá un día pasado para verlo</span></div>
     <div class="stats" id="stats"></div>
     <div class="col">
       <div class="colh"><button class="chip" id="colF">flores</button><button class="chip" id="colH">holos</button></div>
@@ -288,6 +288,8 @@ nav.tabs button.on{background:var(--terra);color:#fffaf0;box-shadow:inset 0 0 0 
 .rw.show .rwc{transform:none}
 .rwart{width:170px;height:170px;margin:0 auto 6px;display:grid;place-items:center;animation:pop 2.4s ease-in-out infinite}
 .rwart svg{width:100%;height:100%}
+.rwart.many{display:flex;justify-content:center;width:auto;height:130px}.rwart.many svg{width:33%;max-width:110px}
+.cg .rs.gf{opacity:1;font-size:10px}
 .rwart.holo svg{animation:holo 5s linear infinite}
 @keyframes pop{50%{transform:scale(1.06) rotate(3deg)}}
 @keyframes holo{from{filter:hue-rotate(0)}to{filter:hue-rotate(360deg)}}
@@ -1332,8 +1334,16 @@ const photoDays=()=>new Set(photos.map(p=>p.date));
 /* martes y jueves son días libres: si no hay fotos, la racha no se corta (si hay, suman) */
 const isRest=d=>{const w=parse(d).getDay();return w===2||w===4};
 const linked=(a,b)=>{const g=diffDays(b,a);return g===1||(g===2&&isRest(addDays(a,1)))};
-function streak(){const s=photoDays();if(!s.size)return 0;const min=[...s].sort()[0];let n=0,d=today();if(!s.has(d))d=addDays(d,-1);while(d>=min){if(s.has(d))n++;else if(!isRest(d))break;d=addDays(d,-1)}return n}
-function bestStreak(){const ds=[...photoDays()].sort();let best=0,run=0,prev=null;for(const d of ds){run=prev&&linked(prev,d)?run+1:1;best=Math.max(best,run);prev=d}return best}
+/* días que suman para racha, holos y cartitas: los días con fotos + los días libres ya regalados (20 h), si subió algo en los 7 días previos */
+function sumDays(){const s=photoDays(),out=new Set(s);for(const d of giftDays())if(!s.has(d))for(let k=1;k<=7;k++)if(s.has(addDays(d,-k))){out.add(d);break}return out}
+function streak(){const s=sumDays();if(!s.size)return 0;const min=[...s].sort()[0];let n=0,d=today();if(!s.has(d))d=addDays(d,-1);while(d>=min){if(s.has(d))n++;else if(!isRest(d))break;d=addDays(d,-1)}return n}
+function bestStreak(){const ds=[...sumDays()].sort();let best=0,run=0,prev=null;for(const d of ds){run=prev&&linked(prev,d)?run+1:1;best=Math.max(best,run);prev=d}return best}
+/* regalo de los días libres: ese mismo martes o jueves a las 20 h florece sola su flor, con o sin misiones hechas (desde su primer día con fotos) */
+const GIFT_H=20;
+const giftTime=d=>{const x=parse(d);x.setHours(GIFT_H,0,0,0);return x.getTime()};
+const firstDay=()=>photos.reduce((m,p)=>p.date<m?p.date:m,'9999');
+const isGift=(d,d0=firstDay())=>isRest(d)&&d>=d0&&Date.now()>=giftTime(d);
+function giftDays(){const d0=firstDay(),out=[];if(d0==='9999')return out;const t=today();for(let d=d0;d<=t;d=addDays(d,1))if(isGift(d,d0))out.push(d);return out}
 function earnedFlowers(){const out=new Set(deco.flowers);for(const d of photoDays()){const st=dayStats(d);if(st.done===st.total)out.add(idxOf(d))}return out}
 /* cartitas: mensajes de él para ella, se abren por días con fotos (no hace falta que sean seguidos) */
 const CARTAS=[[3,'Me gusta cómo mirás las cosas que todos pasan de largo.'],[5,'Cinco días encontrando cosas lindas. Seguí así.'],[7,'Agradezco cada salidita que tenemos juntos.'],[10,'Diez días. Estoy orgulloso de vos.'],[12,'Agradezco cada café juntos, aunque se enfríe charlando.'],[14,'Si un día estás cansada, alcanza con una sola foto.'],[18,'Tenés un ojo increíble para los detalles.'],[21,'Agradezco cada caminata con vos, sin rumbo y sin apuro.'],[25,'Acordate de frenar y mirar para arriba de vez en cuando.'],[30,'Un mes de misiones. Qué lindo verte disfrutarlo.'],[35,'Agradezco cada charla larga, de esas que no queremos cortar.'],[40,'Las mejores fotos son las que nadie te pidió.'],[45,'Hoy tomate un café tranqui, te lo ganaste.'],[50,'Cincuenta días. Todo el mérito es tuyo.'],[55,'Agradezco que me muestres el mundo como lo ves vos.'],[60,'No hace falta ir lejos para encontrar algo lindo.'],[70,'Setenta días mirando el mundo con calma. Me encanta.'],[75,'Agradezco cada plaza, cada banco y cada mate compartido.'],[80,'Hoy date un permiso: caminá sin apuro.'],[90,'Noventa días. Ya diste una vuelta entera.'],[100,'Cien días. Cien. Sos imparable.'],[110,'Agradezco cada risa que se nos escapa en la calle.'],[120,'Ciento veinte días. Tu álbum ya es un tesoro.'],[135,'Seguí eligiendo las cosas simples. Te salen perfectas.'],[150,'Agradezco cada atardecer que miramos juntos.'],[165,'Cuando dudes, acordate de todo lo que ya caminaste.'],[180,'Medio año de misiones. Gracias por dejarme ser parte.'],[200,'Doscientos días. Ya sos experta en encontrar belleza.'],[225,'Agradezco los días simples con vos. Son los mejores.'],[250,'Doscientos cincuenta días. No dejes de mirar así.'],[300,'Trescientos días. Admiro tu constancia.'],[365,'Un año entero de misiones. Gracias por cada paso compartido.']];
@@ -1341,7 +1351,7 @@ const CARTAS=[[3,'Me gusta cómo mirás las cosas que todos pasan de largo.'],[5
 const holoU=()=>deco.todo?HOLO.length:deco.holo;
 const flowersU=()=>deco.todo?FL.map((_,i)=>i):deco.flowers;
 const cartasU=()=>deco.todo?CARTAS.length:cartasN();
-const cartasN=()=>{const n=photoDays().size;return CARTAS.filter(c=>n>=c[0]).length};
+const cartasN=()=>{const n=sumDays().size;return CARTAS.filter(c=>n>=c[0]).length};
 /* la cartita como sticker: papel rayado con la frase, corazón y estrellitas */
 function letterSVG(i){const c=CARTAS[i];if(!c)return null;const W=250,maxW=196,FS=28,FONT=`700 ${FS}px Caveat, cursive`,lines=fitLines(c[1],FONT,maxW),LH=30,top=40,H=top+lines.length*LH+34;
   const fit=l=>measure(l,FONT)>maxW?` textLength="${maxW}" lengthAdjust="spacingAndGlyphs"`:'';
@@ -1353,6 +1363,8 @@ function checkRewards(){
   if(!decoLoaded)return;
   let ch=false;
   const ef=earnedFlowers();for(const i of ef)if(!deco.flowers.includes(i)){deco.flowers.push(i);rwQ.push(['f',i]);ch=true}
+  const gf=[];for(const d of giftDays()){const i=idxOf(d);if(!deco.flowers.includes(i)){deco.flowers.push(i);gf.push([i,d]);ch=true}}
+  if(gf.length)rwQ.push(['g',gf]);
   const u=Math.min(HOLO.length,Math.floor(bestStreak()/5));
   if(u>deco.holo){for(let i=deco.holo;i<u;i++)rwQ.push(['h',i]);deco.holo=u;ch=true}
   /* cartitas: si ya venía activa, se le entregan todas las que ya le corresponden (cv=2: lista actual) */
@@ -1366,7 +1378,10 @@ function showReward(){
   if(!$('sheet').hidden){setTimeout(showReward,800);return}
   const[t,i,re]=rwQ.shift();rwCur=[t,i,re];
   $('rw').classList.toggle('carta',t==='c');$('rwOk').textContent=t==='c'?(re?'cerrar':'guardar la cartita'):'¡qué lindo!';
-  if(t==='c'){$('rwArt').className='rwart carta';$('rwArt').innerHTML=cartaSVG(true);$('rwT').textContent='Una cartita para vos';$('rwP').innerHTML=`<span class="cartx">${esc(CARTAS[i][1])}</span><small>por tus ${CARTAS[i][0]} días con fotos${re?'':' · la guardás en Recorrido y ya es un sticker'}</small>`}
+  if(t==='c'){$('rwArt').className='rwart carta';$('rwArt').innerHTML=cartaSVG(true);$('rwT').textContent='Una cartita para vos';$('rwP').innerHTML=`<span class="cartx">${esc(CARTAS[i][1])}</span><small>por tus ${CARTAS[i][0]} días de misiones${re?'':' · la guardás en Recorrido y ya es un sticker'}</small>`}
+  else if(t==='g'){const n=i.length,wd=parse(i[0][1]).getDay()===2?'martes':'jueves';const sd=sumDays(),suma=i.every(g=>sd.has(g[1]));$('rwArt').className='rwart'+(n>1?' many':'');$('rwArt').innerHTML=i.slice(-3).map(g=>flowerSVG(g[0],1,true)).join('');
+    $('rwT').textContent=n>1?`¡${n} flores de regalo!`:'¡Un regalo para vos!';
+    $('rwP').textContent=n>1?`Son de tus días libres: ${i.slice(-3).map(g=>FL[g[0]][0]).join(', ')}${n>3?' y '+(n-3)+' más':''}. Ya están en tu jardín${suma?', y esos días suman para tu racha y tus cartitas':' y las podés pegar en el álbum'}.`:`Por ser ${wd}, tu día libre, te regalamos su flor: ${FL[i[0][0]][0]}. Ya está en tu jardín${suma?', y el día suma para tu racha y tus cartitas':' y la podés pegar en el álbum'}.`}
   else if(t==='f'){$('rwArt').className='rwart';$('rwArt').innerHTML=flowerSVG(i,1,true);$('rwT').textContent='¡Floreció: '+FL[i][0]+'!';$('rwP').textContent='Completaste todas las misiones del día. La flor ya está en tu jardín y la podés pegar como sticker en el álbum.'}
   else{$('rwArt').className='rwart holo';$('rwArt').innerHTML=stickerDef('h:'+i).svg;$('rwT').textContent='¡Sticker holográfico!';$('rwP').textContent=`Llegaste a ${(i+1)*5} días de racha y desbloqueaste «${HOLO[i][0]}». Lo encontrás en el álbum, en la pestaña holo.`}
   r.hidden=false;requestAnimationFrame(()=>r.classList.add('show'));
@@ -1383,9 +1398,9 @@ function flyCarta(){
 }
 function renderBuzon(){const n=cartasU();$('bzN').textContent=n+'/'+CARTAS.length;$('buzon').classList.toggle('vacio',!n)}
 function openCartas(){
-  const n=cartasU(),nd=photoDays().size;
-  $('czList').innerHTML=CARTAS.map((c,i)=>i<n?`<button class="czi" data-carta="${i}"><div class="sv">${cartaSVG(false)}</div><b>${c[0]} días</b><span>${esc(c[1])}</span></button>`:`<div class="czi lk"><div class="sv">${cartaSVG(false)}</div><b>${c[0]} días</b><span>se abre a los ${c[0]} días con fotos</span></div>`).join('');
-  $('czP').textContent=n?`Abriste ${n} de ${CARTAS.length}. Cada una ya es un sticker para el álbum (pestaña stickers → cartitas).`:`La primera se abre a los ${CARTAS[0][0]} días con fotos (vas por ${nd}).`;
+  const n=cartasU(),nd=sumDays().size;
+  $('czList').innerHTML=CARTAS.map((c,i)=>i<n?`<button class="czi" data-carta="${i}"><div class="sv">${cartaSVG(false)}</div><b>${c[0]} días</b><span>${esc(c[1])}</span></button>`:`<div class="czi lk"><div class="sv">${cartaSVG(false)}</div><b>${c[0]} días</b><span>se abre a los ${c[0]} días de misiones</span></div>`).join('');
+  $('czP').textContent=n?`Abriste ${n} de ${CARTAS.length}. Cada una ya es un sticker para el álbum (pestaña stickers → cartitas).`:`La primera se abre a los ${CARTAS[0][0]} días de misiones (vas por ${nd}).`;
   const z=$('cz');z.hidden=false;requestAnimationFrame(()=>z.classList.add('show'));
 }
 function closeCartas(){const z=$('cz');z.classList.remove('show');setTimeout(()=>z.hidden=true,250)}
@@ -1399,14 +1414,14 @@ function render(){
   $('when').textContent=isToday?'Misiones de hoy · día '+(i+1):'Misiones del '+nice(sel)+' · día '+(i+1);
   $('theme').textContent=d.t;
   $('special').innerHTML=d.fest?'<span class="tag fest">✶ festividad · salí a buscarla ✶</span>':d.sp?'<span class="tag">✶ día especial · salí de casa ✶</span>':'';
-  $('sub').textContent=(isToday&&isRest(t)?'Hoy es día libre: si no salís, tu racha no se corta. ':'')+(d.fest?'Hoy las misiones van con la fecha. Salí a cazar sus detalles por la ciudad.':d.sp?'Hoy las misiones te llevan un poco más lejos que tu cuadra. Llevá el celu cargado.':'Salí a caminar por el barrio y fotografiá lo que pide cada misión.');
+  $('sub').textContent=(isToday&&isRest(t)?`Día libre: aunque no salgas, el ${parse(t).getDay()===2?'martes':'jueves'} a las ${GIFT_H} h te regalamos su flor y el día suma para tu racha. `:'')+(d.fest?'Hoy las misiones van con la fecha. Salí a cazar sus detalles por la ciudad.':d.sp?'Hoy las misiones te llevan un poco más lejos que tu cuadra. Llevá el celu cargado.':'Salí a caminar por el barrio y fotografiá lo que pide cada misión.');
   $('backToday').hidden=isToday;
   $('renew').textContent=isToday?renewTxt():'';
-  $('flower').innerHTML=flowerSVG(i,st.done/st.total,true);
+  const gift=isGift(sel);$('flower').innerHTML=flowerSVG(i,gift?1:st.done/st.total,true);
   $('ringTxt').textContent=st.done+'/'+st.total;
   $('flName').textContent=FL[i][0];
   const s=streak();$('streakN').textContent=s+(s===1?' día':' días');
-  $('cele').innerHTML=st.done===st.total?`<div class="allDone">${flowerSVG(i,1,true)}<div><h3>¡floreció tu ${esc(FL[i][0].toLowerCase())}!</h3><p>Día completo: la flor ya está en tu jardín y tus fotos, en el álbum.</p></div></div>`:'';
+  $('cele').innerHTML=st.done===st.total?`<div class="allDone">${flowerSVG(i,1,true)}<div><h3>¡floreció tu ${esc(FL[i][0].toLowerCase())}!</h3><p>Día completo: la flor ya está en tu jardín y tus fotos, en el álbum.</p></div></div>`:gift?`<div class="allDone">${flowerSVG(i,1,true)}<div><h3>¡te regalamos tu ${esc(FL[i][0].toLowerCase())}!</h3><p>Fue tu día libre: la flor ya está en tu jardín${sumDays().has(sel)?' y el día suma para tu racha':''}.</p></div></div>`:'';
   $('list').innerHTML=d.m.map((m,k)=>{
     const g=got(sel,k),ok=g.length>=m.n;
     return `<article class="m${ok?' done':''}">
@@ -1420,9 +1435,9 @@ function render(){
 /* ---------- Recorrido ---------- */
 const MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 let calY=+today().slice(0,4),calM=+today().slice(5,7)-1,calLock=false;
-function streakPos(){const ds=[...photoDays()].sort(),pos={};let run=0,prev=null;for(const d of ds){run=prev&&linked(prev,d)?run+1:1;pos[d]=run;prev=d}return pos}
+function streakPos(){const ds=[...sumDays()].sort(),pos={};let run=0,prev=null;for(const d of ds){run=prev&&linked(prev,d)?run+1:1;pos[d]=run;prev=d}return pos}
 function renderCal(){
-  const t=today(),pos=streakPos(),pds=[...photoDays()].sort(),d0=pds[0]||'9999',cdays={};CARTAS.forEach(c=>{const d=pds[c[0]-1];if(d)cdays[d]=1});let html='';
+  const t=today(),pos=streakPos(),pds=[...sumDays()].sort(),d0=pds[0]||'9999',cdays={};CARTAS.forEach(c=>{const d=pds[c[0]-1];if(d)cdays[d]=1});let html='';
   for(let m=0;m<12;m++){
     const first=new Date(calY,m,1),days=new Date(calY,m+1,0).getDate(),off=(first.getDay()+6)%7;let cells='',comp=0,spc=0;
     for(let k=0;k<off;k++)cells+='<span></span>';
@@ -1430,7 +1445,7 @@ function renderCal(){
       const ds=calY+'-'+pad(m+1)+'-'+pad(dd),d=dayOf(ds),fut=ds>t,st=fut?{done:0,total:1}:dayStats(ds),r=st.done/st.total,p=pos[ds]||0;
       if(r===1)comp++;if(d.sp)spc++;
       const cls=(r===1?'full ':r>0?'part ':'')+(ds===t?'today ':'')+(d.fest?'fest ':'');
-      cells+=`<button data-day="${ds}" class="${cls}" ${fut?'disabled':''} aria-label="${esc(nice(ds))}${d.sp?', '+(d.fest?esc(d.t):'día especial'):''}${r===1?', completo':''}${p>1?', racha de '+p+' días':''}">${r>0&&r<1?`<i class="pf" style="height:${Math.round(r*100)}%"></i>`:''}<b>${dd}</b>${d.sp?`<i class="sp">✶</i>`:''}${!fut&&r===0&&ds>d0&&isRest(ds)?'<i class="rs">☾</i>':''}${cdays[ds]?'<i class="ct">💌</i>':''}${p>0&&p%5===0?`<i class="five">${p}</i>`:p>1?'<i class="fi">🔥</i>':''}</button>`;
+      cells+=`<button data-day="${ds}" class="${cls}" ${fut?'disabled':''} aria-label="${esc(nice(ds))}${d.sp?', '+(d.fest?esc(d.t):'día especial'):''}${r===1?', completo':''}${p>1?', racha de '+p+' días':''}">${r>0&&r<1?`<i class="pf" style="height:${Math.round(r*100)}%"></i>`:''}<b>${dd}</b>${d.sp?`<i class="sp">✶</i>`:''}${!fut&&r<1&&isGift(ds,d0)?'<i class="rs gf">🎁</i>':!fut&&r===0&&ds>d0&&isRest(ds)?'<i class="rs">☾</i>':''}${cdays[ds]?'<i class="ct">💌</i>':''}${p>0&&p%5===0?`<i class="five">${p}</i>`:p>1?'<i class="fi">🔥</i>':''}</button>`;
     }
     html+=`<section class="mon" aria-label="${MES[m]} ${calY}"><p class="msum">${comp?comp+(comp===1?' día completo':' días completos'):'sin días completos todavía'} · ${spc} especiales</p><div class="wk"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div><div class="cg">${cells}</div></section>`;
   }
@@ -1458,12 +1473,12 @@ function renderDias(){
   renderBuzon();$('tabDias').classList.remove('nuevo');
   const st=$('colStrip');
   if(colTab==='flores'){
-    $('colNote').textContent='Completá todas las misiones de un día y florece su flor. La podés pegar como sticker en el álbum.';
+    $('colNote').textContent='Completá todas las misiones de un día y florece su flor. Las de martes y jueves, tus días libres, te las regalamos a las 20 h. Todas se pegan como sticker en el álbum.';
     $('hBarW').hidden=true;
     const order=[...FL.keys()].sort((x,y)=>(ef.has(y)-ef.has(x))||x-y);
     st.innerHTML=order.map(i=>ef.has(i)?`<div>${flowerSVG(i,1,true)}<span>${esc(FL[i][0])}</span></div>`:`<div class="lk">${flowerSVG(i,0)}<span>día ${i+1}</span></div>`).join('');
   }else{
-    $('colNote').textContent=u>=HOLO.length?'¡Los desbloqueaste todos! Sos leyenda.':`Uno nuevo cada 5 días de racha. Martes y jueves son libres: si no subís nada, la racha no se corta. El próximo, a los ${(u+1)*5} días (vas por ${s}).`;
+    $('colNote').textContent=u>=HOLO.length?'¡Los desbloqueaste todos! Sos leyenda.':`Uno nuevo cada 5 días de racha. Martes y jueves son libres: aunque no subas nada, a las 20 h suman igual. El próximo, a los ${(u+1)*5} días (vas por ${s}).`;
     $('hBarW').hidden=false;$('hBar').style.width=(u>=HOLO.length?100:clamp((s-u*5)/5,0,1)*100)+'%';
     st.innerHTML=HOLO.map((h,i)=>`<div class="${i<u?'':'lk'}"><div class="sv">${stickerDef('h:'+i).svg}</div><span>${i<u?esc(h[0]):(i+1)*5+' días'}</span></div>`).join('');
   }
@@ -1664,15 +1679,15 @@ function faceHTML(e,list){
 /* hoja de resumen al terminar cada mes */
 function monthHTML(e){
   const k=e.key,mo=e.mon,[y,m]=mo.split('-').map(Number),ph=photos.filter(p=>p.date.slice(0,7)===mo).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.ts-b.ts);
-  const days=[...new Set(ph.map(p=>p.date))],full=days.filter(d=>{const s=dayStats(d);return s.done===s.total}),pos=streakPos(),best=Math.max(0,...days.map(d=>pos[d]||0));
-  const fl=[...new Set(full.map(idxOf))].slice(0,8);
+  const days=[...new Set(ph.map(p=>p.date))],full=days.filter(d=>{const s=dayStats(d);return s.done===s.total}),pos=streakPos(),best=Math.max(0,...Object.keys(pos).filter(d=>d.slice(0,7)===mo).map(d=>pos[d]));
+  const fl=[...new Set([...full,...giftDays().filter(d=>d.slice(0,7)===mo)].sort().map(idxOf))].slice(0,12);
   const pick=[...days].sort((a,b)=>(dayOf(b).sp-dayOf(a).sp)||(a<b?-1:1)).slice(0,6).sort().map(d=>ph.find(p=>p.date===d));
   const rot=[-4,3,-2,4,-3,2];
   return `<div class="face a pg monp"${pbgA(k)}><p class="mt">Resumen de ${MES[m-1]}</p><p class="my">${y}</p>
   <div class="mph n${pick.length}">${pick.map((p,i)=>`<div class="mpo" style="transform:rotate(${rot[i]}deg)"><img src="${esc(p.src)}" alt="" draggable="false"><span>${esc(shortD(p.date))}</span></div>`).join('')}</div>
   <div class="mst"><div><b>${days.length}</b><span>${days.length===1?'día':'días'} con fotos</span></div><div><b>${ph.length}</b><span>fotos</span></div><div><b>${full.length}</b><span>días completos</span></div><div><b>${best}</b><span>mejor racha</span></div></div>
   ${fl.length?`<div class="mfl">${fl.map(i=>`<i title="${esc(FL[i][0])}">${flowerSVG(i,1)}</i>`).join('')}</div>`:''}
-  <p class="mhand">${full.length?'Las flores que florecieron este mes ✿':'Un mes lindo de mirar el mundo.'}</p>${extras(k)}</div>`;
+  <p class="mhand">${fl.length?'Las flores que florecieron este mes ✿':'Un mes lindo de mirar el mundo.'}</p>${extras(k)}</div>`;
 }
 function dayMarks(ds,pos){const d=dayOf(ds),out=[['tt',d.t],['dt','la fecha']];if(d.fest)out.push(['fe','✶ '+d.t]);else if(d.sp)out.push(['sp','✶ día especial']);const p=pos[ds]||0;if(p>1)out.push(['fi',(p%5===0?'✦ ':'🔥 ')+'racha de '+p+' días']);return out}
 function syncMarks(seq){
@@ -1878,7 +1893,7 @@ function renderTray(){
     h+=`<div class="scats">${cats.map(([v,n])=>`<button class="chip${v===scat?' on':''}" data-act="scat" data-v="${v}">${esc(n)}</button>`).join('')}</div>`;
     if(k==='cover')h+='<p class="hint">En la tapa podés pegar cintas. El resto de los stickers está en las demás hojas.</p>';
     if(scat==='rec'||scat==='fav'){const L=(scat==='rec'?deco.recent:deco.fav)||[],q=L.map(stkBtn).filter(Boolean);h+=q.length?`<div class="tg">${q.join('')}</div><p class="hint">Mantené apretado un sticker para ${scat==='fav'?'sacarlo de':'guardarlo en'} favoritos.</p>`:`<p class="hint">${scat==='rec'?'Acá aparecen los últimos stickers que pegaste.':'Mantené apretado cualquier sticker (de cualquier categoría, también los holo) y queda guardado acá. Para sacarlo, mantenelo apretado de nuevo.'}</p>`}
-    else if(scat==='car'){const n=cartasU();h+=n?`<div class="tg q">${CARTAS.slice(0,n).map((_,i)=>stkBtn('l:'+i)).join('')}</div>`:`<p class="hint">Acá aparecen las cartitas que vayas abriendo. La primera, a los ${CARTAS[0][0]} días con fotos.</p>`}
+    else if(scat==='car'){const n=cartasU();h+=n?`<div class="tg q">${CARTAS.slice(0,n).map((_,i)=>stkBtn('l:'+i)).join('')}</div>`:`<p class="hint">Acá aparecen las cartitas que vayas abriendo. La primera, a los ${CARTAS[0][0]} días de misiones.</p>`}
     else if(scat==='crear'){
       const mine=deco.custom||[];
       h+=`<p class="tl">1. elegí el diseño</p><div class="cks">${[0,1,2,3].map(k=>`<button data-act="ck" data-v="${k}" class="${cst.k===k?'on':''}" aria-label="diseño ${k+1}"><div class="sv">${drawQuote('Aa','',k,cst.c).svg}</div></button>`).join('')}</div>
@@ -2427,7 +2442,10 @@ initStore().then(async()=>{
   checkRewards();
 });
 try{document.fonts.ready.then(()=>{if(albOpen)buildBook();if(edit)renderTray()})}catch(_){}
-let lastDay=today();
+let lastDay=today(),lastGift=0;
+/* a las 20 h de martes y jueves aparece el regalo, también con la app abierta (si está decorando, espera) */
+function giftTick(){if(document.visibilityState==='hidden'||!decoLoaded||edit)return;const n=giftDays().length;if(n===lastGift)return;lastGift=n;checkRewards();render();if(view==='dias')renderDias()}
+setInterval(giftTick,5000);document.addEventListener('visibilitychange',giftTick);
 setInterval(()=>{const t=today();if(t!==lastDay){const was=lastDay;lastDay=t;if(sel===was){sel=t;render()}if(view==='dias')renderDias()}else if(sel===t)$('renew').textContent=renewTxt()},20000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){const t=today();if(t!==lastDay){const was=lastDay;lastDay=t;if(sel===was)sel=t;render();if(view==='dias')renderDias()}else if(sel===t)$('renew').textContent=renewTxt()}});
 }
