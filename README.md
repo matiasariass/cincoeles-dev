@@ -33,3 +33,7 @@ Sin esa base conectada, los juegos funcionan igual y el ranking simplemente no a
   Se dispara con la primera visita a la portada después del redeploy, o con el cron diario de `vercel.json` (18 hs de Argentina).
 - Usa el mismo Upstash que los rankings. Las claves se crean solas y quedan ahí. No borrar `avisos:claves`: habría que volver a activar los avisos.
 - Para ver el cartel desde la compu: `/?avisos=1`.
+
+## Número de versión en las cartas
+
+El número que muestra cada carta de la portada tiene que ser el mismo que muestra el juego adentro (en Vestigio, el de su historial y el de `juegos/vestigio/pc/latest.json`). No llevar una numeración aparte.
