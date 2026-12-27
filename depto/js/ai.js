@@ -26,6 +26,7 @@ Operaciones:
 {"op":"piso","ambiente":i,"piso":"${Object.keys(FLOORS).join('|')}"}
 {"op":"hora","hora":0-24,"fecha":"MM-DD"?}
 {"op":"luz","uid":"...","prendida":true|false}
+{"op":"cielorraso","madera":"blanco|escalera|roble|pino|miel|nogal|caoba|wengue|gris|negro"?,"forma":"lisa|tablas|listones|espiga|cuadros|rombos|hexagonos"?,"sentido":"largo|ancho"?}  forra el techo que está debajo de la pasarela y la escalera
 {"op":"vaciar"}
 
 Partes de "crear": construí el objeto con cuidado, realista y con detalle (entre 8 y 60 piezas), a tamaño real en metros. Origen: base centrada en y=0 y frente hacia +z; si va en pared, la espalda es z=0 y crece a +z; si va en techo, el origen es el techo y crece a -y; "top" es sobre una mesa o mueble.

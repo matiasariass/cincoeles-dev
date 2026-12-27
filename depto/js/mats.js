@@ -13,7 +13,13 @@ export function tex(name, size, srgb, sy) {
 const nrm = (m, name, size, k = 1, sy) => { m.normalMap = tex(name, size, false, sy); m.normalScale = new T.Vector2(k, k); return m; };
 const lit = (c, k) => new T.Color(c).multiplyScalar(k);
 const P = o => new T.MeshPhysicalMaterial(o);
+const lienzo = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d')); const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 8; return t; }; const lz = {};
+// metal desplegado (rombos) y calado de impresión 3D (agujeritos)
+const rombos = () => lz.r ||= lienzo(64, 128, g => { g.fillStyle = '#000'; g.fillRect(0, 0, 64, 128); g.strokeStyle = '#fff'; g.lineWidth = 11; for (const [x, y] of [[32, 64], [0, 0], [64, 0], [0, 128], [64, 128]]) { g.beginPath(); g.moveTo(x, y - 64); g.lineTo(x + 32, y); g.lineTo(x, y + 64); g.lineTo(x - 32, y); g.closePath(); g.stroke(); } });
+const puntos = () => { if (lz.p) return lz.p; const f = (a, b) => g => { g.fillStyle = a; g.fillRect(0, 0, 64, 64); g.fillStyle = b; for (const [x, y] of [[16, 16], [48, 48]]) { g.beginPath(); g.ellipse(x, y, 11, 9, 0, 0, 7); g.fill(); } }; const m = lienzo(64, 64, f('#ffffff', '#b9a08c')), e = lienzo(64, 64, f('#8a5a3a', '#ffffff')); m.colorSpace = e.colorSpace = T.SRGBColorSpace; for (const t of [m, e]) t.repeat.set(1 / .0088, 1 / .0088); return lz.p = [m, e]; };
 export const MATS = {
+  malla: c => P({ color: c || '#f4f4f2', roughness: .45, alphaMap: rombos(), alphaTest: .32, side: T.DoubleSide }),
+  tulipamalla: c => { const [m, e] = puntos(), k = P({ map: m, color: c || '#e0702c', roughness: .75, side: T.DoubleSide, emissive: new T.Color(c || '#e0702c').lerp(new T.Color('#ffb060'), .35), emissiveMap: e, emissiveIntensity: 0 }); k.userData.glow = 1.5; return k; },
   roble: c => nrm(P({ map: tex('wood_oak', 1.9, true, .8), color: c || '#ffffff', roughness: .52 }), 'wood_n', 1.9, .35, .8),
   nogal: c => nrm(P({ map: tex('wood_walnut', 1.9, true, .8), color: c || '#ffffff', roughness: .46 }), 'wood_n', 1.9, .3, .8),
   roblecocina: c => nrm(P({ map: tex('wood_oak', 1.5, true, .42), color: c || '#b4aeb6', roughness: .6 }), 'wood_n', 1.5, .3, .42),

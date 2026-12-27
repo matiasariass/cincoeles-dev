@@ -145,7 +145,7 @@ C('notebook', 'Notebook', 'Deco', 'top', [.34, .23, .3], b => { b.add('acero', b
 G('taza', 'Taza de té', 'Deco', 'top', [.15, .07, .15], 'DiffuseTransmissionTeacup');
 G('aceitunas', 'Plato con aceitunas', 'Deco', 'top', [.36, .24, .36], 'IridescentDishWithOlives', { s0: .68 });
 G('camara', 'Cámara antigua con trípode', 'Deco', 'floor', [.52, 1.45, .68], 'AntiqueCamera', { fit: 1.45 });
-export const byId = Object.fromEntries(D.map(d => [d.id, d])); export const CATS = [...new Set(D.map(d => d.cat))];
+const mapa = new Map(); export const byId = new Proxy({}, { get: (_, k) => { let d = mapa.get(k); if (!d && (d = D.find(x => x.id === k))) mapa.set(k, d); return d; } }); export const CATS = ['Hierro y chapa', ...new Set(D.map(d => d.cat))];
 export const SW = ['#f0ebe0', '#c9bda8', '#8b8680', '#2a2a2b', '#b5512f', '#d9a03a', '#5f7550', '#23555a', '#2f4a7a', '#d98f86'];
 export const FLOORS = { roble: ['Roble', 'floor_roble', 2.4, 'floor_roble_n', .5], espiga: ['Parquet espiga', 'floor_espiga', 1.7, 'floor_espiga_n', .48], nogal: ['Nogal', 'floor_nogal', 2.4, 'floor_roble_n', .45], gris: ['Madera gris', 'floor_gris', 2.4, 'floor_roble_n', .55], porcelanato: ['Porcelanato', 'floor_porcelanato', 1.2, 'floor_porcelanato_n', .22], calcareo: ['Calcáreo', 'floor_calcareo', .8, 'floor_calcareo_n', .55], cemento: ['Microcemento', 'concrete', 2.6, 'concrete_n', .5], ceramadera: ['Cerámico madera oscura', 'floor_ceramadera', 1.2, 'floor_ceramadera_n', .42], tablon: ['Tablón cerámico', 'floor_tablon', 1.8, 'floor_tablon_n', .5], marmol: ['Mármol', 'marble', 1.8, null, .14] };
 export const WALLS = ['#f4f1ea', '#e6dccb', '#d9c3b0', '#cf9f86', '#b9694a', '#d8b56a', '#a9b5a0', '#6f8474', '#a8bcc4', '#3e5a66', '#8a8783', '#33363a'];
