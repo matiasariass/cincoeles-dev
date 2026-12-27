@@ -64,6 +64,7 @@ h1 .logo.cur.off{visibility:hidden}
 footer{margin-top:clamp(34px,9vh,90px);display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:clamp(14px,2vw,26px);font-family:"Silkscreen",monospace;font-size:12px;color:#6f6798;letter-spacing:2px;position:relative;text-align:center}
 .made{font-size:clamp(10px,1.5vh,12px)}
 .cod{font:inherit;font-size:clamp(10px,1.5vh,12px);letter-spacing:2px;color:#74acdf;background:none;border:0;border-bottom:2px dotted #74acdf;padding:6px 2px;cursor:pointer}
+.cod{position:relative}.cod.hay::after{content:'';position:absolute;top:-3px;right:-9px;width:10px;height:10px;border-radius:50%;background:#ff3b3b;box-shadow:0 0 0 2px #0a0614,0 0 9px #ff3b3b}
 .cod:hover,.cod:focus-visible{color:#ffd166;border-color:#ffd166;outline:0}
 #codigos{margin:auto;width:min(380px,calc(100vw - 36px));box-sizing:border-box;padding:20px;border:3px solid #0a0614;background:#1c1438;color:#efeaff;box-shadow:0 0 0 3px #74acdf,8px 8px 0 3px #0008;font-family:"VT323",monospace;font-size:20px}
 #codigos::backdrop{background:#08051acc}
@@ -209,7 +210,18 @@ footer{margin-top:clamp(34px,9vh,90px);display:flex;align-items:center;justify-c
     depto:'/depto/'
   };
   const d=document.getElementById('codigos'), t=document.getElementById('codTxt'), m=document.getElementById('codMsg');
-  document.getElementById('codBtn').onclick=()=>{ t.value=''; m.textContent=''; d.showModal(); t.focus(); };
+  // bolita roja: hay una versión nueva detrás del código. Solo la ve quien ya lo usó en este navegador
+  const btn=document.getElementById('codBtn');
+  async function novedad(){
+    try{
+      if(!localStorage.getItem('dd-base')) return;
+      const q=await fetch('/depto/version.txt',{cache:'no-store'}); if(!q.ok) return;
+      const hay=(await q.text()).trim()!==localStorage.getItem('dd-visto');
+      btn.classList.toggle('hay',hay); if(hay) btn.setAttribute('aria-label','CÓDIGOS, hay una actualización'); else btn.removeAttribute('aria-label');
+    }catch(e){}
+  }
+  novedad(); addEventListener('pageshow',e=>{ if(e.persisted) novedad(); }); document.addEventListener('visibilitychange',()=>{ if(!document.hidden) novedad(); });
+  btn.onclick=()=>{ t.value=''; m.textContent=''; d.showModal(); t.focus(); };
   d.querySelector('.no').onclick=()=>d.close();
   d.addEventListener('click',e=>{ if(e.target===d) d.close(); });
   t.addEventListener('input',()=>{ m.textContent=''; });
