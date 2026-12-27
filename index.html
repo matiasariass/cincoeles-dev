@@ -216,7 +216,7 @@ footer{margin-top:clamp(34px,9vh,90px);display:flex;align-items:center;justify-c
 // códigos del footer: cada código abre una página. No distingue mayúsculas, acentos ni espacios.
 (function(){
   const CODIGOS={
-    depto:'https://claude.ai/artifact/N9seaLheCvSMRF2LXGwgd3'   // DeptoDeco (artefacto privado)
+    depto:'/depto/'
   };
   const d=document.getElementById('codigos'), t=document.getElementById('codTxt'), m=document.getElementById('codMsg');
   document.getElementById('codBtn').onclick=()=>{ t.value=''; m.textContent=''; d.showModal(); t.focus(); };
@@ -228,7 +228,7 @@ footer{margin-top:clamp(34px,9vh,90px);display:flex;align-items:center;justify-c
     const c=t.value.normalize('NFD').replace(/[\u0300-\u036f\s]/g,'').toLowerCase();
     if(!c) return t.focus();
     if(!Object.hasOwn(CODIGOS,c)){ m.textContent='Ese código no existe.'; d.classList.remove('mal'); void d.offsetWidth; d.classList.add('mal'); t.select(); return; }
-    const a=document.createElement('a'); a.href=CODIGOS[c]; a.target='_blank'; a.rel='noopener'; document.body.appendChild(a); a.click(); a.remove(); d.close();
+    d.close(); location.href=CODIGOS[c];
   });
 })();
 </script>

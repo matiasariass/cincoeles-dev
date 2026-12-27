@@ -40,4 +40,4 @@ El número que muestra cada carta de la portada tiene que ser el mismo que muest
 
 ## Códigos del footer
 
-"CÓDIGOS" abre un cuadro donde cada código lleva a una página. La lista está en `CODIGOS`, en `index.html`. El repo es público: un código esconde un link, no lo protege.
+"CÓDIGOS" abre un cuadro donde cada código abre una página del sitio que no tiene tarjeta en la portada. La lista está en `CODIGOS`, en `index.html`. El repo es público: un código esconde un link, no lo protege.

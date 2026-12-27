@@ -2,5 +2,6 @@
   "functions": {
     "api/avisos.js": { "includeFiles": "{index.html,juegos/**/*.html,juegos/**/*.js}" }
   },
+  "headers": [{ "source": "/depto/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] }],
   "crons": [{ "path": "/api/avisos", "schedule": "0 21 * * *" }]
 }
