@@ -18,6 +18,9 @@ const lienzo = (w, h, f) => { const c = document.createElement('canvas'); c.widt
 const rombos = () => lz.r ||= lienzo(64, 128, g => { g.fillStyle = '#000'; g.fillRect(0, 0, 64, 128); g.strokeStyle = '#fff'; g.lineWidth = 11; for (const [x, y] of [[32, 64], [0, 0], [64, 0], [0, 128], [64, 128]]) { g.beginPath(); g.moveTo(x, y - 64); g.lineTo(x + 32, y); g.lineTo(x, y + 64); g.lineTo(x - 32, y); g.closePath(); g.stroke(); } });
 const puntos = () => { if (lz.p) return lz.p; const f = (a, b) => g => { g.fillStyle = a; g.fillRect(0, 0, 64, 64); g.fillStyle = b; for (const [x, y] of [[16, 16], [48, 48]]) { g.beginPath(); g.ellipse(x, y, 11, 9, 0, 0, 7); g.fill(); } }; const m = lienzo(64, 64, f('#ffffff', '#b9a08c')), e = lienzo(64, 64, f('#8a5a3a', '#ffffff')); m.colorSpace = e.colorSpace = T.SRGBColorSpace; for (const t of [m, e]) t.repeat.set(1 / .0088, 1 / .0088); return lz.p = [m, e]; };
 export const MATS = {
+  rojo: c => { const m = P({ color: '#b3140b', roughness: .28, clearcoat: .6, emissive: '#ff1a08', emissiveIntensity: .7 }); m.userData.glow = .7; return m; },
+  led: c => { const m = P({ color: '#ffffff', roughness: .5, emissive: c || '#ffd9a6', emissiveIntensity: .02 }); m.userData.glow = 6; return m; },
+  acrilico: c => P({ color: c || '#dfe8ea', roughness: .05, transparent: true, opacity: .16, side: T.DoubleSide, depthWrite: false }),
   malla: c => P({ color: c || '#f4f4f2', roughness: .45, alphaMap: rombos(), alphaTest: .32, side: T.DoubleSide }),
   tulipamalla: c => { const [m, e] = puntos(), k = P({ map: m, color: c || '#e0702c', roughness: .75, side: T.DoubleSide, emissive: new T.Color(c || '#e0702c').lerp(new T.Color('#ffb060'), .35), emissiveMap: e, emissiveIntensity: 0 }); k.userData.glow = 1.5; return k; },
   roble: c => nrm(P({ map: tex('wood_oak', 1.9, true, .8), color: c || '#ffffff', roughness: .52 }), 'wood_n', 1.9, .35, .8),
@@ -98,12 +101,17 @@ export function hojaGeo(L, W, bend = .3, lobes = 0) { // hoja con nervadura y cu
   for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const a = j * (nx + 1) + i, b = a + nx + 1; ix.push(a, b, a + 1, b, b + 1, a + 1); } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setIndex(ix); g.computeVertexNormals(); return boxUV(g.toNonIndexed());
 }
 export class Builder {
-  constructor(color) { this.color = color; this.parts = new Map(); this.occ = []; this.lights = []; this.mats = {}; }
+  constructor(color) { this.color = color; this.parts = new Map(); this.occ = []; this.lights = []; this.mats = {}; this.movs = []; this.aguas = []; }
+  // pieza que se abre: puerta, cajón, tapa, hoja corrediza. p = eje, m = manija (en coordenadas de la pieza)
+  movil(o, f) { const b = new Builder(this.color); f(b); this.movs.push({ ry: 0, s: 1, max: 1.75, r: .075, lo: 0, hi: 1, ...o, b }); return this; }
+  capa(o) { this.movs.push({ p: [0, 0, 0], ry: 0, lo: 0, hi: 1, max: 1, r: .12, capa: 1, ...o }); return this; } // paño que cambia de forma con la apertura
+  canilla(o) { this.aguas.push({ r: .055, ...o }); return this; }
   add(key, g, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, occ = true) {
     if (g.index) g = g.toNonIndexed(); else g = g.clone(); const M = new T.Matrix4().makeRotationFromEuler(new T.Euler(rx, ry, rz)).setPosition(x, y, z); g.applyMatrix4(M); for (const a of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(a)) g.deleteAttribute(a);
     const k = typeof key === 'string' ? key : key.uuid; if (typeof key !== 'string') this.mats[k] = key; (this.parts.get(k) || this.parts.set(k, []).get(k)).push(g);
-    if (occ && !/vidrio|cristal|visillo|foco|fuego|hoja/.test(k)) { g.computeBoundingBox(); const b = g.boundingBox, s = b.getSize(new T.Vector3()); if (s.x * s.y + s.y * s.z + s.x * s.z > .035) this.occ.push({ b: b.clone().expandByVector(s.clone().multiplyScalar(-.03)), k }); } return this;
+    if (occ && !/vidrio|acrilico|cristal|visillo|foco|fuego|hoja/.test(k)) { g.computeBoundingBox(); const b = g.boundingBox, s = b.getSize(new T.Vector3()); if (s.x * s.y + s.y * s.z + s.x * s.z > .035) this.occ.push({ b: b.clone().expandByVector(s.clone().multiplyScalar(-.03)), k }); } return this;
   }
   light(o) { this.lights.push(o); return this; }
-  done() { const G = new T.Group(); for (const [k, l] of this.parts) { const m = new T.Mesh(mergeGeometries(l), this.mats[k] || mat(k, this.color)); m.castShadow = !/vidrio|cristal|visillo|foco|tulipa|neon|fuego/.test(k); m.receiveShadow = true; G.add(m); } G.userData.occ = this.occ; G.userData.lights = this.lights; G.userData.mirror = this.mirror; return G; }
+  done() { const G = new T.Group(); for (const [k, l] of this.parts) { const m = new T.Mesh(mergeGeometries(l), this.mats[k] || mat(k, this.color)); m.castShadow = !/vidrio|acrilico|cristal|visillo|foco|tulipa|neon|fuego/.test(k); m.receiveShadow = true; G.add(m); } for (const o of this.movs) { if (o.capa) { const g = o.g = new T.Group(); o.fija = o.hacer(g, k => mat(k, this.color)); o.fija.call(o, 0); G.add(g); continue; } const n = o.b.done(), g = new T.Group(); g.position.set(...o.p); g.rotation.order = 'YXZ'; g.rotation.y = o.ry; g.add(n); g.updateMatrix(); G.add(g); o.g = g; for (const q of n.userData.occ) this.occ.push({ b: q.b.clone().applyMatrix4(g.matrix), k: q.k }); } G.userData.mov = this.movs; G.userData.agua = this.aguas; G.userData.sw = this.sw; G.userData.rojo = this.rojo;
+    G.userData.occ = this.occ; G.userData.lights = this.lights; G.userData.mirror = this.mirror; return G; }
 }
