@@ -37,3 +37,7 @@ Sin esa base conectada, los juegos funcionan igual y el ranking simplemente no a
 ## Número de versión en las cartas
 
 El número que muestra cada carta de la portada tiene que ser el mismo que muestra el juego adentro (en Vestigio, el de su historial y el de `juegos/vestigio/pc/latest.json`). No llevar una numeración aparte.
+
+## Códigos del footer
+
+"CÓDIGOS" abre un cuadro donde cada código lleva a una página. La lista está en `CODIGOS`, en `index.html`. El repo es público: un código esconde un link, no lo protege.
