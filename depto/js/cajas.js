@@ -22,7 +22,7 @@ export const CAJAS = [
   // tapas ciegas
   { id: 'c-pasarela', t: 'ciega', ri: 0, p: W(7.34), y: 2.55 }, { id: 'c-medianera', t: 'ciega', ri: 0, p: W(5.75), y: M + 1.55, blanca: 1 },
   { id: 'c-arriba', t: 'ciega', ri: 3, p: [2.24, 2.02], y: M + 1.93 }, { id: 'c-bano', t: 'ciega', ri: 5, p: [2.13, 1.43], y: M + 2.175, v: 1 },
-  { id: 'c-ventana1', t: 'ciega', ri: 2, p: [FX, 3.08], y: 4.56, v: 1, ch: 1 }, { id: 'c-ventana2', t: 'ciega', ri: 0, p: [FX, 6.93], y: 4.56, v: 1, ch: 1 },
+  { id: 'c-ventana1', t: 'ciega', ri: 2, p: [FX, 2.88], y: 4.4, v: 1, ch: 1 }, { id: 'c-ventana2', t: 'ciega', ri: 0, p: [FX, 6.72], y: 4.4, v: 1, ch: 1 },
   { id: 'c-entrada', t: 'ciega', ri: 1, p: W(-.02), y: 2.2, v: 1, ch: 1, blanca: 1 }, { id: 'portero', t: 'portero', ri: 1, p: W(-.02), y: 1.42 },
 ];
 const N1 = 'plastico:#1d1e21', N2 = 'plastico:#292b2f', N3 = 'plastico:#0b0b0c';
