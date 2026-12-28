@@ -17,7 +17,10 @@ const lienzo = (w, h, f) => { const c = document.createElement('canvas'); c.widt
 // metal desplegado (rombos) y calado de impresión 3D (agujeritos)
 const rombos = () => lz.r ||= lienzo(64, 128, g => { g.fillStyle = '#000'; g.fillRect(0, 0, 64, 128); g.strokeStyle = '#fff'; g.lineWidth = 11; for (const [x, y] of [[32, 64], [0, 0], [64, 0], [0, 128], [64, 128]]) { g.beginPath(); g.moveTo(x, y - 64); g.lineTo(x + 32, y); g.lineTo(x, y + 64); g.lineTo(x - 32, y); g.closePath(); g.stroke(); } });
 const puntos = () => { if (lz.p) return lz.p; const f = (a, b) => g => { g.fillStyle = a; g.fillRect(0, 0, 64, 64); g.fillStyle = b; for (const [x, y] of [[16, 16], [48, 48]]) { g.beginPath(); g.ellipse(x, y, 11, 9, 0, 0, 7); g.fill(); } }; const m = lienzo(64, 64, f('#ffffff', '#b9a08c')), e = lienzo(64, 64, f('#8a5a3a', '#ffffff')); m.colorSpace = e.colorSpace = T.SRGBColorSpace; for (const t of [m, e]) t.repeat.set(1 / .0088, 1 / .0088); return lz.p = [m, e]; };
+// arcoíris que se desplaza: el motor corre la textura mientras haya algo con esta luz a la vista
+export const arcoiris = () => lz.a ||= (() => { const t = lienzo(512, 4, g => { const q = g.createLinearGradient(0, 0, 512, 0); for (let i = 0; i <= 12; i++) q.addColorStop(i / 12, `hsl(${i * 30 % 360},100%,50%)`); g.fillStyle = q; g.fillRect(0, 0, 512, 4); }); t.colorSpace = T.SRGBColorSpace; return t; })();
 export const MATS = {
+  olargb: c => { const m = P({ color: '#101010', roughness: .5, emissive: c || '#ffffff', emissiveMap: arcoiris(), emissiveIntensity: 2 }); m.userData.glow = 2.1; m.userData.day = 1.3; return m; },
   rojo: c => { const m = P({ color: '#b3140b', roughness: .28, clearcoat: .6, emissive: '#ff1a08', emissiveIntensity: .7 }); m.userData.glow = .7; return m; },
   led: c => { const m = P({ color: '#ffffff', roughness: .5, emissive: c || '#ffd9a6', emissiveIntensity: .02 }); m.userData.glow = 6; return m; },
   acrilico: c => P({ color: c || '#dfe8ea', roughness: .05, transparent: true, opacity: .16, side: T.DoubleSide, depthWrite: false }),
@@ -120,5 +123,5 @@ export class Builder {
   }
   light(o) { this.lights.push(o); return this; }
   done() { const G = new T.Group(); for (const [k, l] of this.parts) { const m = new T.Mesh(mergeGeometries(l), this.mats[k] || mat(k, this.color)); m.castShadow = !/vidrio|acrilico|cristal|visillo|foco|tulipa|neon|fuego/.test(k); m.receiveShadow = true; G.add(m); } for (const o of this.movs) { if (o.capa) { const g = o.g = new T.Group(); o.fija = o.hacer(g, k => mat(k, this.color)); o.fija.call(o, 0); G.add(g); continue; } const n = o.b.done(), g = new T.Group(); g.position.set(...o.p); g.rotation.order = 'YXZ'; g.rotation.y = o.ry; g.add(n); g.updateMatrix(); G.add(g); o.g = g; for (const q of n.userData.occ) this.occ.push({ b: q.b.clone().applyMatrix4(g.matrix), k: q.k }); } G.userData.mov = this.movs; G.userData.agua = this.aguas; G.userData.sw = this.sw; G.userData.rojo = this.rojo;
-    G.userData.occ = this.occ; G.userData.lights = this.lights; G.userData.mirror = this.mirror; return G; }
+    G.userData.vivo = [...this.parts.keys()].some(k => /^olargb/.test(k)); G.userData.occ = this.occ; G.userData.lights = this.lights; G.userData.mirror = this.mirror; return G; }
 }
