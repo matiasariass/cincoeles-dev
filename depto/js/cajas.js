@@ -12,7 +12,9 @@ export const CAJAS = [
   { id: 'l-arriba', t: 'llave', ri: 3, p: [2.24, 3.22], y: M + 1.15, v: 1, te: [['entrepiso', 'Switch del entrepiso'], ['arana', 'Switch de la araña']] },
   { id: 'l-bano1', t: 'llave', ri: 5, p: [2.13, 1.26], y: M + 1.24, v: 1, te: [['bano1', 'Switch del baño de arriba']] },
   { id: 'l-bano2', t: 'llave', ri: 5, p: [2.13, 1.385], y: M + 1.24, v: 1, te: [['bano2', 'Segundo switch del baño']] },
+  { id: 'l-bano0', t: 'llave', ri: 4, p: [2.04, 1.06], y: 1.25, v: 1, te: [['bano0', 'Switch del baño de abajo']] },
   // enchufes
+  { id: 'e-bano0', t: 'toma', ri: 4, p: [1.83, .904], y: 1.25, v: 1 },
   { id: 'e-hall', t: 'toma', ri: 1, p: W(1.72), y: .4, v: 1 },
   { id: 'e-living1', t: 'toma', ri: 0, p: W(3.68), y: .4 }, { id: 'e-living2', t: 'toma', ri: 0, p: W(3.84), y: .4 },
   { id: 'e-escalera', t: 'toma', ri: 0, p: W(8.2), y: .4 },
@@ -38,4 +40,4 @@ export function caja(c) {
   R.g = b.done(); for (const t of R.teclas) R.g.add(t); if (R.ficha) { R.ficha.visible = false; R.g.add(R.ficha); } return R;
 }
 // a qué llave responde una luz de techo o de pared
-export function zona(it, ri, m, k) { const x = it.x / k, z = it.z / k; if (m !== 'wall' && m !== 'ceiling') return null; if (m === 'wall') return !/^d\d+$/.test(it.uid) ? null : ri === 5 ? 'bano1' : ri === 3 || ri === 0 && z < 3.5 ? 'entrepiso' : null; return ri === 0 ? it.y > 4 ? 'arana' : 'pasarela' : ri === 1 ? z < 1.2 && x < 2 || x < 2 ? 'hall' : 'cocina' : ri === 2 ? 'cocina' : ri === 4 ? 'bano0' : ri === 3 ? 'entrepiso' : ri === 5 ? 'bano2' : null; }
+export function zona(it, ri, m, k) { const x = it.x / k, z = it.z / k; if (m !== 'wall' && m !== 'ceiling') return null; if (m === 'wall') return it.uid === 'db0' ? 'bano0' : !/^d\d+$/.test(it.uid) ? null : ri === 5 ? 'bano1' : ri === 3 || ri === 0 && z < 3.5 ? 'entrepiso' : null; return ri === 0 ? it.y > 4 ? 'arana' : 'pasarela' : ri === 1 ? z < 1.2 && x < 2 || x < 2 ? 'hall' : 'cocina' : ri === 2 ? 'cocina' : ri === 4 ? 'bano0' : ri === 3 ? 'entrepiso' : ri === 5 ? 'bano2' : null; }
