@@ -28,6 +28,7 @@ export const MATS = {
   roblecocina: c => nrm(P({ map: tex('wood_oak', 1.5, true, .42), color: c || '#b4aeb6', roughness: .6 }), 'wood_n', 1.5, .3, .42),
   terciado: c => nrm(P({ map: tex('terciado', 1.7, true, .95), color: c || '#c9ad9c', roughness: .42, clearcoat: .25, clearcoatRoughness: .3 }), 'wood_n', 1.7, .25, .95),
   granito: c => P({ map: tex('granito', 1.25, true), color: c || '#ffffff', roughness: .16, clearcoat: .5, clearcoatRoughness: .06 }),
+  granitor: c => P({ map: tex('granitor', .55, true), color: c || '#ffffff', roughness: .2, clearcoat: .45, clearcoatRoughness: .08 }),
   piedra: c => nrm(P({ map: tex('piedra', 1.3, true, .85), color: c || '#ffffff', roughness: .92 }), 'piedra_n', 1.3, 1.1, .85),
   azulejob: c => P({ map: tex('azulejob', 1.2, true, 1), color: c || '#ffffff', roughness: .28 }),
   mosaicom: c => nrm(P({ map: tex('mosaicom', 1, true, .9), color: c || '#ffffff', roughness: .5 }), 'mosaicom_n', 1, .8, .9),
