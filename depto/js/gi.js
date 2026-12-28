@@ -58,7 +58,7 @@ function run(m, id) {
   function skyL(dy, out) { if (dy >= 0) { const t = Math.sqrt(dy); for (let i = 0; i < 3; i++) out[i] = sky.hor[i] * (1 - t) + sky.top[i] * t; } else for (let i = 0; i < 3; i++) out[i] = sky.gnd[i]; }
   const L = [0, 0, 0];
   // ventanas: se muestrean directamente para que la luz de afuera llegue sin ruido
-  const PT = m.portals; const pd = [0, 0, 0];
+  const PT = m.noche ? [] : m.portals; const pd = [0, 0, 0];
   function portal(q, su, sv, ox, oy, oz) { // deja en L la luz y en pd la dirección; devuelve ángulo sólido / muestra
     const ax = q.o[0] + q.u[0] * su * q.w - ox, ay = q.o[1] + sv * q.h - oy, az = q.o[2] + q.u[2] * su * q.w - oz, d2 = ax * ax + ay * ay + az * az, d = Math.sqrt(d2); pd[0] = ax / d; pd[1] = ay / d; pd[2] = az / d; const c = -(pd[0] * q.n[0] + pd[2] * q.n[2]); if (c <= .001) return 0;
     if (trace(ox, oy, oz, pd[0], pd[1], pd[2], 60, true)) return 0; skyL(pd[1], L); return c * q.w * q.h / Math.max(d2, .02);
@@ -110,6 +110,9 @@ function run(m, id) {
       }
     }
     tot += spp;
+    if (m.directo) for (const f of F) { // luz directa de las lámparas, con sombra suave
+      f.dir ||= new Float32Array(f.k * 3); if (pass === 1) f.dir.fill(0); const [nx, ny, nz] = f.n, Ls = lamps.filter(q => { const d = (q.p[0] - f.o[0]) * nx + (q.p[1] - f.o[1]) * ny + (q.p[2] - f.o[2]) * nz; return d > .01 && d < 7; });
+      for (const q of Ls) for (let i = 0; i < f.k; i++) { if (!f.ok[i]) continue; const pu = ((i % f.nu) + Math.random()) / f.nu * f.w, pv = (((i / f.nu) | 0) + Math.random()) / f.nv * f.h, ox = f.o[0] + f.u[0] * pu + f.v[0] * pv + nx * .006, oy = f.o[1] + f.u[1] * pu + f.v[1] * pv + ny * .006, oz = f.o[2] + f.u[2] * pu + f.v[2] * pv + nz * .006; let ax = q.p[0] + (Math.random() - .5) * .09 - ox, ay = q.p[1] - oy, az = q.p[2] + (Math.random() - .5) * .09 - oz; const d2 = ax * ax + ay * ay + az * az; if (d2 > 49) continue; const d = Math.sqrt(d2); ax /= d; ay /= d; az /= d; const cl = nx * ax + ny * ay + nz * az; if (cl <= 0 || trace(ox, oy, oz, ax, ay, az, d - .12, true)) continue; const v = 1 - (d / 7) ** 4, w = cl * v * v / Math.max(d2, .04), k = i * 3; f.dir[k] += q.c[0] * w; f.dir[k + 1] += q.c[1] * w; f.dir[k + 2] += q.c[2] * w; } }
     for (const f of F) { const g = Math.PI / tot; for (let i = 0; i < f.k * 3; i++) f.val[i] = f.sum[i] * g; fill(f.val, f.ok, [f.nu, f.nv, 1], 3); f.val = blur(f, blur(f, f.val)); for (let i = 0; i < f.k; i++) if (f.ok[i]) { mc++; for (let q = 0; q < 3; q++) ms[q] += f.val[i * 3 + q]; } }
     mean = ms.map(x => x / Math.max(1, mc));
     const vs = spp * 2;
@@ -119,8 +122,9 @@ function run(m, id) {
       for (const q of PT) for (let s = 0; s < 9; s++) { const w = portal(q, ((s % 3) + Math.random()) / 3, (((s / 3) | 0) + Math.random()) / 3, x, y, z); if (!w) continue; const g = Math.min(w, 6) / 9 * vs / (4 * Math.PI), k = i * 12; for (let c = 0; c < 3; c++) { const l = L[c] * g; vsum[k + c] += l; vsum[k + 3 + c] += l * pd[0]; vsum[k + 6 + c] += l * pd[1]; vsum[k + 9 + c] += l * pd[2]; } }
     }
     const vol = new Float32Array(vn * 12), g = Math.PI / (tot * 2); for (let i = 0; i < vn * 12; i++) vol[i] = vsum[i] * g * (i % 12 < 3 ? 1 : 2);
-    fill(vol, vok, V.n, 12); pass++;
-    postMessage({ id, maps: F.map(f => f.val.slice()), vol, mean, pass, done: pass >= m.passes });
+    if (m.directo) for (let i = 0; i < vn; i++) { if (!vok[i]) continue; const x = V.o[0] + (i % V.n[0]) * V.s[0], y = V.o[1] + (((i / V.n[0]) | 0) % V.n[1]) * V.s[1], z = V.o[2] + ((i / V.n[0] / V.n[1]) | 0) * V.s[2], k = i * 12; for (const q of lamps) { let ax = q.p[0] - x, ay = q.p[1] - y, az = q.p[2] - z; const d2 = ax * ax + ay * ay + az * az; if (d2 > 49) continue; const d = Math.sqrt(d2) || .01; ax /= d; ay /= d; az /= d; if (trace(x, y, z, ax, ay, az, d - .12, true)) continue; const v = 1 - (d / 7) ** 4, w = v * v / Math.max(d2, .3); for (let c = 0; c < 3; c++) { const l = q.c[c] * w; vol[k + c] += l * .25; vol[k + 3 + c] += l * .5 * ax; vol[k + 6 + c] += l * .5 * ay; vol[k + 9 + c] += l * .5 * az; } } }
+    fill(vol, vok, V.n, 12); pass++; const np = Math.max(1, pass - 1);
+    postMessage({ id, maps: F.map(f => { const r = f.val.slice(); if (f.dir) { const D = f.dir.map(x => x / (pass === 1 ? 1 : np)); fill(D, f.ok, [f.nu, f.nv, 1], 3); const S = blur(f, D); for (let i = 0; i < r.length; i++) r[i] += S[i]; } return r; }), vol, mean, pass, done: pass >= m.passes });
     if (pass < m.passes) setTimeout(step, 0);
   }
   setTimeout(step, 0);
