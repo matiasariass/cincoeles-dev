@@ -58,9 +58,9 @@ function run(m, id) {
   function skyL(dy, out) { if (dy >= 0) { const t = Math.sqrt(dy); for (let i = 0; i < 3; i++) out[i] = sky.hor[i] * (1 - t) + sky.top[i] * t; } else for (let i = 0; i < 3; i++) out[i] = sky.gnd[i]; }
   const L = [0, 0, 0];
   // ventanas: se muestrean directamente para que la luz de afuera llegue sin ruido
-  const PT = m.noche ? [] : m.portals; const pd = [0, 0, 0];
+  const ARR = [0, 1, 0], PT = m.noche ? [] : m.portals; const pd = [0, 0, 0];
   function portal(q, su, sv, ox, oy, oz) { // deja en L la luz y en pd la dirección; devuelve ángulo sólido / muestra
-    const ax = q.o[0] + q.u[0] * su * q.w - ox, ay = q.o[1] + sv * q.h - oy, az = q.o[2] + q.u[2] * su * q.w - oz, d2 = ax * ax + ay * ay + az * az, d = Math.sqrt(d2); pd[0] = ax / d; pd[1] = ay / d; pd[2] = az / d; const c = -(pd[0] * q.n[0] + pd[2] * q.n[2]); if (c <= .001) return 0;
+    const V = q.v || ARR, ax = q.o[0] + q.u[0] * su * q.w + V[0] * sv * q.h - ox, ay = q.o[1] + V[1] * sv * q.h - oy, az = q.o[2] + q.u[2] * su * q.w + V[2] * sv * q.h - oz, d2 = ax * ax + ay * ay + az * az, d = Math.sqrt(d2); pd[0] = ax / d; pd[1] = ay / d; pd[2] = az / d; const c = -(pd[0] * q.n[0] + pd[1] * q.n[1] + pd[2] * q.n[2]); if (c <= .001) return 0;
     if (trace(ox, oy, oz, pd[0], pd[1], pd[2], 60, true)) return 0; skyL(pd[1], L); return c * q.w * q.h / Math.max(d2, .02);
   }
   function radiance(ox, oy, oz, dx, dy, dz, first) {
