@@ -54,7 +54,7 @@ function ponIdea(id, k) {
   const a = P.id === id ? P : store[id] || deLugar(id), c = previo(); if (a.idea === undefined || !c[id]) { c[id] = JSON.parse(JSON.stringify({ ...a, id: undefined })); try { localStorage.setItem('dd-previo', JSON.stringify(c)); } catch { } }
   const p = ID.aplica(id, k, id === 'azu' ? AZU.azu() : LOFT.miDepto()), S = a.spec; if (S.largo && Math.abs(S.largo - p.spec.largo) > .005) { const q = S.largo; escala(p, q / p.spec.largo); p.spec.largo = q; } if (a.fecha) p.fecha = a.fecha; cambiaTodo(id, p); toast('Puse “' + ID.IDEAS[id][k].n + '”. Si no te convence, en Ideas podés volver a como lo tenías.', 5500);
 }
-function vuelveIdea(id) { const c = previo(), p = c[id]; if (!p) return; delete c[id]; try { localStorage.setItem('dd-previo', JSON.stringify(c)); } catch { } cambiaTodo(id, p); toast('Volviste a como lo tenías.', 3500); }
+function vuelveIdea(id) { const c = previo(), p = c[id]; if (!p) return; delete c[id]; try { localStorage.setItem('dd-previo', JSON.stringify(c)); } catch { } if (id === 'depto') LOFT.paredesBlancas(p); cambiaTodo(id, p); toast('Volviste a como lo tenías.', 3500); }
 addEventListener('keydown', e => { if (e.key === 'Escape') cierraIdeas(1); });
 // ---------- códigos de guardado
 const LUG = { depto: 'Mi depto', casa: 'Mi casa', azu: 'azu' }, juntos = l => l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' y ' + l[l.length - 1];
