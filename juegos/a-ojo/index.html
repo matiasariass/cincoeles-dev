@@ -224,10 +224,13 @@ const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const fromIso=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
 const RESET_H=14; // el desafío cambia todos los días a las 14:00 (hora local)
 const today=()=>{const d=new Date();if(d.getHours()<RESET_H)d.setDate(d.getDate()-1);return iso(d)};
-const numFor=s=>{const d=fromIso(s);return Math.round((d-new Date(d.getFullYear(),0,1))/864e5)+1}; // n.º = día del año
+// fecha que se muestra: el desafío de hoy lleva siempre la fecha real, también antes de las 14; los anteriores, un día menos cada uno.
+// La clave interna (today) no cambia: de ella dependen lo jugado, la racha y el comodín.
+const shown=s=>{const d=fromIso(s);if(new Date().getHours()<RESET_H)d.setDate(d.getDate()+1);return d};
+const numFor=s=>{const d=shown(s);return Math.round((d-new Date(d.getFullYear(),0,1))/864e5)+1}; // n.º = día del año
 // día especial (comodín): día por medio, contando desde el 1/1/2026 (no se corta al cambiar de año)
 const isFri=s=>{const k=Math.round((fromIso(s)-new Date(2026,0,1))/864e5);return ((k%2)+2)%2===1};
-const nice=s=>{const d=fromIso(s);return DIAS[d.getDay()]+' '+d.getDate()+' '+MESES[d.getMonth()]};
+const nice=s=>{const d=shown(s);return DIAS[d.getDay()]+' '+d.getDate()+' '+MESES[d.getMonth()]};
 const scoreOf=(err,tol)=>Math.round(100*Math.exp(-.5*Math.pow(err/tol,2)));
 const grade=s=>s>=95?'S':s>=85?'A':s>=70?'B':s>=55?'C':s>=40?'D':'F';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -632,7 +635,7 @@ function renderHome(){
   else{hb.append(btn('Jugar el #'+n,()=>startGame(d),'acc big'));hb.append(Object.assign(document.createElement('div'),{className:'small',textContent:'Una sola oportunidad: si salís a mitad de partida, termina ahí.'}))}
   const r=document.createElement('div');r.className='row';
   r.append(btn('Seguir jugando',()=>startGame(null),'ghost'),btn('Archivo',renderArchive,'ghost'));hb.append(r);
-  clearInterval(homeTimer);const tick=()=>{const now=new Date(),m=new Date(now);m.setHours(RESET_H,0,0,0);if(m<=now)m.setDate(m.getDate()+1);const s=Math.max(0,Math.floor((m-now)/1000));
+  const realD=iso(new Date());clearInterval(homeTimer);const tick=()=>{const now=new Date(),m=new Date(now);if(iso(now)!==realD&&!$('#home').hidden)return renderHome();m.setHours(RESET_H,0,0,0);if(m<=now)m.setDate(m.getDate()+1);const s=Math.max(0,Math.floor((m-now)/1000));
     const el=$('#next');if(el)el.textContent=pad(Math.floor(s/3600))+':'+pad(Math.floor(s/60)%60)+':'+pad(s%60);if(s===0&&!$('#home').hidden)renderHome()};
   tick();homeTimer=setInterval(tick,1000);
   show('home');

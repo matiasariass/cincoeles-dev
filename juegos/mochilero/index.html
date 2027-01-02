@@ -2551,10 +2551,8 @@ const DAY0 = Date.UTC(2026, 9, 31, 17, 0, 0); // día 1: 31/10/2026 14 hs (se ad
 const dayNow = () => Math.max(1, Math.floor((Date.now() - DAY0) / 864e5) + 1);
 let DAY = dayNow();
 const dayStart = d => new Date(DAY0 + (d - 1) * 864e5);
-// fecha argentina en que arranca ese viaje (formatear en UTC)
-// los días 1 al 8 salieron con el calendario original (del 1 al 8 de noviembre); el 8/11 se adelantó un día y el 9 arrancó esa misma tarde
-const dateOfDay = d => d <= 8 ? new Date(Date.UTC(2026, 10, d)) : new Date(dayStart(d).getTime() - 3 * 3600e3);
-const today = dateOfDay(DAY);
+// fecha que se muestra: el viaje de hoy lleva siempre la fecha real de Argentina, también antes de las 14; los anteriores, un día menos cada uno
+const dateOfDay = d => new Date((Math.floor((Date.now() - 3 * 3600e3) / 864e5) + d - DAY) * 864e5);
 const fmtDate = d => d.toLocaleDateString("es-AR", { day: "numeric", month: "long", timeZone: "UTC" });
 
 /* ── sonido: efectos y música van por canales separados ── */
@@ -3605,6 +3603,8 @@ function boardWeek() {
 
 /* ── novedades (como en Un Día Tranqui): luz roja si hay una versión que no viste ── */
 const CHANGELOG = [
+  { v: "4.1.1", d: "2 ene 2027",
+    vis: [], buf: ["El viaje de hoy muestra siempre la fecha de hoy, también antes de las 14 hs"], nrf: [] },
   { v: "4.1", d: "17 dic 2026",
     vis: ["📚 Más de 320 preguntas nuevas: entran al viaje diario desde mañana", "Pantalla del resultado más simple: la pregunta bonus y el ranking quedan en dos botones, y tus respuestas se despliegan", "Archivo y Álbum ahora están en el botón Más del inicio", "Copiar resultado incluye el link a todos los juegos diarios de cincoELES.dev"], buf: ["Las fechas de los primeros días del juego ya se muestran bien"], nrf: [] },
   { v: "4.0", d: "14 nov 2026",

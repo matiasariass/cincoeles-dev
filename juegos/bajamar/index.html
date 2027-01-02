@@ -3109,8 +3109,13 @@ function nextResetMs(){ const [x,y,z]=dayKey().split('-').map(Number); return Da
 function fmtCountdown(ms){ ms=Math.max(0,ms); const s=Math.floor(ms/1000), h=Math.floor(s/3600), m=Math.floor(s%3600/60), ss=s%60; return [h,m,ss].map(v=>String(v).padStart(2,'0')).join(':'); }
 function fmtDate(ds){ const [x,y,z]=ds.split('-').map(Number); const d=new Date(Date.UTC(x,y-1,z)); return d.toLocaleDateString('es-AR',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'}); }
 let TODAY = dayKey(), TODAY_N = dayNumberFor(TODAY);
+// fecha que se muestra: la inmersión de hoy lleva siempre la fecha real (Buenos Aires) y las anteriores, un día menos cada una.
+// Las claves internas (dayKey, dateForDay) no cambian: de ellas dependen lo jugado, las rachas y el ranking.
+const realDay = () => new Date(Date.now()-3*3600e3).toISOString().slice(0,10);
+function shownDate(n){ const [a,b,c]=realDay().split('-').map(Number); return new Date(Date.UTC(a,b-1,c+n-TODAY_N)).toISOString().slice(0,10); }
+let REAL_DAY = realDay();
 // número que se muestra: el día del año (1 al 365)
-function dayLabel(n){ const [y,m,d] = dateForDay(n).split('-').map(Number); return Math.round((Date.UTC(y,m-1,d) - Date.UTC(y,0,1))/864e5) + 1; }
+function dayLabel(n){ const [y,m,d] = shownDate(n).split('-').map(Number); return Math.round((Date.UTC(y,m-1,d) - Date.UTC(y,0,1))/864e5) + 1; }
 
 const DAILY_OLD_POOL = 47, DAILY_NEW_FROM = 117;   // hasta el día 116 se usan las 47 consignas originales (no cambian los diarios ya jugados)
 function promptsForDay(n){
@@ -5334,7 +5339,7 @@ function openWin(kind){
   else if(kind==='archive'){
     let rows='';
     for(let n=TODAY_N; n>=Math.max(1,TODAY_N-6); n--){
-      const r = dayRec(n), ds = dateForDay(n), played = r && r.done;
+      const r = dayRec(n), ds = shownDate(n), played = r && r.done;
       rows += `<li><button data-day="${n}" class="${played?'played':''}"><span>Día ${dayLabel(n)}<small>${fmtDate(ds)}${n===TODAY_N?' · hoy':''}</small></span><span>${played?fmtM(r.score*M_PER_PT):r&&r.answers&&r.answers.length?'seguir ▶':'jugar ▶'}</span></button></li>`;
     }
     h = head(GAME_NAME,'ARCHIVO') + backBtn() + `<p class="muted">Las inmersiones de los últimos 7 días. Jugá las que te perdiste.</p><ul class="days">${rows}</ul>`;
@@ -5599,7 +5604,7 @@ function renderRankList(){
     $('#rankReset').textContent = 'Suma tus últimas 7 inmersiones diarias';
     $('#rankSub').textContent = 'Top 10 de la semana';
   } else {
-    $('#rankDay').textContent = 'Día '+dayLabel(TODAY_N)+' · '+fmtDate(TODAY);
+    $('#rankDay').textContent = 'Día '+dayLabel(TODAY_N)+' · '+fmtDate(shownDate(TODAY_N));
     $('#rankReset').innerHTML = 'Se reinicia en <b class="cd">'+fmtCountdown(nextResetMs())+'</b>';
     $('#rankSub').textContent = 'Top 10 de la inmersión de hoy';
   }
@@ -5700,7 +5705,7 @@ function frame(now){
   // relojes en pantalla (una vez por segundo)
   const sNow = Math.floor(Date.now()/1000);
   if(sNow!==lastSec){ lastSec=sNow;
-    if(dayKey()!==TODAY){ TODAY=dayKey(); TODAY_N=dayNumberFor(TODAY); if(SCENE==='intro') renderIntro(); }
+    if(dayKey()!==TODAY || realDay()!==REAL_DAY){ REAL_DAY=realDay(); TODAY=dayKey(); TODAY_N=dayNumberFor(TODAY); if(SCENE==='intro') renderIntro(); }
     const cd = fmtCountdown(nextResetMs()); document.querySelectorAll('.cd').forEach(x=>x.textContent=cd);
   }
   requestAnimationFrame(frame);

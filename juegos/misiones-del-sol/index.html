@@ -1115,6 +1115,8 @@ const RENEW_H=14;
 /* cada día de misiones va de 14 h a 14 h: a las 14 h siempre empiezan misiones nuevas */
 const today=()=>ymd(new Date(Date.now()+(24-RENEW_H)*3600e3));
 const realDay=ts=>ymd(new Date(ts));
+/* en el calendario, "hoy" es la fecha real: después de las 14 h ya hay misiones nuevas, pero sigue siendo el mismo día */
+const hoyReal=()=>realDay(Date.now());
 function nextRenew(){const n=new Date(),d=new Date(n);d.setHours(RENEW_H,0,0,0);if(d<=n)d.setDate(d.getDate()+1);return d}
 function endTxt(){const ms=Math.max(0,nextRenew()-new Date()),h=Math.floor(ms/3600e3),m=Math.floor(ms%3600e3/60e3),s=Math.floor(ms%60e3/1e3);return `próximas misiones en ${h} h ${pad(m)} min ${pad(s)} s`}
 function renewTxt(){const ms=Math.max(0,nextRenew()-new Date()),h=Math.floor(ms/3600e3),m=Math.floor(ms%3600e3/60e3),s=Math.floor(ms%60e3/1e3);return `Nuevas misiones a las 14 h · faltan ${h} h ${pad(m)} min ${pad(s)} s`}
@@ -1734,7 +1736,7 @@ function render(){
 
 /* ---------- Recorrido ---------- */
 const MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
-let calY=+today().slice(0,4),calM=+today().slice(5,7)-1,calLock=false;
+let calY=+hoyReal().slice(0,4),calM=+hoyReal().slice(5,7)-1,calLock=false;
 function streakPos(){const ds=[...sumDays()].sort(),pos={};let run=0,prev=null;for(const d of ds){run=prev&&linked(prev,d)?run+1:1;pos[d]=run;prev=d}return pos}
 function renderCal(){
   const t=today(),pos=streakPos(),pds=[...sumDays()].sort(),d0=pds[0]||'9999',cdays={},rec=recDays();CARTAS.forEach(c=>{const d=pds[c[0]-1];if(d)cdays[d]=1});let html='';
@@ -1744,7 +1746,7 @@ function renderCal(){
     for(let dd=1;dd<=days;dd++){
       const ds=calY+'-'+pad(m+1)+'-'+pad(dd),d=dayOf(ds),fut=ds>t,st=fut?{done:0,total:1}:dayStats(ds),r=st.done/st.total,p=pos[ds]||0;
       if(r===1)comp++;if(d.sp)spc++;
-      const cls=(r===1?'full ':r>0?'part ':'')+(ds===t?'today ':'')+(d.fest?'fest ':'')+(d.fm?'fm ':'')+(rec.has(ds)&&r<1?'rec ':'');
+      const cls=(r===1?'full ':r>0?'part ':'')+(ds===hoyReal()?'today ':'')+(d.fest?'fest ':'')+(d.fm?'fm ':'')+(rec.has(ds)&&r<1?'rec ':'');
       cells+=`<button data-day="${ds}" class="${cls}" ${fut?'disabled':''} aria-label="${esc(nice(ds))}${d.sp?', '+(d.fest?esc(d.t):d.fm?'cierre de mes':'día especial'):''}${r===1?', completo':''}${p>1?', racha de '+p+' días':''}">${r>0&&r<1?`<i class="pf" style="height:${Math.round(r*100)}%"></i>`:''}<b>${dd}</b>${d.fm?`<i class="ky">${KEY}</i>`:d.sp?`<i class="sp">✶</i>`:''}${!fut&&r<1&&isGift(ds,d0)?'<i class="rs gf">🎁</i>':!fut&&r===0&&ds>d0&&isRest(ds)?'<i class="rs">☾</i>':''}${cdays[ds]?'<i class="ct">💌</i>':''}${p>0&&p%5===0?`<i class="five">${p}</i>`:p>1?'<i class="fi">🔥</i>':''}</button>`;
     }
     html+=`<section class="mon" aria-label="${MES[m]} ${calY}"><p class="msum">${comp?comp+(comp===1?' día completo':' días completos'):'sin días completos todavía'} · ${spc} especiales</p><div class="wk"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div><div class="cg">${cells}</div></section>`;
@@ -1762,7 +1764,7 @@ function calGo(dm){
   calM=m;$('months').scrollTo({left:m*$('months').clientWidth,behavior:'smooth'});calLabel();
 }
 $('cyP').onclick=()=>calGo(-1);$('cyN').onclick=()=>calGo(1);
-$('cyHoy').onclick=()=>{calY=+today().slice(0,4);calM=+today().slice(5,7)-1;renderCal()};
+$('cyHoy').onclick=()=>{calY=+hoyReal().slice(0,4);calM=+hoyReal().slice(5,7)-1;renderCal()};
 let colTab='flores';
 function renderDias(){
   const s=streak(),b=bestStreak(),ef=new Set(flowersU()),u=holoU();
@@ -2501,7 +2503,7 @@ function showPhoto(id){
   const p=photos.find(x=>x.id===id);if(!p)return;lbId=id;delArm=false;
   $('lbImg').src=p.src;$('lbImg').alt=p.label;$('lbT').textContent=p.label;
   $('lbM').textContent='Misión: '+p.mission+(p.note?' — '+p.note:'');
-  $('lbD').textContent=nice(p.date)+' · día '+p.day;
+  $('lbD').textContent=nice(p.ts?realDay(p.ts):p.date)+' · día '+p.day;
   $('lbDel').textContent='Borrar foto';
   const pk='d-'+p.date,hd=((deco.pages[pk]||{}).hid||[]).includes(p.id);$('lbOut').hidden=!albOpen;$('lbOut').textContent=hd?'Volver a la página':'Sacar de la página';
   const l=$('lb');l.hidden=false;requestAnimationFrame(()=>l.classList.add('show'));
