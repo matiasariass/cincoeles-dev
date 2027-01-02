@@ -29,7 +29,7 @@
     function chispa(px0, py, vx, vy, vida, col, g, roce) { if (chispas.length < 900) chispas.push({ x: px0, y: py, vx: vx, vy: vy, l: vida, v: vida, c: col, g: g, k: roce, h: [] }); }
     function estallar(k) {
       var i, a, v, n, r = Math.min(W, H) * (W < 700 ? 0.3 : 0.25);
-      luces.push({ x: k.x1, y: k.y1, r: r * 1.5, l: 1, c: k.p[0] });
+      if (!suave.matches) luces.push({ x: k.x1, y: k.y1, r: r * 1.5, l: 1, c: k.p[0] });
       if (k.anio) {
         var q = Math.max(6, Math.min(15, W / 42)), an = 19 * q;   // 4 números de 4 cuadros + 3 espacios
         '2027'.split('').forEach(function (d, m) {
@@ -85,15 +85,8 @@
 
     resize(); addEventListener('resize', resize);
 
-    // con "reducir movimiento" activado: una sola imagen quieta
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      var quieto = function () {
-        chispas = []; luces = [];
-        [[0.1, 0.1, 0], [0.9, 0.1, 2]].forEach(function (q) { estallar({ x1: W * q[0], y1: H * q[1], p: PAL[q[2]], anio: q[3] }); });
-        for (var n = 0; n < 40; n++) dibujar(0.02, 0);
-      };
-      quieto(); addEventListener('resize', quieto); return;
-    }
+    // con "reducir movimiento" activado en el sistema se animan igual, pero sin el destello de cada estallido
+    var suave = matchMedia('(prefers-reduced-motion: reduce)');
 
     var last = performance.now(); prox = last + 500; proxAnio = last + 3200;
     function cuadro(t) {
